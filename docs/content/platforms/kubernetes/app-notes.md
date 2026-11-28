@@ -337,6 +337,15 @@ Reloader restarts Hermes when the `hermes-signal` Secret changes, and the
   files leaves rows whose original answers HTTP 404. A `zcat` of a file is a
   plain `.eml` that other tools can import; the account and folder of each
   message live only in Postgres.
+- The periodic orphan sweep (`RawMessages__FileSystem__OrphanCleanupEnabled`,
+  on by default since 2611.3) is off. It deletes every file under
+  `data/raw-messages/` that no row refers to and that is older than 24 hours,
+  with no check for an empty database, so it would wipe the originals after
+  an `initdb` bootstrap and the newer ones after a restore to an earlier
+  point. Deleting an email removes its file in the same step. To reclaim
+  files left by deletions from before 2611.3 or by crashes, turn the sweep on
+  for one run (about 5 minutes after the pod starts) while the database is
+  known to be complete, then turn it off again.
 - Mail archived before the switch has no original. Only a fresh sync
   (after deleting it from the archive) stores one; a Full Sync skips mail
   that is already archived.

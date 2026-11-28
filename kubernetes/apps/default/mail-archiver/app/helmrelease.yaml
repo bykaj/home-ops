@@ -47,6 +47,10 @@ spec:
               RawMessages__MaxMessageSizeMb: "0"
               RawMessages__Storage: filesystem
               RawMessages__FileSystem__BasePath: /data/raw-messages
+              # The orphan sweep deletes every file without a row, so a database restored to an
+              # earlier point or bootstrapped empty would wipe the originals. Deletions remove
+              # their file themselves since 2611.3
+              RawMessages__FileSystem__OrphanCleanupEnabled: "false"
               # Upload
               Upload__MaxFileSizeGB: "10"
               Upload__KeepAliveTimeoutHours: "4"
