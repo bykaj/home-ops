@@ -545,6 +545,13 @@ being internal-only is no reason to leave one open.
   443) and `github.com` and `api.github.com` for the GitHub SCM integration.
 - Web push has no subscriptions yet, and Jira, Zammad and email intake aren't
   set up. Each needs an egress rule for its host when it is.
+- `PROXY_TRUST_MODE` is pinned to `legacy`, which trusts forwarded headers
+  from every private address. `strict`, the default from 0.9.8, trusts only
+  loopback and literal IPs in `ADDITIONAL_PROXIES`, which can't name the
+  Envoy pods. Under `strict` every client would show up as Envoy's IP and
+  `X-Forwarded-Proto` would be ignored. Moving to `strict` needs upstream's
+  loopback reverse-proxy sidecar (`deploy/proxy-trust.md`); Admin →
+  Diagnostics → Proxy trust shows the current state.
 
 ## `downloads`
 

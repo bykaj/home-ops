@@ -19,7 +19,7 @@ spec:
           app:
             image:
               repository: ghcr.io/windshiftapp/windshift
-              tag: 0.9.5
+              tag: 0.9.6
             env:
               ALLOW_LOCAL_CONNECTIONS: "true"
               ALLOWED_HOSTS: "${APP_DOMAIN:=${APP_SUBDOMAIN:=${APP}}.bykaj.app}"
@@ -35,6 +35,10 @@ spec:
                   secretKeyRef:
                     name: windshift-postgres-app
                     key: uri
+              # strict (the default from 0.9.8) trusts only loopback and literal IPs in
+              # ADDITIONAL_PROXIES, which can't name the Envoy pods; without trust every
+              # client is Envoy's IP and X-Forwarded-Proto is ignored
+              PROXY_TRUST_MODE: "legacy"
               S3_BUCKET: "${APP}"
               S3_ENDPOINT: "https://s3.bykaj.io"
               S3_FORCE_PATH_STYLE: "true"
@@ -50,8 +54,8 @@ spec:
               - secretRef:
                   name: windshift-secret
             probes:
-              # /readyz also fails while Garage is down; liveness uses /healthz
-              # so a NAS outage doesn't restart the pod
+              # /readyz fails only without Postgres; while Garage is down it
+              # returns 200 with a degraded status (since 0.9.6)
               liveness:
                 enabled: true
                 custom: true
