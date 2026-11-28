@@ -94,8 +94,9 @@ backend adds its own system prompt to every request and ignores
 `response_format` and output token limits, so structured output comes only
 from the client's prompt.
 
-The login lives in `auth.json` in `CHATGPT_TOKEN_DIR` (`/app/chatgpt_tokens`),
-on the `litellm` PVC, backed up hourly by Kopiur. The proxy rewrites the file
+The login lives in `auth.json` in `CHATGPT_TOKEN_DIR` (`/app/tokens/chatgpt`).
+The `litellm` PVC is mounted at `/app/tokens` with a folder per subscription
+provider, and Kopiur backs it up hourly. The proxy rewrites the file
 whenever it refreshes the access token, and the refresh token is single-use,
 so the file has to be on writable storage that survives restarts: a copy kept
 anywhere else (1Password, a Secret) goes stale at the first refresh. The proxy
@@ -111,11 +112,13 @@ workstation and copied in:
     ```
 
 2. Copy it onto the volume and restart the proxy, which only loads a
-   deployment's login at startup:
+   deployment's login at startup. The proxy only creates the `chatgpt` folder
+   when it writes a token, so create it first on a fresh volume:
 
     ```bash
-    kubectl -n ai cp ~/.config/litellm/chatgpt/auth.json \
-      "$(kubectl -n ai get pod -l app.kubernetes.io/name=litellm -o name | cut -d/ -f2)":/app/chatgpt_tokens/auth.json
+    pod="$(kubectl -n ai get pod -l app.kubernetes.io/name=litellm -o name | cut -d/ -f2)"
+    kubectl -n ai exec "$pod" -- mkdir -p /app/tokens/chatgpt
+    kubectl -n ai cp ~/.config/litellm/chatgpt/auth.json "$pod":/app/tokens/chatgpt/auth.json
     kubectl -n ai rollout restart deployment litellm
     ```
 
