@@ -19,7 +19,7 @@ spec:
           app:
             image:
               repository: ghcr.io/s1t5/mailarchiver
-              tag: 2611.2@sha256:4baca9cb9dc6f97f2824f62489ba649ededc1095c4555f4d8b87da71349f7ebc
+              tag: 2611.3@sha256:5d1e1a2b210f92186aade29bfecbac9001733ae9f51ea7a8375c9d23df24caaa
             env:
               # General
               AllowedHosts: &hostname "${APP_DOMAIN:=${APP_SUBDOMAIN:=${APP}}.bykaj.app}"
@@ -47,6 +47,10 @@ spec:
               RawMessages__MaxMessageSizeMb: "0"
               RawMessages__Storage: filesystem
               RawMessages__FileSystem__BasePath: /data/raw-messages
+              # The orphan sweep deletes every file without a row, so a database restored to an
+              # earlier point or bootstrapped empty would wipe the originals. Deletions remove
+              # their file themselves since 2611.3
+              RawMessages__FileSystem__OrphanCleanupEnabled: "false"
               # Upload
               Upload__MaxFileSizeGB: "10"
               Upload__KeepAliveTimeoutHours: "4"
