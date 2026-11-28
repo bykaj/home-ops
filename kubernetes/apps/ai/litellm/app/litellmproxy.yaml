@@ -6,7 +6,7 @@ metadata:
   name: litellm
 spec:
   # renovate: datasource=docker depName=docker.io/litellm/litellm
-  image: docker.io/litellm/litellm:1.110.3@sha256:1050d2c9ca58399de9cd51df6eb503812af697717f54d2f08c1c30589c75e1f7
+  image: docker.io/litellm/litellm:1.111.0@sha256:ce00096d012719d58c52cecfa373f7c6256dd1b0ff08f6fa607e10e9628f1f46
   replicas: 1
   # Admin API for DB-backed resources (LiteLLMVirtualKey); models and MCP
   # servers stay file-backed because applyMode is left at its default
@@ -157,6 +157,14 @@ spec:
               app.kubernetes.io/instance: litellm
               app.kubernetes.io/name: litellm
           topologyKey: kubernetes.io/hostname
+  # The image runs as 65532 since 1.111.0. fsGroup makes the token PVC
+  # writable; the default change policy (Always) is needed because the root
+  # dir already has the right group, so OnRootMismatch would skip auth.json
+  podSecurityContext:
+    fsGroup: 65532
+    runAsGroup: 65532
+    runAsNonRoot: true
+    runAsUser: 65532
   volumeMounts:
     - name: chatgpt-tokens
       mountPath: /app/chatgpt_tokens
