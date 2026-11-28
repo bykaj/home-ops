@@ -57,9 +57,9 @@ spec:
   env:
     # ChatGPT subscription login (chatgpt/ models): auth.json is copied in by
     # hand once and the proxy rewrites it on every token refresh, so it lives
-    # on the Kopiur-backed PVC
+    # on the Kopiur-backed token PVC, one folder per provider
     - name: CHATGPT_TOKEN_DIR
-      value: /app/chatgpt_tokens
+      value: /app/tokens/chatgpt
     # The Prisma CLI that LiteLLM runs at startup phones home to
     # checkpoint.prisma.io (version check and telemetry); litellm-egress
     # blocks it, which set off CiliumEgressPolicyDenied
@@ -166,10 +166,10 @@ spec:
     runAsNonRoot: true
     runAsUser: 65532
   volumeMounts:
-    - name: chatgpt-tokens
-      mountPath: /app/chatgpt_tokens
+    - name: tokens
+      mountPath: /app/tokens
   volumes:
-    - name: chatgpt-tokens
+    - name: tokens
       persistentVolumeClaim:
         claimName: ${APP}
   service:

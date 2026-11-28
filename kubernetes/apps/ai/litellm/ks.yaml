@@ -40,7 +40,8 @@ spec:
   postBuild:
     substitute:
       APP: *app
-      # ChatGPT token PVC; the proxy runs as 65532 and writes auth.json
+      # Subscription token PVC (ChatGPT in chatgpt/); the proxy runs as 65532
+      # and rewrites the tokens
       KOPIUR_CAPACITY: 1Gi
       KOPIUR_MOVER_GID: "65532"
       KOPIUR_MOVER_UID: "65532"

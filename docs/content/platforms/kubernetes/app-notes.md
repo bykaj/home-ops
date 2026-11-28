@@ -49,7 +49,7 @@ How the gateway, models, keys and MCP servers fit together is on the
   rule works ([KB-015](../../operations/troubleshooting/kb/015-renovate-release-age-holds-forever.md)).
 - The `litellm-egress` policy allows model providers by FQDN. A provider on a
   new host needs a rule there, or its requests time out.
-- The ChatGPT token PVC is `ReadWriteOnce`, and the operator's Deployment
+- The token PVC (`/app/tokens`, ChatGPT in `chatgpt/`) is `ReadWriteOnce`, and the operator's Deployment
   rolls out with a surge pod and has no `strategy` field. A required
   `podAffinity` on the proxy's own labels keeps the new pod on the old pod's
   node, where the volume can attach; elsewhere it would wait on a Multi-Attach
