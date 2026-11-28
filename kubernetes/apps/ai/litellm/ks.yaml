@@ -40,10 +40,10 @@ spec:
   postBuild:
     substitute:
       APP: *app
-      # ChatGPT token PVC; the proxy runs as root and writes auth.json
+      # ChatGPT token PVC; the proxy runs as 65532 and writes auth.json
       KOPIUR_CAPACITY: 1Gi
-      KOPIUR_MOVER_GID: "0"
-      KOPIUR_MOVER_UID: "0"
+      KOPIUR_MOVER_GID: "65532"
+      KOPIUR_MOVER_UID: "65532"
       POSTGRES_BACKUP_SCHEDULE: "4 0 * * *"
       POSTGRES_BASE_BACKUP_SCHEDULE: "0 16 4 * * *"
   prune: true

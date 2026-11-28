@@ -157,6 +157,14 @@ spec:
               app.kubernetes.io/instance: litellm
               app.kubernetes.io/name: litellm
           topologyKey: kubernetes.io/hostname
+  # The image runs as 65532 since 1.111.0. fsGroup makes the token PVC
+  # writable; the default change policy (Always) is needed because the root
+  # dir already has the right group, so OnRootMismatch would skip auth.json
+  podSecurityContext:
+    fsGroup: 65532
+    runAsGroup: 65532
+    runAsNonRoot: true
+    runAsUser: 65532
   volumeMounts:
     - name: chatgpt-tokens
       mountPath: /app/chatgpt_tokens

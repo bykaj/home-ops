@@ -54,8 +54,14 @@ How the gateway, models, keys and MCP servers fit together is on the
   `podAffinity` on the proxy's own labels keeps the new pod on the old pod's
   node, where the volume can attach; elsewhere it would wait on a Multi-Attach
   error forever. With no other proxy pod (first start, drain) the scheduler
-  lets it go anywhere. The proxy runs as root, so the Kopiur mover does too
-  (`KOPIUR_MOVER_UID`/`GID` `"0"`).
+  lets it go anywhere.
+- The image runs as `65532:65532` (since 1.111.0), set explicitly in
+  `podSecurityContext` together with `fsGroup: 65532`, and the Kopiur mover
+  uses the same UID/GID. The `fsGroupChangePolicy` stays at its default
+  (`Always`): the PVC's root directory already has group 65532, so
+  `OnRootMismatch` would skip the files below it and leave a root-owned
+  `auth.json` unreadable. An `auth.json` copied in by hand ends up readable
+  after the next pod start.
 - Email (alerts and the UI's test email) goes through the
   [SMTP relay](../../infrastructure/networking/index.md#smtp-relay), which
   `litellm-egress` allows on port 25. The relay offers no STARTTLS, so
