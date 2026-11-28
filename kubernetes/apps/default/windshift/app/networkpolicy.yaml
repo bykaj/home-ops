@@ -80,3 +80,34 @@ spec:
     matchLabels:
       app.kubernetes.io/controller: windshift
       app.kubernetes.io/instance: windshift
+---
+# yaml-language-server: $schema=https://schemas.bykaj.io/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: windshift-ingress
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/controller: windshift
+      app.kubernetes.io/instance: windshift
+  ingress:
+    # Windshift trusts the proxy sidecar's forwarding headers, so only
+    # envoy-external may reach it
+    - fromEndpoints:
+        - matchLabels:
+            gateway.envoyproxy.io/owning-gateway-name: envoy-external
+            k8s:io.kubernetes.pod.namespace: network
+      toPorts:
+        - ports:
+            - port: "8081"
+              protocol: TCP
+    # Kubelet probes on both containers
+    - fromEntities:
+        - host
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+            - port: "8081"
+              protocol: TCP
