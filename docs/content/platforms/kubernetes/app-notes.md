@@ -554,13 +554,22 @@ being internal-only is no reason to leave one open.
   443) and `github.com` and `api.github.com` for the GitHub SCM integration.
 - Web push has no subscriptions yet, and Jira, Zammad and email intake aren't
   set up. Each needs an egress rule for its host when it is.
-- `PROXY_TRUST_MODE` is pinned to `legacy`, which trusts forwarded headers
-  from every private address. `strict`, the default from 0.9.8, trusts only
-  loopback and literal IPs in `ADDITIONAL_PROXIES`, which can't name the
-  Envoy pods. Under `strict` every client would show up as Envoy's IP and
-  `X-Forwarded-Proto` would be ignored. Moving to `strict` needs upstream's
-  loopback reverse-proxy sidecar (`deploy/proxy-trust.md`); Admin →
-  Diagnostics → Proxy trust shows the current state.
+- `PROXY_TRUST_MODE` is `strict`: Windshift trusts forwarding headers only
+  from loopback, so a LAN client can't pick its own IP with a forged
+  `X-Forwarded-For` (which `legacy`, trusting every private address,
+  allowed). The Service sends traffic to an nginx sidecar on port 8081
+  (`resources/nginx.conf`) that forwards to Windshift over `127.0.0.1`.
+- The sidecar doesn't pass headers through, unlike upstream's example
+  (`deploy/proxy-trust.md`). Envoy passes a client-supplied
+  `X-Forwarded-Proto` and `X-Real-IP` through on the LAN path and appends the
+  cloudflared pod to `X-Forwarded-For` on the tunnel path. nginx's real-IP
+  module trusts the pod CIDR (`10.42.0.0/16`, like Envoy's
+  ClientTrafficPolicy), takes the right-most address outside it as the
+  client, and overwrites `X-Forwarded-For`, `X-Real-IP` and
+  `X-Forwarded-Proto: https`.
+- `windshift-ingress` lets only envoy-external reach the sidecar, plus the
+  kubelet probes on both ports. Admin → Diagnostics → Proxy trust shows the
+  resolved client IP and any unlisted proxies.
 
 ## `downloads`
 

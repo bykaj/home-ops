@@ -35,10 +35,8 @@ spec:
                   secretKeyRef:
                     name: windshift-postgres-app
                     key: uri
-              # strict (the default from 0.9.8) trusts only loopback and literal IPs in
-              # ADDITIONAL_PROXIES, which can't name the Envoy pods; without trust every
-              # client is Envoy's IP and X-Forwarded-Proto is ignored
-              PROXY_TRUST_MODE: "legacy"
+              # Trust forwarding headers only from loopback: the proxy sidecar
+              PROXY_TRUST_MODE: "strict"
               S3_BUCKET: "${APP}"
               S3_ENDPOINT: "https://s3.bykaj.io"
               S3_FORCE_PATH_STYLE: "true"
@@ -95,6 +93,41 @@ spec:
                 memory: 512Mi
               limits:
                 memory: 2Gi
+          proxy:
+            image:
+              repository: ghcr.io/nginx/nginx-unprivileged
+              tag: 1.31.10-alpine@sha256:86628f2c9eaa5e84e3b98d25e26563c4a4f9b0ead9cf5656da4731d86e0621de
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket:
+                    port: &proxyPort 8081
+                  periodSeconds: 10
+                  timeoutSeconds: 1
+                  failureThreshold: 3
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket:
+                    port: *proxyPort
+                  periodSeconds: 10
+                  timeoutSeconds: 1
+                  failureThreshold: 3
+            resources:
+              requests:
+                cpu: 5m
+                memory: 16Mi
+              limits:
+                memory: 64Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - ALL
+              readOnlyRootFilesystem: true
         serviceAccount:
           identifier: *app
     defaultPodOptions:
@@ -105,13 +138,27 @@ spec:
         fsGroup: 4000
         fsGroupChangePolicy: OnRootMismatch
     persistence:
+      proxy-config:
+        type: configMap
+        name: windshift-proxy-configmap
+        advancedMounts:
+          windshift:
+            proxy:
+              - path: /etc/nginx/nginx.conf
+                subPath: nginx.conf
+                readOnly: true
       tmpfs:
         type: emptyDir
-        globalMounts:
-          - path: /data/attachments
-            subPath: attachments
-          - path: /tmp
-            subPath: tmp
+        advancedMounts:
+          windshift:
+            app:
+              - path: /data/attachments
+                subPath: attachments
+              - path: /tmp
+                subPath: tmp
+            proxy:
+              - path: /tmp
+                subPath: proxy-tmp
     route:
       app:
         hostnames:
@@ -125,3 +172,5 @@ spec:
         ports:
           http:
             port: *port
+            # Only through the proxy sidecar, never to Windshift directly
+            targetPort: *proxyPort

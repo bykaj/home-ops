@@ -8,3 +8,11 @@ resources:
   - ./networkpolicy.yaml
   - ./ocirepository.yaml
   - ./helmrelease.yaml
+configMapGenerator:
+  - name: windshift-proxy-configmap
+    files:
+      - nginx.conf=./resources/nginx.conf
+generatorOptions:
+  disableNameSuffixHash: true
+  annotations:
+    kustomize.toolkit.fluxcd.io/substitute: disabled

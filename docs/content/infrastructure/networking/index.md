@@ -141,7 +141,9 @@ Each policy file explains its own rules:
   limits who can send mail through the relay (see [SMTP relay](#smtp-relay)).
 - [`windshift-egress`](https://github.com/bykaj/home-ops/blob/main/kubernetes/apps/default/windshift/app/networkpolicy.yaml)
   limits Windshift to its database, LiteLLM, Garage, Pocket ID, the SMTP relay
-  and GitHub (its SCM integration) (see
+  and GitHub (its SCM integration), and `windshift-ingress` admits only
+  envoy-external to its proxy sidecar, whose forwarding headers Windshift
+  trusts (see
   [Windshift](../../platforms/kubernetes/app-notes.md#windshift)).
 - The [`database/dragonfly` component](../../platforms/kubernetes/components.md#databasedragonfly) limits
   ingress to each Dragonfly cache.
