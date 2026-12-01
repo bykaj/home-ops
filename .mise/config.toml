@@ -11,7 +11,7 @@ pipx.uvx = true
 
 [tools]
 "actionlint" = "1.7.12"
-"aqua:1password/cli" = "2.42.0"
+"aqua:1password/cli" = "2.43.0"
 "cloudflared" = "2026.11.2"
 "crane" = "0.22.1"
 "flux2" = "2.10.1"
