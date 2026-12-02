@@ -7,7 +7,7 @@ networks:
 services:
   bootimus:
     container_name: bootimus
-    image: garybowers/bootimus:0.1.81@sha256:dae7b9a4eaf796a3586aabed71cdf7bfddd6058f8b43d54992e836aa9836bdc8
+    image: garybowers/bootimus:0.1.82@sha256:4c8ce539ca3c7f47085a0fbd6e0a7017781e29c0edc5369ca424bd54c9507ff2
     environment:
       BOOTIMUS_DATA_DIR: /data
       BOOTIMUS_TFTP_PORT: 69
