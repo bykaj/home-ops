@@ -6,7 +6,7 @@ metadata:
   name: litellm
 spec:
   # renovate: datasource=docker depName=docker.io/litellm/litellm
-  image: docker.io/litellm/litellm:1.112.0@sha256:7e26f198655a9c3f5e920a3de3f99cb6a12d8e9ace2fa6259a95909f1f208dcd
+  image: docker.io/litellm/litellm:1.112.2@sha256:3c608333c550304e7fbfa2bcfc0cb9d6a901bba99d9b797d0ea1e3dcb268ed6f
   replicas: 1
   # Admin API for DB-backed resources (LiteLLMVirtualKey); models and MCP
   # servers stay file-backed because applyMode is left at its default
