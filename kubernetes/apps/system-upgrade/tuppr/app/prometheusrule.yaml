@@ -1,0 +1,42 @@
+---
+# yaml-language-server: $schema=https://schemas.bykaj.io/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: tuppr-rules
+spec:
+  groups:
+    - name: tuppr.rules
+      rules:
+        - alert: TupprUpgradeFailed
+          expr: |-
+            max by (namespace, name) (
+              {__name__=~"tuppr_(talos|kubernetes)_upgrade_phase", phase="Failed"}
+            ) == 1
+          for: 1m
+          annotations:
+            description: >-
+              Upgrade {{ $labels.name }} failed, and a node may still be cordoned. Check
+              `kubectl get talosupgrade,kubernetesupgrade -o wide` and `kubectl get nodes`; see the upgrades runbook
+              and KB-020. Retry with the `tuppr.home-operations.com/reset` annotation.
+            summary: >-
+              Upgrade {{ $labels.name }} failed
+          labels:
+            severity: critical
+
+        # Between nodes tuppr waits a few minutes for Ceph to recover; 30 minutes is never normal
+        - alert: TupprUpgradeStuckHealthChecking
+          expr: |-
+            max by (namespace, name) (
+              {__name__=~"tuppr_(talos|kubernetes)_upgrade_phase", phase="HealthChecking"}
+            ) == 1
+          for: 30m
+          annotations:
+            description: >-
+              Upgrade {{ $labels.name }} has waited on its health checks for 30 minutes. Run
+              `kubectl get talosupgrade,kubernetesupgrade -o wide` to see which check is failing. A MariaDB check
+              usually means a stale replica (KB-021).
+            summary: >-
+              Upgrade {{ $labels.name }} is stuck on its health checks
+          labels:
+            severity: warning
