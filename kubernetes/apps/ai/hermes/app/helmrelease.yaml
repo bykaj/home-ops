@@ -175,7 +175,7 @@ spec:
         type: image
         image:
           repository: ghcr.io/jdx/mise
-          tag: 2026.12.3@sha256:84ae3892bf31428dc0b825051af7da14b16b72c997bfc7cf72646764e2fe9d0b
+          tag: 2026.12.6@sha256:69dd5e24afd791466468353c293028f47ec9e6cf198f27924285c539db8d01ee
         advancedMounts:
           hermes:
             app:
