@@ -34,7 +34,7 @@ spec:
           nut-upsd:
             image:
               repository: docker.io/instantlinux/nut-upsd
-              tag: 2.8.5-r1@sha256:a186d74a586ec4e10494270f6a52e26bb5e50663d2f8570865f5bd38273e096e
+              tag: 2.8.5-r1@sha256:dc21df2022a8b8ea0dfc2b4e73c0484ce611b6e4cb5eb681396733cf35ddd791
             command:
               - sh
               - -c
@@ -64,6 +64,9 @@ spec:
         runAsUser: 65534
         runAsGroup: 65534
         seccompProfile: { type: RuntimeDefault }
+        # The nut-upsd image makes /run root:nut (2039) mode 2770; without the
+        # group, nut-upsd can't reach its /run/nut emptyDir
+        supplementalGroups: [2039]
     persistence:
       config:
         type: configMap

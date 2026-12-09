@@ -55,6 +55,9 @@ spec:
               INFERENCE_LANG: "english"
               INFERENCE_TEXT_MODEL: "chatgpt/gpt-6-luna"
               INFERENCE_USE_MAX_COMPLETION_TOKENS: "true"
+              # Keeps the reasoning model from spending its whole output budget
+              # thinking and returning empty image tags/OCR results
+              OPENAI_IMAGE_REASONING_EFFORT: "low"
               OPENAI_API_KEY:
                 valueFrom:
                   secretKeyRef:
