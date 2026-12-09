@@ -35,7 +35,7 @@ important part (what and where) at the start of `description`, then what to do.
 | Source | Alerts | Where |
 | --- | --- | --- |
 | crd-schema-publisher | 2 | Chart rules |
-| Custom rules | 29 | Below |
+| Custom rules | 31 | Below |
 | kopiur | 13 | Chart `prometheusRule` in [kopiur](https://github.com/bykaj/home-ops/blob/main/kubernetes/apps/system/kopiur/app/helmrelease.yaml) (backup failures, stale backups, repository health) |
 | kube-prometheus-stack defaults | ~150 | Upstream kubernetes-mixin and node-exporter rules (`defaultRules` left at chart defaults) |
 | Rook Ceph | 88 | `createPrometheusRules` in the [cluster HelmRelease](https://github.com/bykaj/home-ops/blob/main/kubernetes/apps/rook-ceph/rook-ceph/cluster/helmrelease.yaml); `CephNodeInconsistentMTU` is disabled |
@@ -89,6 +89,8 @@ Rules for one app live in that app's `prometheusrule.yaml` (or its chart's
 | nut-exporter | `UpsLowBattery` | warning | The UPS battery charge is below 50% |
 | nut-exporter | `UpsLowRuntime` | critical | The UPS is on battery with less than 10 minutes of runtime left |
 | nut-exporter | `UpsOnBattery` | warning | The UPS runs on battery |
+| [tuppr](https://github.com/bykaj/home-ops/blob/main/kubernetes/apps/system-upgrade/tuppr/app/prometheusrule.yaml) | `TupprUpgradeFailed` | critical | A Talos or Kubernetes upgrade is `Failed`, for 1 minute; see [Upgrades](../runbooks/upgrades.md#automatic-tuppr) |
+| tuppr | `TupprUpgradeStuckHealthChecking` | warning | A Talos or Kubernetes upgrade waits on its health checks for 30 minutes |
 
 Coder (`development/coder`, 14 rules under `app/rules/`) is disabled, so its
 rules are not loaded.

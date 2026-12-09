@@ -58,3 +58,10 @@ different GTIDs.
 2026-11-25, during the Talos 1.14.7 upgrade: `seafile-mariadb-2` was promoted
 without nine transactions of the previous primary, and `seafile-mariadb-1` was
 left following a replica. All 198 tables had the same checksum on all three.
+
+2026-12-09, during the Talos 1.14.8 upgrade: in the switchover from
+`seafile-mariadb-1` to `-0` while k8s-01 drained, `-2` had just restarted and
+kept following `-1`. The MariaDB health check held the upgrade before k8s-03
+for 8 hours, unnoticed (since then `TupprUpgradeStuckHealthChecking` alerts).
+Repointing `-2` at `-0` caught up at once, without error 1236, and the upgrade
+continued.
