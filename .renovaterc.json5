@@ -47,7 +47,9 @@
     {
       description: "Keep PostgreSQL on version 18.x",
       matchDatasources: ["docker"],
-      matchPackageNames: ["/postgresql/"],
+      // postgres-backup-local's major tag is its pg_dump version; a newer
+      // pg_dump's output isn't guaranteed to restore into an older server
+      matchPackageNames: ["/postgresql/", "docker.io/prodrigestivill/postgres-backup-local"],
       allowedVersions: "<19",
     },
     {

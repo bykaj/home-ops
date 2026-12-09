@@ -105,6 +105,10 @@ so names don't collide.
   to an NFS share on the NAS, keeping 7 daily, 4 weekly and 1 monthly. The
   per-app folder `/mnt/vault/Backups/Database/${APP}` must exist first, see
   [New Database](../../operations/runbooks/new-database.md#1-deploy-with-the-init-label).
+  The image's major tag is its `pg_dump` version, so Renovate's "Keep
+  PostgreSQL on version 18.x" rule holds it at the server's major version:
+  a newer `pg_dump`'s output isn't guaranteed to restore into an older
+  server. Bump both together when the clusters move to a new major.
 
 Trigger a manual base backup with `just k8s db-backup <namespace> <app>`.
 
