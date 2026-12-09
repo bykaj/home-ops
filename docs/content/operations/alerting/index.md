@@ -69,7 +69,7 @@ Rules for one app live in that app's `prometheusrule.yaml` (or its chart's
 | [autobrr](https://github.com/bykaj/home-ops/blob/main/kubernetes/apps/downloads/autobrr/app/prometheusrule.yaml) | `AutobrrNetworkUnmonitored` | critical | An enabled IRC channel is not monitored, for 1 hour |
 | [blackbox-exporter](https://github.com/bykaj/home-ops/blob/main/kubernetes/apps/observability/blackbox-exporter/app/helmrelease.yaml) | `BlackboxProbeFailed` | critical | A blackbox probe fails for 15 minutes |
 | [cert-manager](https://github.com/bykaj/home-ops/blob/main/kubernetes/apps/cert-manager/cert-manager/app/prometheusrule.yaml) | `CertManagerAbsent` | critical | cert-manager is missing from Prometheus for 5 minutes |
-| cert-manager | `CertManagerCertExpirySoon` | critical | A certificate expires within 21 days |
+| cert-manager | `CertManagerCertExpirySoon` | critical | A certificate has not renewed more than 7 days after its renewal time (honors each certificate's own `renewBefore`) |
 | cert-manager | `CertManagerCertNotReady` | critical | A certificate is not ready for 5 minutes |
 | cert-manager | `CertManagerHittingRateLimits` | critical | Let's Encrypt answers with HTTP 429 |
 | [cloudnative-pg](https://github.com/bykaj/home-ops/blob/main/kubernetes/apps/database/cloudnative-pg/app/prometheusrule.yaml) | `BackendsWaiting` | warning | More than 300 backends are waiting on locks held by other queries |
