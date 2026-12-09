@@ -10,9 +10,6 @@ spec:
     name: rook-ceph
   interval: 1h
   values:
-    csi:
-      serviceMonitor:
-        enabled: true
     deleteUnusedCrushRules: false
     enableDiscoveryDaemon: true
     image:
