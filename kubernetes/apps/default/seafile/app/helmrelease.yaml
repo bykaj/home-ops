@@ -33,7 +33,7 @@ spec:
           shared-permissions:
             image: &image
               repository: docker.io/seafileltd/seafile-pro-mc
-              tag: 14.0.11@sha256:2eff2e805407b9d155671ed703f4b41eb0ae2e6a96768d764724bb0ef942dd7a
+              tag: 14.0.12@sha256:36d290a633426d74c20b1d97275ea37bf06508f4c1695c6601c78981bd1c49bd
             command:
               - /bin/sh
               - -c
@@ -145,7 +145,7 @@ spec:
           app:
             image:
               repository: docker.io/seafileltd/seafile-ai
-              tag: 14.0.11@sha256:59c6ec91f48d2f70d46007e9157fff6c48cbece5c9305bfaa75aaacc514a16c1
+              tag: 14.0.12@sha256:8d571fa71bac5ee905e30f1c5863691a2e26845f778bdacb2c5b5cab300f9fb0
             env:
               AI_API_KEY: *litellmKey
               EMBEDDING_MODEL: *embeddingModel
@@ -205,7 +205,7 @@ spec:
           app:
             image:
               repository: docker.io/seafileltd/notification-server
-              tag: 14.0.11@sha256:152d08a7f9d364837589b1dcb406b2cc43afb36437e1c5c65206680be13837b3
+              tag: 14.0.12@sha256:1ee24c9b76d97a4a2d766676add22699377f63cddb1a3f0a532ec13b1699a265
             env:
               NOTIFICATION_SERVER_LOG_LEVEL: "info"
               SEAFILE_MYSQL_DB_PASSWORD: *dbPassword
