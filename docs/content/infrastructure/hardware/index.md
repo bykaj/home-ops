@@ -54,6 +54,14 @@ TrueNAS SCALE on a self-built 3U server.
 | NIC | Intel X520-DA2 (10G SFP+) |
 | Out-of-band | JetKVM + ATX Extension Board |
 
+!!! note "JetKVM metrics"
+
+    Prometheus scrapes `/metrics` on every JetKVM (the `jetkvm` ScrapeConfig in
+    kube-prometheus-stack). Since firmware 0.5.11 that endpoint needs the device
+    password as HTTP basic auth, read from the `jetkvm` 1Password item; all KVMs
+    share it. After changing the password on the devices, update the item too:
+    wrong passwords count towards the KVM's login lockout.
+
 ## Network
 
 | Device | Role |

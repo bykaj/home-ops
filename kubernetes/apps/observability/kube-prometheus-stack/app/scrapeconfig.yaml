@@ -51,12 +51,17 @@ kind: ScrapeConfig
 metadata:
   name: jetkvm
 spec:
+  basicAuth:
+    password:
+      name: jetkvm-secret
+      key: JETKVM_PASSWORD
   staticConfigs:
     - targets:
         - k8s-01-kvm.home.cetana.net
         - k8s-02-kvm.home.cetana.net
         - k8s-03-kvm.home.cetana.net
         - nas-kvm.home.cetana.net
+        - pve-kvm.home.cetana.net
   metricsPath: /metrics
   relabelings:
     - action: replace
