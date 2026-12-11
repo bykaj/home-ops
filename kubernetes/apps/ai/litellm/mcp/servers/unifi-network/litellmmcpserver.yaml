@@ -10,7 +10,7 @@ spec:
   transport: http
   workload:
     # renovate: datasource=docker depName=ghcr.io/sirkirby/unifi-network-mcp
-    image: ghcr.io/sirkirby/unifi-network-mcp:0.57.2@sha256:4cb0d7e1e5df3288f86d02afebf389850252d26e97e0bbf41666a7bec23265d1
+    image: ghcr.io/sirkirby/unifi-network-mcp:0.57.4@sha256:9c3fa8652176954493dd608db90c7cb884f2f10a14b587a1116d2a0bd52e2923
     automountServiceAccountToken: false
     env:
       # Host headers the HTTP transport accepts (DNS rebinding protection)
