@@ -18,7 +18,7 @@ spec:
           app:
             image:
               repository: bellamy/wallos
-              tag: 6.0.1@sha256:af83c14e0c39f7c71b7ebdb409d387d817f901a1de76f69bc9df59aefe611f56
+              tag: 6.1.1@sha256:baa4217cd07cfa10730b451a70d1b6da61e5d3f947f2db33f27ee5c578d935cc
             env:
               TZ: "Europe/Amsterdam"
             probes:
