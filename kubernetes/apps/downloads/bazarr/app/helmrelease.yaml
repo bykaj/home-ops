@@ -18,7 +18,7 @@ spec:
           app:
             image:
               repository: ghcr.io/lavx/bazarr
-              tag: 2.8.0@sha256:0f097fd270387146ead3b11ddc55a97463a5a16e0fd41d2a73badba56aa8f982
+              tag: 2.8.1@sha256:0e92a4571e90ea4f149921ad43da529b586466c3863ee321cbf79c4876f94c5b
             command:
               - python
             args:
