@@ -40,12 +40,6 @@ spec:
         - matchName: download.maxmind.com
         - matchName: mm-prod-geoip-databases.a2649acb697e2c09b632799562c076f2.r2.cloudflarestorage.com
         - matchName: raw.githubusercontent.com
-        # TEMPORARY, remove after the v3 upgrade: the first v3 start downloads
-        # the database upgrade tool from github.com/pocket-id/upgrade/releases,
-        # which redirects to GitHub's release-asset CDN
-        - matchName: github.com
-        - matchName: objects.githubusercontent.com
-        - matchName: release-assets.githubusercontent.com
       toPorts:
         - ports:
             - port: "443"
