@@ -1,0 +1,15 @@
+---
+# yaml-language-server: $schema=https://schemas.bykaj.io/monitoring.coreos.com/podmonitor_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  # Not ${APP}-postgres: the operator deletes a PodMonitor with the cluster's
+  # name while the Cluster still owns it, which the one it generated does
+  name: ${APP}-postgres-metrics
+spec:
+  podMetricsEndpoints:
+    - port: metrics
+  selector:
+    matchLabels:
+      cnpg.io/cluster: ${APP}-postgres
+      cnpg.io/podRole: instance
