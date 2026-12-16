@@ -89,6 +89,35 @@ jobs:
           persist-credentials: false
           token: ${{ steps.app-token.outputs.token }}
 
+      # Talos supports a fixed range of Kubernetes minors per release, recorded
+      # in its compatibility package. Cap kubelet (and so the kubernetes group)
+      # to the range of the pinned Talos version, so a Kubernetes minor is only
+      # proposed after the Talos upgrade that supports it is merged
+      - name: Get Supported Kubernetes Versions
+        id: k8s-range
+        run: |
+          set -euo pipefail
+          talos=$(yq -e '.talos_version' kubernetes/talos/version.yaml)
+          if [[ ! $talos =~ ^v([0-9]+)\.([0-9]+)\.[0-9]+$ ]]; then
+            echo "::error::Unexpected talos_version '$talos' in kubernetes/talos/version.yaml"
+            exit 1
+          fi
+          pkg="talos${BASH_REMATCH[1]}${BASH_REMATCH[2]}"
+          src=$(curl -fsSL "https://raw.githubusercontent.com/siderolabs/talos/${talos}/pkg/machinery/compatibility/${pkg}/${pkg}.go")
+          minor() {
+            sed -nE "s/^var ${1}KubernetesVersion = semver\.MustParse\(\"1\.([0-9]+)\.[0-9]+\"\)$/\1/p" <<<"$src"
+          }
+          min=$(minor Minimum)
+          max=$(minor Maximum)
+          if [[ ! $min =~ ^[0-9]+$ || ! $max =~ ^[0-9]+$ || $min -gt $max ]]; then
+            echo "::error::Could not read the supported Kubernetes range from ${pkg}.go for Talos ${talos}"
+            exit 1
+          fi
+          rules=$(jq -cn --arg talos "$talos" --arg re "/^v1\\.($(seq "$min" "$max" | paste -sd '|' -))\\./" \
+            '[{description: "Only Kubernetes versions Talos \($talos) supports (set by the Renovate workflow)", matchPackageNames: ["ghcr.io/siderolabs/kubelet"], allowedVersions: $re}]')
+          echo "Talos ${talos} supports Kubernetes 1.${min} to 1.${max}"
+          echo "rules=${rules}" >> "$GITHUB_OUTPUT"
+
       - name: Run Renovate
         uses: renovatebot/github-action@cd01a7e29b5091242878d716318b19d554f7ee30 # v48.0.3
         env:
@@ -107,6 +136,7 @@ jobs:
             {"hostType": "docker", "matchHost": "hub.docker.com",
             "token": "${{ steps.docker-hub.outputs.token }}"}]
           RENOVATE_INTERNAL_CHECKS_FILTER: strict
+          RENOVATE_PACKAGE_RULES: ${{ steps.k8s-range.outputs.rules }}
           RENOVATE_PLATFORM: github
           RENOVATE_PLATFORM_COMMIT: true
         with:

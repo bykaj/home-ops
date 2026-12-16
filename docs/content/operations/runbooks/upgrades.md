@@ -16,6 +16,16 @@ Renovate's `talos` and `kubernetes` groups update them together in one PR each
 - [`kubernetes/apps/system-upgrade/tuppr/upgrades/`](https://github.com/bykaj/home-ops/tree/main/kubernetes/apps/system-upgrade/tuppr/upgrades):
   the `TalosUpgrade` and `KubernetesUpgrade` resources
 
+Each Talos release supports a fixed range of Kubernetes minors (Talos 1.14:
+1.32 to 1.37). Before every run, the
+[Renovate workflow](https://github.com/bykaj/home-ops/blob/main/.github/workflows/renovate.yaml)
+reads that range from Talos's `pkg/machinery/compatibility` package for the
+`talos_version` in `version.yaml` and only allows kubelet versions inside it.
+So a new Kubernetes minor is only proposed after the Talos upgrade that
+supports it is merged, and an open Kubernetes PR that the pinned Talos doesn't
+support is closed. If the range can't be read, the workflow fails instead of
+running without the cap.
+
 Merging the PR is the upgrade. tuppr upgrades one node at a time
 (`rebootMode: powercycle` for Talos), and only starts each step when:
 
