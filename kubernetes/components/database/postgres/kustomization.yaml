@@ -6,6 +6,7 @@ resources:
   - ./cluster.yaml
   - ./externalsecret.yaml
   - ./objectstore.yaml
+  - ./podmonitor.yaml
   - ./scheduledbackup.yaml
   - ./backup-local
 patches:
