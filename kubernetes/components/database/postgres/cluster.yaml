@@ -42,9 +42,10 @@ spec:
       synchronous_commit: "on"
       wal_receiver_timeout: "30s"
       wal_sender_timeout: "30s"
-    # Same as the deprecated min/maxSyncReplicas: 1 (ANY 1, writes block without a replica)
+    # Same as the deprecated min/maxSyncReplicas: 1: ANY 1, and writes keep going
+    # when no replica is ready (self-healing) instead of blocking
     synchronous:
-      dataDurability: required
+      dataDurability: preferred
       method: any
       number: 1
   primaryUpdateStrategy: unsupervised
