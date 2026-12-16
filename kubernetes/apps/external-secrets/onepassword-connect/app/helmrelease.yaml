@@ -14,7 +14,8 @@ spec:
       annotations:
         reloader.stakater.com/auto: "true"
       api:
-        imageRepository: ghcr.io/1password/connect-api
+        # Docker Hub until 1Password publishes 1.8.5 to GHCR too; switch both back (HOPS-20)
+        imageRepository: docker.io/1password/connect-api
         resources: &resources
           requests:
             cpu: 5m
@@ -25,5 +26,5 @@ spec:
           enabled: true
       credentialsName: onepassword-secret
       sync:
-        imageRepository: ghcr.io/1password/connect-sync
+        imageRepository: docker.io/1password/connect-sync
         resources: *resources
