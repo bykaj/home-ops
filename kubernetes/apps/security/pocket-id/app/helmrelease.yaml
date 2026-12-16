@@ -60,6 +60,12 @@ spec:
               readOnlyRootFilesystem: true
               capabilities: { drop: ["ALL"] }
     persistence:
+      # CACHE_PATH (v3): GeoLite2, default profile pictures and the one-time
+      # v2 → v3 upgrade tool, which runs from here. Rebuilt on start, no backup
+      cache:
+        type: emptyDir
+        globalMounts:
+          - path: /app/cache
       data:
         existingClaim: *app
         globalMounts:
