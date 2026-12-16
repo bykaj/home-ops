@@ -3,9 +3,7 @@
 apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
 metadata:
-  # Not ${APP}-postgres: the operator deletes a PodMonitor with the cluster's
-  # name while the Cluster still owns it, which the one it generated does
-  name: ${APP}-postgres-metrics
+  name: ${APP}-postgres
 spec:
   podMetricsEndpoints:
     - port: metrics
