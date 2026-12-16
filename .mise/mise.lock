@@ -549,29 +549,29 @@ url = "https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform
 url_api = "https://api.github.com/repos/yannh/kubeconform/releases/assets/438612665"
 
 [[tools.kubectl]]
-version = "1.37.4"
+version = "1.38.0"
 backend = "aqua:kubernetes/kubernetes/kubectl"
-specifiers = ["1.37.4"]
+specifiers = ["1.38.0"]
 
 [tools.kubectl."platforms.linux-arm64"]
-checksum = "sha256:266da77a984d697e61062c7e37ddfee81b95804913ea7e564a9188a04784d871"
-url = "https://dl.k8s.io/v1.37.4/bin/linux/arm64/kubectl"
+checksum = "sha256:221b7e17e75568a6b65f8c73e8c2db5392784c0083328b83e9c80e603817eee0"
+url = "https://dl.k8s.io/v1.38.0/bin/linux/arm64/kubectl"
 
 [tools.kubectl."platforms.linux-x64"]
-checksum = "sha256:dbb78632a3ce9f64c5dbe98bf4200d3063ef67f806745cdf95caf0e1497f4ca8"
-url = "https://dl.k8s.io/v1.37.4/bin/linux/amd64/kubectl"
+checksum = "sha256:1926169e7cc6b4db41157ea544fb523ef2bf610602d2685839e5628fea9c6cdd"
+url = "https://dl.k8s.io/v1.38.0/bin/linux/amd64/kubectl"
 
 [tools.kubectl."platforms.macos-arm64"]
-checksum = "sha256:8d1fa50cc2f7d4bce004a0fd91c3e4d25cb4f8af4ba72c0ca2f6087c594b4e70"
-url = "https://dl.k8s.io/v1.37.4/bin/darwin/arm64/kubectl"
+checksum = "sha256:6a684d35df8804a63611144380b918cbcc0874a316f0c41917fbb1c167b2b978"
+url = "https://dl.k8s.io/v1.38.0/bin/darwin/arm64/kubectl"
 
 [tools.kubectl."platforms.macos-x64"]
-checksum = "sha256:c05ca5243893c412800aae8f5fbec76408775bc4df5bff20c0d174cc8a51f410"
-url = "https://dl.k8s.io/v1.37.4/bin/darwin/amd64/kubectl"
+checksum = "sha256:6794699814a5bb1f461b8ce06b6c4edde128273810d683032be8a2a752496f68"
+url = "https://dl.k8s.io/v1.38.0/bin/darwin/amd64/kubectl"
 
 [tools.kubectl."platforms.windows-x64"]
-checksum = "sha256:f167b827e2592ab050128d6d73c6d369fad6e6092b89c27ef1c48b923688acee"
-url = "https://dl.k8s.io/v1.37.4/bin/windows/amd64/kubectl.exe"
+checksum = "sha256:c3e0e4e867cb37aa0e84cb40d7a371701381d9d456798d5fa723dc3b440fbd63"
+url = "https://dl.k8s.io/v1.38.0/bin/windows/amd64/kubectl.exe"
 
 [[tools.kustomize]]
 version = "5.8.3"
@@ -824,38 +824,38 @@ url_api = "https://api.github.com/repos/siderolabs/talos/releases/assets/7366730
 provenance = "cosign"
 
 [[tools.uv]]
-version = "0.13.15"
+version = "0.13.16"
 backend = "aqua:astral-sh/uv"
-specifiers = ["0.13.15"]
+specifiers = ["0.13.16"]
 
 [tools.uv."platforms.linux-arm64"]
-checksum = "sha256:9c7ffc5ef480251577f6388ef1c09b5d717a61df5b23bdbd03ebf63ee9102767"
-url = "https://github.com/astral-sh/uv/releases/download/0.13.15/uv-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/869648134"
+checksum = "sha256:749fd234af76f25cbcce0d2d2e9be86e3c0d66fbfe41d8154f29f29b9face1fe"
+url = "https://github.com/astral-sh/uv/releases/download/0.13.16/uv-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/888527496"
 provenance = "github-attestations"
 
 [tools.uv."platforms.linux-x64"]
-checksum = "sha256:0bfe1e1319fcf977189b2cae1e39de6525f9412714a580b5c6d209d03e7dceab"
-url = "https://github.com/astral-sh/uv/releases/download/0.13.15/uv-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/869648597"
+checksum = "sha256:26978cb79bfc8ce241cbe9d991003bd83a261c4e585d54c8a02901ee4783f806"
+url = "https://github.com/astral-sh/uv/releases/download/0.13.16/uv-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/888527844"
 provenance = "github-attestations"
 
 [tools.uv."platforms.macos-arm64"]
-checksum = "sha256:fd5de59c5e2bb987ee79ecfc4176973a0ad0befa8a8833e2dbf09a17678a6c21"
-url = "https://github.com/astral-sh/uv/releases/download/0.13.15/uv-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/869648064"
+checksum = "sha256:6705a3fdf9d789910aeb02bcd0b5aa865c62e7a524c5ef997599f263d98ec94c"
+url = "https://github.com/astral-sh/uv/releases/download/0.13.16/uv-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/888527435"
 provenance = "github-attestations"
 
 [tools.uv."platforms.macos-x64"]
-checksum = "sha256:75e3ab5a3697d6dcc63c1a164d22e1737b7f3d14f81ee0a139eae6727f95def5"
-url = "https://github.com/astral-sh/uv/releases/download/0.13.15/uv-x86_64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/869648527"
+checksum = "sha256:e76e05d64074f93886ea529d35cbadea6e416761c901912ccf2e921529b51ef2"
+url = "https://github.com/astral-sh/uv/releases/download/0.13.16/uv-x86_64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/888527807"
 provenance = "github-attestations"
 
 [tools.uv."platforms.windows-x64"]
-checksum = "sha256:acd56d3aa1f34368c52f7f5d3230abdf3e17f43247c396c0096821f5219b5c6c"
-url = "https://github.com/astral-sh/uv/releases/download/0.13.15/uv-x86_64-pc-windows-msvc.zip"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/869648563"
+checksum = "sha256:340717c4fb84fe07e4ffe8fa44c2108626992f7a0c8607dfe780ff7cb915c351"
+url = "https://github.com/astral-sh/uv/releases/download/0.13.16/uv-x86_64-pc-windows-msvc.zip"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/888527828"
 provenance = "github-attestations"
 
 [[tools.yq]]
