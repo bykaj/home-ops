@@ -741,9 +741,7 @@ The active mgr leaks memory slowly; see
 - `pocket-id-egress` (`networkpolicy.yaml`) allows the SMTP relay and, by
   FQDN, `download.maxmind.com` and the Cloudflare R2 host it redirects the
   download to (GeoLite2, refreshed every 14 days), and
-  `raw.githubusercontent.com` (the icon index). Until the v3 upgrade has run,
-  it also allows `github.com` and GitHub's release-asset hosts, for the
-  one-time database upgrade tool. LDAP, SCIM and backchannel
+  `raw.githubusercontent.com` (the icon index). LDAP, SCIM and backchannel
   logout are unused and blocked, and so is setting a client logo by URL:
   upload the image instead, or the download sets off
   `CiliumEgressPolicyDenied`.
