@@ -176,6 +176,8 @@
       minimumGroupSize: 2,
     },
     {
+      // The Renovate workflow adds an allowedVersions rule for kubelet with the
+      // Kubernetes minors the pinned Talos version supports
       description: "Kubernetes Group",
       groupName: "kubernetes",
       matchDatasources: ["docker"],
