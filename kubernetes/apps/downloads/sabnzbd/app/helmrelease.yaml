@@ -29,6 +29,9 @@ spec:
                 {{ .Release.Name }}.downloads.svc.cluster,
                 {{ .Release.Name }}.downloads.svc.cluster.local,
                 ${APP_DOMAIN:=${APP_SUBDOMAIN:=${APP}}.bykaj.app}
+              # 5.2.0+ rejects proxied requests unless the proxy is trusted; envoy pod IPs change, so trust the pod CIDR
+              SABNZBD__VERIFY_XFF_HEADER: "1"
+              SABNZBD__XFF_TRUSTED_HOSTS: "10.42.0.0/16"
             envFrom:
               - secretRef:
                   name: sabnzbd-secret
