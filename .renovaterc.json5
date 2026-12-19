@@ -187,6 +187,20 @@
       minimumGroupSize: 2,
     },
     {
+      // Grouped by Renovate's immich monorepo preset (renaming the group would
+      // move its branch and close open PRs). The machine-learning image can
+      // land after the server image; a full release is 3 updates: the server
+      // image in app/ and microservices/, machine learning in its own release.
+      // Update the count when an Immich image is added or removed
+      description: "Immich Group: wait for the server and machine-learning images",
+      matchDatasources: ["docker"],
+      matchPackageNames: [
+        "ghcr.io/immich-app/immich-machine-learning",
+        "ghcr.io/immich-app/immich-server",
+      ],
+      minimumGroupSize: 3,
+    },
+    {
       // The Renovate workflow adds an allowedVersions rule for kubelet with the
       // Kubernetes minors the pinned Talos version supports
       description: "Kubernetes Group",
