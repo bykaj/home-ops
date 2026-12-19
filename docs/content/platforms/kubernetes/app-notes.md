@@ -645,6 +645,9 @@ changing how Connect reads its credentials.
   the `immich` item in 1Password, the sender address from the `smtp` item.
   Immich shows these settings as locked in Administration → Settings; every
   other setting still lives in its database. Its local password login is off.
+- Admin rights and storage quota come from Pocket ID: the `immich_role`
+  (`admin` or `user`) and `immich_quota` (GiB) custom claims, set on groups.
+  Immich applies both on every login, so a role of `user` removes admin rights.
 - The API and the workers mount an `emptyDir` at `/cache` for Immich's
   re-downloadable data, since their root filesystem is read-only.
 - Each of the three pods has its own egress policy (`networkpolicy.yaml` in
