@@ -21,7 +21,9 @@ The columns:
 
 - **Exposure**: `external` when the app has a route on `envoy-external`
   (reachable from the internet), `internal` when it only has a route on
-  `envoy-internal` (LAN and tailnet), `—` when it has no route.
+  `envoy-internal` (LAN and
+  [One-Click VPN](../../infrastructure/networking/index.md#remote-access)),
+  `—` when it has no route.
 - **Uses**: the [components](components.md) its Flux Kustomization opts into:
   PVC [backup](components.md#kopiur), its own
   [postgres](components.md#databasepostgres),
