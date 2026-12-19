@@ -174,7 +174,7 @@ spec:
       mise:
         type: image
         image:
-          repository: ghcr.io/jdx/mise
+          repository: docker.io/jdxcode/mise
           tag: 2026.12.13@sha256:6682e90f8cd46ac9f00398e130996b2bb9dfe371227c9d9d1d85ed4c2a2e94ae
         advancedMounts:
           hermes:

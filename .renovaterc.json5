@@ -100,6 +100,14 @@
       matchPackageNames: ["docker.io/litellm/litellm"],
       minimumReleaseAge: "3 days",
     },
+    {
+      // Its binary runs inside Hermes. The same image as ghcr.io/jdx/mise,
+      // pulled from Docker Hub for the release timestamps
+      description: "Hold mise releases for 3 days",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["docker.io/jdxcode/mise"],
+      minimumReleaseAge: "3 days",
+    },
     //
     // Auto-merge rules
     //
@@ -130,10 +138,10 @@
     },
     {
       // Releases near daily on CalVer (YYYY.M.N), so the yearly rollover is a
-      // "major"; every update type is in. Only Hermes copies its binary
+      // "major"; every update type is in. Held 3 days first (see Hermes above)
       description: "Auto-merge the mise image weekly",
       matchDatasources: ["docker"],
-      matchPackageNames: ["ghcr.io/jdx/mise"],
+      matchPackageNames: ["docker.io/jdxcode/mise"],
       automerge: true,
       automergeType: "pr",
       ignoreTests: false,

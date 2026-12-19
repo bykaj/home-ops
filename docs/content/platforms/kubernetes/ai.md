@@ -299,7 +299,7 @@ owner may message it (allowed by number and by Signal UUID), and
 access for this; only signal-cli reaches Signal's servers.
 
 The terminal has [mise](https://mise.jdx.dev) for installing CLI tools: its
-binary comes from the `ghcr.io/jdx/mise` image, mounted as an image volume at
+binary comes from the `docker.io/jdxcode/mise` image, mounted as an image volume at
 `/opt/mise`, and tools, shims and the global config
 (`/opt/data/.config/mise/config.toml`) live on the PVC. The `MISE_*`
 directories are fixed in the pod's environment because the terminal's `HOME`
