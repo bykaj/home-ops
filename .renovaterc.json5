@@ -129,6 +129,17 @@
       schedule: ["before 6am on Monday"],
     },
     {
+      // Releases near daily on CalVer (YYYY.M.N), so the yearly rollover is a
+      // "major"; every update type is in. Only Hermes copies its binary
+      description: "Auto-merge the mise image weekly",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/jdx/mise"],
+      automerge: true,
+      automergeType: "pr",
+      ignoreTests: false,
+      schedule: ["before 6am on Monday"],
+    },
+    {
       description: "Auto-merge GitHub Actions",
       matchManagers: ["github-actions"],
       matchUpdateTypes: ["minor", "patch", "digest"],
