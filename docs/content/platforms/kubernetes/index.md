@@ -111,8 +111,8 @@ not in effect here, so a namespace without labels allows anything.
 
 | Namespaces | Labels | Why |
 | --- | --- | --- |
-| actions-runner-system, ai, cert-manager, database, default, development, downloads, external-secrets, media, security, system-upgrade | `audit: baseline`, `warn: baseline` | App namespaces; nothing running in them needs more than baseline |
-| kube-system, network, observability, rook-ceph, system | `enforce: privileged` | Run pods that need host access: control plane and Cilium, the Tailscale exit node, node-exporter and kguardian, Ceph OSDs and CSI, Spegel and the GPU driver |
+| actions-runner-system, ai, cert-manager, database, default, development, downloads, external-secrets, media, network, security, system-upgrade | `audit: baseline`, `warn: baseline` | App namespaces and `network`; nothing running in them needs more than baseline |
+| kube-system, observability, rook-ceph, system | `enforce: privileged` | Run pods that need host access: control plane and Cilium, node-exporter and kguardian, Ceph OSDs and CSI, Spegel and the GPU driver |
 | flux-system | `warn: restricted` | Set by flux-operator, which owns this namespace: it marks it `kustomize.toolkit.fluxcd.io/ssa: Ignore`, so labels in `flux-system/namespace.yaml` are never applied |
 
 `baseline` forbids privileged containers, host namespaces, `hostPath`

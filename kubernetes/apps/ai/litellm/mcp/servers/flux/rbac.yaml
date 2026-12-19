@@ -86,7 +86,6 @@ rules:
       - snapshot.storage.k8s.io
       - source.toolkit.fluxcd.io
       - storage.k8s.io
-      - tailscale.com
       - talos.dev
       - tuppr.home-operations.com
     resources:

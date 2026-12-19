@@ -21,7 +21,9 @@ The columns:
 
 - **Exposure**: `external` when the app has a route on `envoy-external`
   (reachable from the internet), `internal` when it only has a route on
-  `envoy-internal` (LAN and tailnet), `—` when it has no route.
+  `envoy-internal` (LAN and
+  [One-Click VPN](../../infrastructure/networking/index.md#remote-access)),
+  `—` when it has no route.
 - **Uses**: the [components](components.md) its Flux Kustomization opts into:
   PVC [backup](components.md#kopiur), its own
   [postgres](components.md#databasepostgres),
@@ -97,7 +99,6 @@ to date and every app has a purpose.
 | [envoy-gateway](https://github.com/bykaj/home-ops/tree/main/kubernetes/apps/network/envoy-gateway) | Gateway API: `envoy-internal` and `envoy-external` | — | — | [envoyproxy/gateway](https://github.com/envoyproxy/gateway) |
 | [external-dns](https://github.com/bykaj/home-ops/tree/main/kubernetes/apps/network/external-dns) | UniFi (private) and Cloudflare (public) DNS records | — | — | [kubernetes-sigs/external-dns](https://github.com/kubernetes-sigs/external-dns) |
 | [smtp-relay](https://github.com/bykaj/home-ops/tree/main/kubernetes/apps/network/smtp-relay) | SMTP relay to Fastmail for apps and the NAS | — | — | [foxcpp/maddy](https://github.com/foxcpp/maddy) |
-| [tailscale-operator](https://github.com/bykaj/home-ops/tree/main/kubernetes/apps/network/tailscale-operator) | Tailnet exit node | — | — | [tailscale/tailscale](https://github.com/tailscale/tailscale) |
 
 ### `observability`
 

@@ -41,7 +41,8 @@ needed a replacement login in front of them.
 - **Tailscale:** the ingresses and the app connector were removed
   ([#2928](https://github.com/bykaj/home-ops/pull/2928),
   [#2931](https://github.com/bykaj/home-ops/pull/2931)). Only the exit node
-  remains, so nothing in the cluster is published on the tailnet.
+  remains, so nothing in the cluster is published on the tailnet. The exit node
+  and the operator were removed in December 2026.
 
 ## Decisions
 

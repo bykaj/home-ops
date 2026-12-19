@@ -226,13 +226,11 @@ in Fastmail. Rejections show up in the relay's logs, not in the app.
 
 ## Remote access
 
-The [Tailscale operator](https://tailscale.com/kb/1236/kubernetes-operator)
-runs one `Connector` in the `network` namespace: `homelab-egress`, an exit node.
-
-Nothing in the cluster is published on the tailnet. There are no Tailscale
-ingresses (`className: tailscale`) and no routes to the Service network
-(`10.43.0.0/16`): both go straight to an app's Service and skip Envoy,
-including the [Pocket ID login](../../platforms/kubernetes/components.md#gateway-oidc).
+Away from home, `envoy-internal` routes are reached through One-Click VPN in
+the UniFi Endpoint app, a VPN to the UDM. Nothing in the cluster is published
+on another network: apps are only reachable through the Envoy gateways, so the
+[Pocket ID login](../../platforms/kubernetes/components.md#gateway-oidc) can't
+be skipped from outside.
 
 ## Pages in this section
 
