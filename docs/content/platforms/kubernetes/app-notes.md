@@ -122,6 +122,14 @@ How the gateway, models, keys and MCP servers fit together is on the
   point, not a finished policy: it selects on `pod-template-hash`, only knows
   flows seen since the pods started, and attributes kubelet probes to
   whichever host-network pod shares the node.
+- The Pocket ID MCP server is Pocket ID's own, built in since v3:
+  `pocket-id-mcp` points the proxy at `/api/admin/mcp` on the Pocket ID
+  Service (port 1411), not at `cyrannus.id`, and `litellm-egress` allows that
+  port separately. The proxy sends `POCKET_ID_API_KEY` from the `litellm`
+  1Password item as `X-API-Key` (`authType: api_key`). The key is a Pocket ID
+  API key scoped to the read permissions only, so the server offers only read
+  tools; it acts as the admin who created it. See
+  [Pocket ID](#pocket-id) for how to create or renew it.
 - The Home Assistant MCP server (ha-mcp) has no route of its own: only the
   proxy may call it, and it may only reach `homeassistant.home.cetana.net` on
   port 443. It acts as a dedicated Home Assistant user through a long-lived
@@ -764,4 +772,13 @@ The active mgr leaks memory slowly; see
 - v3 keeps GeoLite2, the default profile pictures and its upgrade tool in
   `/app/cache` (`CACHE_PATH`), an `emptyDir` that needs no backup. The image
   defaults to UID 65532; the HelmRelease keeps UID 4000, which owns the volume.
+- Its built-in MCP server (`/api/admin/mcp`) is registered with LiteLLM as
+  `pocket_id` (see [LiteLLM](#litellm)). The key behind it is created under
+  **My account → Developers → API keys**, which shows only while the
+  **API keys** feature is on (Administration → Configuration → Features).
+  Give it only the `:read` permissions (no `admin-access`) and an expiry date
+  well ahead, because the default of 30 days would make the server fail
+  quietly; then put it in the `litellm` 1Password item as
+  `POCKET_ID_API_KEY`. Rotating it in Pocket ID keeps the old key valid for a
+  grace period, long enough for External Secrets to pick up the new one.
 - Background: [Authentik to Pocket ID](../../operations/history/2026-10-pocket-id.md).
