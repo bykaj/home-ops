@@ -8,9 +8,13 @@ spec:
   groups:
     - name: gatus.rules
       rules:
+        # Groups are the ones gatus-sidecar assigns: external and infrastructure
+        # are HTTP checks, internal is the public-DNS guard for envoy-internal
+        # hostnames. The old config.yaml names matched nothing after the switch
+        # to the sidecar, so neither alert could fire
         - alert: GatusEndpointDown
           expr: |-
-            gatus_results_endpoint_success{group=~"External Applications|Infrastructure Services"} == 0
+            gatus_results_endpoint_success{group=~"external|infrastructure"} == 0
           for: 5m
           annotations:
             summary: >-
@@ -20,7 +24,7 @@ spec:
 
         - alert: GatusEndpointExposed
           expr: |-
-            gatus_results_endpoint_success{group="Internal Applications"} == 0
+            gatus_results_endpoint_success{group="internal"} == 0
           for: 5m
           annotations:
             summary: >-
