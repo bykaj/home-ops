@@ -619,7 +619,7 @@ changing how Connect reads its credentials.
 | App | Sign-in |
 | --- | --- |
 | [Audiobookshelf](#audiobookshelf) | Native OIDC, configured in its own UI |
-| [Immich](#immich) | Native OIDC, configured in its own UI |
+| [Immich](#immich) | Native OIDC, set through environment variables |
 | [Jellyfin](#jellyfin) | Own login |
 | [Plex](#plex) | Plex account; no login from the LAN and cluster networks |
 | [Stash](#stash) | gateway-oidc, with its API key injected |
@@ -639,6 +639,14 @@ changing how Connect reads its credentials.
 
 ### Immich
 
+- OIDC (Pocket ID) and email are set through `IMMICH_CONFIG_*` environment
+  variables from the `immich` ExternalSecret (`app/externalsecret.yaml`),
+  which both the API and the microservices worker load: the OIDC client from
+  the `immich` item in 1Password, the sender address from the `smtp` item.
+  Immich shows these settings as locked in Administration → Settings; every
+  other setting still lives in its database. Its local password login is off.
+- The API and the workers mount an `emptyDir` at `/cache` for Immich's
+  re-downloadable data, since their root filesystem is read-only.
 - Each of the three pods has its own egress policy (`networkpolicy.yaml` in
   `app/`, `microservices/` and `machine-learning/`). The API and the workers
   may reach Postgres, Dragonfly, machine learning and the SMTP relay; the API

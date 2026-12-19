@@ -44,6 +44,9 @@ spec:
               IMMICH_WORKERS_EXCLUDE: "api"
               REDIS_HOSTNAME: "immich-dragonfly"
               TZ: "Europe/Amsterdam"
+            envFrom:
+              - secretRef:
+                  name: immich-secret
             resources:
               claims:
                 - name: gpu
@@ -57,6 +60,12 @@ spec:
               capabilities: { drop: ["ALL"] }
               readOnlyRootFilesystem: true
     persistence:
+      # Re-downloadable data (reverse geocoding, from Immich v4 on); the root
+      # filesystem is read-only
+      cache:
+        type: emptyDir
+        globalMounts:
+          - path: /cache
       backups:
         type: nfs
         path: /mnt/vault/Backups
