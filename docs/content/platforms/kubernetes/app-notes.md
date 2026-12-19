@@ -769,10 +769,10 @@ The active mgr leaks memory slowly; see
 - `pocket-id-egress` (`networkpolicy.yaml`) allows the SMTP relay and, by
   FQDN, `download.maxmind.com` and the Cloudflare R2 host it redirects the
   download to (GeoLite2, refreshed every 14 days), `raw.githubusercontent.com`
-  (the icon index), `c-mds.fidoalliance.org` (passkey names and icons, weekly)
-  and `pocket-id.org` (the docs index for the MCP server's `search_docs`).
-  `mds.fidoalliance.org` is only needed with Authenticator verification on,
-  which stays off so synced passkeys can be added. LDAP, SCIM and backchannel
+  (the icon index), `**.fidoalliance.org` (FIDO metadata: passkey names and
+  icons from `c-mds`, weekly, and the authenticator metadata from `mds`, only
+  used with Authenticator verification on) and `pocket-id.org` (the docs index
+  for the MCP server's `search_docs`). LDAP, SCIM and backchannel
   logout are unused and blocked, and so is setting a client logo by URL:
   upload the image instead, or the download sets off
   `CiliumEgressPolicyDenied`.

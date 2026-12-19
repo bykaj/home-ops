@@ -41,10 +41,10 @@ spec:
         - matchName: download.maxmind.com
         - matchName: mm-prod-geoip-databases.a2649acb697e2c09b632799562c076f2.r2.cloudflarestorage.com
         - matchName: raw.githubusercontent.com
-        # Passkey names and icons (FIDO_CMDS_URL), weekly. mds.fidoalliance.org
-        # is only used while Authenticator verification is on, which it isn't
-        # (synced passkeys stay allowed)
-        - matchName: c-mds.fidoalliance.org
+        # FIDO metadata: passkey names and icons from c-mds (FIDO_CMDS_URL,
+        # weekly), and the authenticator metadata from mds (FIDO_MDS_URL), used
+        # only while Authenticator verification is on
+        - matchPattern: "**.fidoalliance.org"
         # Docs index for the MCP server's search_docs tool, at most once a day
         - matchName: pocket-id.org
       toPorts:
