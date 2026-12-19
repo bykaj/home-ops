@@ -431,8 +431,7 @@ Reloader restarts Hermes when the `hermes-signal` Secret changes, and the
 
 ### Seafile
 
-Seafile Pro serves `files.bykaj.app` (`APP_SUBDOMAIN: files`) and replaced
-[OpenCloud](#opencloud). Pro is needed to store libraries in S3, and is free
+Seafile Pro serves `files.bykaj.app` (`APP_SUBDOMAIN: files`). Pro is needed to store libraries in S3, and is free
 for up to three active users.
 
 #### Sign-in and roles
@@ -768,45 +767,3 @@ The active mgr leaks memory slowly; see
   `/app/cache` (`CACHE_PATH`), an `emptyDir` that needs no backup. The image
   defaults to UID 65532; the HelmRelease keeps UID 4000, which owns the volume.
 - Background: [Authentik to Pocket ID](../../operations/history/2026-10-pocket-id.md).
-
-## Disabled apps
-
-Notes for apps whose `ks.yaml` is commented out (see
-[Applications](applications.md#disabled)), kept for when they come back.
-
-### OpenCloud
-
-- **Disabled** since Seafile took over `files.bykaj.app`. Enabling it again
-  needs another hostname, or Seafile moved off `files`. Its PVC comes back from
-  the newest Kopiur snapshot, and its files are still in the `opencloud` Garage
-  bucket (`decomposeds3`); the PVC holds the metadata, so a restore needs both.
-- **Sign-in.** Pocket ID replaces its built-in IdP, and accounts are created on
-  first login, keyed on the `sub` claim. It has four public PKCE clients in
-  Pocket ID, with fixed client IDs:
-
-    | Client ID          | Callback URLs                                                                                                                 |
-    | ------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-    | `opencloud-web`    | `https://files.bykaj.app/`, `https://files.bykaj.app/oidc-callback.html`, `https://files.bykaj.app/oidc-silent-redirect.html` |
-    | `OpenCloudDesktop` | `http://127.0.0.1`, `http://localhost` (any port is accepted)                                                                 |
-    | `OpenCloudIOS`     | `oc://ios.opencloud.eu`                                                                                                       |
-    | `OpenCloudAndroid` | `oc://android.opencloud.eu`                                                                                                   |
-
-- **Roles** come from the `groups` claim on every login
-  (`resources/proxy.yaml`): `admins` → Admin, `family` → User, `friends` →
-  Guest, highest first. A user in none of these groups can't sign in. Pocket ID
-  only sends `groups` for the `groups` scope, so the web and app scopes include
-  it.
-- **CSP** (`resources/csp.yaml`) is OpenCloud's default plus
-  `https://cyrannus.id/`.
-- **Email.** The optional `notifications` service is on (`OC_ADD_RUN_SERVICES`)
-  and sends share and space emails through the
-  [SMTP relay](../../infrastructure/networking/index.md#smtp-relay); users can
-  turn them off under Preferences. Sharing with an email address uses guest
-  links (`OC_ENABLE_GUEST_LINKS`): a one-time link, valid for 30 minutes and
-  without an account, renewable with a PIN.
-- **Web extensions** (only Pastebin so far) are mounted from their
-  `opencloudeu/web-extensions` images as image volumes under `/opt/web-apps`
-  (`WEB_ASSET_APPS_PATH`); the built-in apps stay available. To add one, add
-  another image volume at `/opt/web-apps/<name>` with subPath
-  `web/apps/<name>`. A Renovate rule treats the `<extension>-` tag prefix as a
-  separate line per extension.

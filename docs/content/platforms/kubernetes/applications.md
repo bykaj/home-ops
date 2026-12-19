@@ -214,8 +214,7 @@ Manifests kept in the repository but commented out of their namespace
 
 | Namespace | Apps |
 | --- | --- |
-| `default` | [filabridge](https://github.com/bykaj/home-ops/tree/main/kubernetes/apps/default/filabridge), [n8n](https://github.com/bykaj/home-ops/tree/main/kubernetes/apps/default/n8n), [opencloud](https://github.com/bykaj/home-ops/tree/main/kubernetes/apps/default/opencloud) |
+| `default` | [filabridge](https://github.com/bykaj/home-ops/tree/main/kubernetes/apps/default/filabridge) |
 | `development` | [coder](https://github.com/bykaj/home-ops/tree/main/kubernetes/apps/development/coder) |
-| `media` | [komga](https://github.com/bykaj/home-ops/tree/main/kubernetes/apps/media/komga) |
 
 <!-- apps:end -->
