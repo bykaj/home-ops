@@ -41,7 +41,10 @@ spec:
               SMTP_HOST: smtp.bykaj.io
               SMTP_PORT: "25"
               SMTP_TLS: none
-              TRUST_PROXY: "true"
+              # Only the pod CIDR (Envoy, cloudflared) may set X-Forwarded-For. "true"
+              # trusts every address, so Gin fell back to the left-most entry, which
+              # the client writes itself, and anyone could pick the IP Pocket ID saw
+              TRUST_PROXY: 10.42.0.0/16
               TZ: "Europe/Amsterdam"
               VERSION_CHECK_DISABLED: "true"
             envFrom:

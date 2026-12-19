@@ -768,11 +768,19 @@ The active mgr leaks memory slowly; see
   50 MB package limit.
 - `pocket-id-egress` (`networkpolicy.yaml`) allows the SMTP relay and, by
   FQDN, `download.maxmind.com` and the Cloudflare R2 host it redirects the
-  download to (GeoLite2, refreshed every 14 days), and
-  `raw.githubusercontent.com` (the icon index). LDAP, SCIM and backchannel
+  download to (GeoLite2, refreshed every 14 days), `raw.githubusercontent.com`
+  (the icon index), `**.fidoalliance.org` (FIDO metadata: passkey names and
+  icons from `c-mds`, weekly, and the authenticator metadata from `mds`, only
+  used with Authenticator verification on) and `pocket-id.org` (the docs index
+  for the MCP server's `search_docs`). LDAP, SCIM and backchannel
   logout are unused and blocked, and so is setting a client logo by URL:
   upload the image instead, or the download sets off
   `CiliumEgressPolicyDenied`.
+- `TRUST_PROXY` is the pod CIDR (`10.42.0.0/16`), the Envoy and cloudflared
+  pods, as in the gateway's ClientTrafficPolicy. With `true` Pocket ID trusted
+  every address and took the left-most `X-Forwarded-For` entry, which the
+  client writes, so anyone could choose the IP it saw (rate limits, audit log,
+  sign-in locations).
 - v3 keeps GeoLite2, the default profile pictures and its upgrade tool in
   `/app/cache` (`CACHE_PATH`), an `emptyDir` that needs no backup. The image
   defaults to UID 65532; the HelmRelease keeps UID 4000, which owns the volume.
