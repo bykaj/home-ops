@@ -1,0 +1,32 @@
+---
+# yaml-language-server: $schema=https://schemas.bykaj.io/gateway.envoyproxy.io/backendtrafficpolicy_v1alpha1.json
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: pocket-id-admin
+spec:
+  # Merged into the Gateway's policy, so the admin rule keeps its compression,
+  # retries and timeouts
+  mergeType: StrategicMerge
+  # Envoy's own 403 from pocket-id-admin (securitypolicy.yaml) is plain text,
+  # so the admin pages only said "Something went wrong" from outside. Pocket ID
+  # shows the detail of an RFC 9457 problem body under that heading. Local only:
+  # Pocket ID's own 403s pass through unchanged
+  responseOverride:
+    - match:
+        statusCodes:
+          - type: Value
+            value: 403
+      response:
+        body:
+          type: Inline
+          inline: >-
+            {"type":"about:blank","title":"Forbidden","status":403,"detail":"The
+            admin pages only work on the home network or with One-Click VPN."}
+        contentType: application/problem+json
+      source: Local
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: pocket-id
+      sectionName: admin

@@ -798,8 +798,12 @@ The active mgr leaks memory slowly; see
   separate `admin` rule for that path, and the `pocket-id-admin`
   SecurityPolicy allows only the Home network (`10.73.0.0/20`) and One-Click
   VPN (`192.168.6.0/24`) there; everyone else gets a 403. Sign-in, passkeys
-  and OIDC stay public. Away from home, the admin pages load but show no
-  data until One-Click VPN is on. Traffic through the Cloudflare Tunnel is
+  and OIDC stay public. Away from home, the admin pages load but say they
+  only work on the home network or with One-Click VPN: the
+  `pocket-id-admin` BackendTrafficPolicy turns Envoy's plain-text 403 into a
+  problem body whose `detail` Pocket ID shows (only Envoy's own 403s, merged
+  into the Gateway's policy). Because the `admin` rule comes first, the route
+  tells gatus-sidecar to probe `/healthz` (204) instead. Traffic through the Cloudflare Tunnel is
   judged by the real client IP, because the ClientTrafficPolicy trusts only
   the pod CIDR in `X-Forwarded-For`. The LiteLLM MCP server isn't affected:
   the proxy calls the Pocket ID Service directly, not through the gateway.

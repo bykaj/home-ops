@@ -7,4 +7,5 @@ resources:
   - ./networkpolicy.yaml
   - ./ocirepository.yaml
   - ./helmrelease.yaml
+  - ./backendtrafficpolicy.yaml
   - ./securitypolicy.yaml
