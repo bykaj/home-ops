@@ -644,9 +644,7 @@ changing how Connect reads its credentials.
   which both the API and the microservices worker load: the OIDC client from
   the `immich` item in 1Password, the sender address from the `smtp` item.
   Immich shows these settings as locked in Administration → Settings; every
-  other setting still lives in its database. Passkey login is off through
-  `IMMICH_CONFIG_PASSKEY_ENABLED`, and the local password login is off in the
-  database.
+  other setting still lives in its database. Its local password login is off.
 - Admin rights and storage quota come from Pocket ID: the `immich_role`
   (`admin` or `user`) and `immich_quota` (GiB) custom claims, set on groups.
   Immich applies both on every login, so a role of `user` removes admin rights.
