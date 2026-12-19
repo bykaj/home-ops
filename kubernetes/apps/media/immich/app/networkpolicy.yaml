@@ -6,8 +6,8 @@ metadata:
   name: immich-egress
 spec:
   # Egress only: the Immich API is public and reads every photo, so it may
-  # reach its database, cache, machine learning, Pocket ID and the SMTP relay
-  # and nothing else. The library, import and backup volumes are NFS, mounted
+  # reach its database, cache, machine learning, Pocket ID, the SMTP relay and
+  # FUTO Backups and nothing else. The library, import and backup volumes are NFS, mounted
   # by the kubelet, not the pod. Map tiles load in the browser
   egress:
     - toEndpoints:
@@ -65,6 +65,15 @@ spec:
       toPorts:
         - ports:
             - port: "25"
+              protocol: TCP
+    # FUTO Backups (v4): discovery (meta.futo.cloud), the API
+    # (backups.futo.cloud) and the restic REST storage of each site
+    # (rest.<site>.backups.futo.cloud); "**." matches subdomains at any depth
+    - toFQDNs:
+        - matchPattern: "**.futo.cloud"
+      toPorts:
+        - ports:
+            - port: "443"
               protocol: TCP
   endpointSelector:
     matchLabels:

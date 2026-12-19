@@ -654,6 +654,11 @@ changing how Connect reads its credentials.
   `app/`, `microservices/` and `machine-learning/`). The API and the workers
   may reach Postgres, Dragonfly, machine learning and the SMTP relay; the API
   also reaches envoy-external (Pocket ID).
+- FUTO Backups (new in v4) runs in the API and the workers, so both policies
+  allow `**.futo.cloud` on 443: discovery at `meta.futo.cloud`, the API at
+  `backups.futo.cloud` and each site's restic storage at
+  `rest.<site>.backups.futo.cloud`. Support for other S3 providers is
+  announced; using one needs a rule for its host.
 - The version check is off (Administration → Settings → Version Check) and
   `version.immich.cloud` is blocked. The setting is server-wide, so switching
   it back on sets off `CiliumEgressPolicyDenied`; switch it off rather than
