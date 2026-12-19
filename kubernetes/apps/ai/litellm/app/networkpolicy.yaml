@@ -54,6 +54,16 @@ spec:
         - ports:
             - port: "8080"
               protocol: TCP
+    # Pocket ID's MCP server (litellm/mcp/servers/pocket-id) on its Service
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/controller: pocket-id
+            app.kubernetes.io/instance: pocket-id
+            k8s:io.kubernetes.pod.namespace: security
+      toPorts:
+        - ports:
+            - port: "1411"
+              protocol: TCP
     # Pocket ID for Admin UI SSO: cyrannus.id resolves to the envoy-external
     # LoadBalancer IP, which Cilium translates to the envoy pods (10443)
     - toEndpoints:

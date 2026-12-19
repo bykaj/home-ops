@@ -1,0 +1,23 @@
+---
+# yaml-language-server: $schema=https://schemas.bykaj.io/litellm.home-operations.com/litellmmcpserver_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMMCPServer
+metadata:
+  name: pocket-id-mcp
+spec:
+  # Pocket ID's built-in MCP server (v3+), called on its Service rather than
+  # through envoy-external. The proxy sends a Pocket ID API key as X-API-Key;
+  # the key is scoped read-only in Pocket ID, so the server only offers the
+  # read tools, whatever the team grants
+  alias: pocket_id
+  authTokenRef:
+    name: pocket-id-mcp-secret
+    key: POCKET_ID_API_KEY
+  authType: api_key
+  params:
+    description: >-
+      Pocket ID (cyrannus.id), read-only: users, groups, OIDC clients, claim
+      mappings, configuration and the sign-in audit log.
+  proxyRef: litellm
+  transport: http
+  url: http://pocket-id.security.svc.cluster.local:1411/api/admin/mcp

@@ -179,6 +179,7 @@ one key for all of them. Tools appear as `<server>-<tool>`.
 | `kguardian` | kguardian's own llm-bridge | `observability/kguardian-llm-bridge:8080`, no auth |
 | `kubectl` | Operator-run pod (kubectl-mcp-server, `--read-only`) | The Kubernetes API as ServiceAccount `kubectl-mcp`, with the same read-only roles as `flux` (`view` and `flux-mcp-read`); only the `hermes` team has it |
 | `kubesearch` | Operator-run pod | kubesearch.dev and GitHub clones (reference repos always cloned) |
+| `pocket_id` | Pocket ID's built-in server | `security/pocket-id:1411`, read-only API key from the `litellm` item as `X-API-Key` |
 | `unifi_network` | Operator-run pod | The UniFi gateway, as a dedicated local account |
 
 Operator-run servers are `LiteLLMMCPServer` resources with a `workload` and
