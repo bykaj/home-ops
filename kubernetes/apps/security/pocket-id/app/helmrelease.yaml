@@ -82,6 +82,20 @@ spec:
         parentRefs:
           - name: envoy-external
             namespace: network
+        rules:
+          # The admin API, LAN and VPN only (securitypolicy.yaml)
+          - name: admin
+            backendRefs:
+              - identifier: app
+                port: *port
+            matches:
+              - path:
+                  type: PathPrefix
+                  value: /api/admin
+          - name: app
+            backendRefs:
+              - identifier: app
+                port: *port
     service:
       app:
         controller: *app
