@@ -137,9 +137,9 @@ where the browser UI and the API share `/graphql`.
 !!! warning "Only traffic through Envoy is protected"
 
     Anything that reaches the app's Service directly bypasses the login, such
-    as other pods using the cluster-internal Service address. Don't add a
-    Tailscale ingress (`className: tailscale`) to an app behind this login, or
-    a Tailscale route to the Service network (see
+    as other pods using the cluster-internal Service address. Don't publish
+    an app behind this login any other way, such as a LoadBalancer Service
+    or a VPN route to the Service network (see
     [Remote access](../../infrastructure/networking/index.md#remote-access)).
 
 ## `zeroscaler/nfs`

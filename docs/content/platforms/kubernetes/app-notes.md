@@ -689,9 +689,7 @@ changing how Connect reads its credentials.
 
 ### Plex
 
-`PLEX_NO_AUTH_NETWORKS` covers the LAN and the pod and Service networks. The
-Tailscale range was removed with the Tailscale ingresses, so don't add it
-back.
+`PLEX_NO_AUTH_NETWORKS` covers the LAN and the pod and Service networks.
 
 `plex-egress` (`networkpolicy.yaml`) lets Plex reach the internet on any port
 (the `internet` CIDR group) and nothing in the cluster or on the LAN. Remote
