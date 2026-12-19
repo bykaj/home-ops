@@ -86,6 +86,12 @@ spec:
             subPath: tmp
     route:
       app:
+        annotations:
+          # gatus-sidecar probes the first rule's path, which is now /api/admin
+          # (403 from outside); /healthz answers 204
+          gatus.home-operations.com/endpoint: |-
+            conditions: ["[STATUS] == 204"]
+            path: /healthz
         hostnames:
           - "${APP_DOMAIN}"
         parentRefs:
