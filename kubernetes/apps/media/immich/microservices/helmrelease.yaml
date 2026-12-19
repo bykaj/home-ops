@@ -79,6 +79,12 @@ spec:
         server: "nas.internal"
         globalMounts:
           - path: *mediaLocation
+      # FUTO Backups' restic writes its temporary pack files to /tmp
+      tmpfs:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
+            subPath: tmp
     service:
       immich-microservices:
         controller: immich-microservices
