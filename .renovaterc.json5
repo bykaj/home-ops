@@ -53,6 +53,17 @@
       allowedVersions: "<19",
     },
     {
+      // A vchord-scratch build for the next PostgreSQL major is the signal for
+      // the coordinated upgrade (every CNPG cluster, the extension image and
+      // paths, postgres-backup-local, the Barman bucket), so it waits on the
+      // Dependency Dashboard instead of opening a PR that breaks on its own
+      description: "Report vchord-scratch for a new PostgreSQL major on the Dependency Dashboard",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/tensorchord/vchord-scratch"],
+      matchUpdateTypes: ["major"],
+      dependencyDashboardApproval: true,
+    },
+    {
       // From 12 on the LTS of each major is its .3 release (12.3, 13.3, ...);
       // the other minors are short-lived rolling releases. 11.8 is the LTS
       // still running until the upgrade
@@ -174,6 +185,23 @@
         commitMessageTopic: "{{{groupName}}} group",
       },
       minimumGroupSize: 2,
+    },
+    {
+      // The machine-learning image can land after the server image; a full
+      // release is 3 updates: the server image in app/ and microservices/,
+      // machine learning in its own release. Update the count when an Immich
+      // image is added or removed
+      description: "Immich Group",
+      groupName: "immich",
+      matchDatasources: ["docker"],
+      matchPackageNames: [
+        "ghcr.io/immich-app/immich-machine-learning",
+        "ghcr.io/immich-app/immich-server",
+      ],
+      group: {
+        commitMessageTopic: "{{{groupName}}} group",
+      },
+      minimumGroupSize: 3,
     },
     {
       // The Renovate workflow adds an allowedVersions rule for kubelet with the
@@ -303,6 +331,16 @@
       matchDatasources: ["docker"],
       matchPackageNames: ["docker.io/opencloudeu/web-extensions"],
       versioning: "regex:^(?<compatibility>[a-z-]+)-(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$",
+    },
+    {
+      // The cnpg preset makes the pg<N> prefix the compatibility, so a build
+      // for a newer PostgreSQL major is never offered; as the major it shows
+      // up (on the dashboard, see above). Tags are pg<N>-v<semver>; the
+      // preset's bare-semver form is only for Database CRD pins, unused here
+      description: "Override vchord-scratch versioning, the PostgreSQL major is the major",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/tensorchord/vchord-scratch"],
+      versioning: "regex:^pg(?<major>\\d+)-v(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)$",
     },
   ],
 }
