@@ -781,4 +781,14 @@ The active mgr leaks memory slowly; see
   quietly; then put it in the `litellm` 1Password item as
   `POCKET_ID_API_KEY`. Rotating it in Pocket ID keeps the old key valid for a
   grace period, long enough for External Secrets to pick up the new one.
+- The admin API is LAN and VPN only. Pocket ID serves every admin endpoint,
+  API key access and its MCP server under `/api/admin/`, so the route has a
+  separate `admin` rule for that path, and the `pocket-id-admin`
+  SecurityPolicy allows only the Home network (`10.73.0.0/20`) and One-Click
+  VPN (`192.168.6.0/24`) there; everyone else gets a 403. Sign-in, passkeys
+  and OIDC stay public. Away from home, the admin pages load but show no
+  data until One-Click VPN is on. Traffic through the Cloudflare Tunnel is
+  judged by the real client IP, because the ClientTrafficPolicy trusts only
+  the pod CIDR in `X-Forwarded-For`. The LiteLLM MCP server isn't affected:
+  the proxy calls the Pocket ID Service directly, not through the gateway.
 - Background: [Authentik to Pocket ID](../../operations/history/2026-10-pocket-id.md).

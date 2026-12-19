@@ -231,6 +231,9 @@ the UniFi Endpoint app, a VPN to the UDM. Nothing in the cluster is published
 on another network: apps are only reachable through the Envoy gateways, so the
 [Pocket ID login](../../platforms/kubernetes/components.md#gateway-oidc) can't
 be skipped from outside.
+Pocket ID's admin API (`/api/admin/`) is the one path on `envoy-external`
+that is LAN and VPN only; see
+[Pocket ID](../../platforms/kubernetes/app-notes.md#pocket-id).
 
 ## Pages in this section
 
