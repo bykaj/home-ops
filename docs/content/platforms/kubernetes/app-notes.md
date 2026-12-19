@@ -649,7 +649,10 @@ changing how Connect reads its credentials.
   (`admin` or `user`) and `immich_quota` (GiB) custom claims, set on groups.
   Immich applies both on every login, so a role of `user` removes admin rights.
 - The API and the workers mount an `emptyDir` at `/cache` for Immich's
-  re-downloadable data, since their root filesystem is read-only.
+  re-downloadable data, and one at `/tmp` for the temporary pack files of
+  FUTO Backups' restic, since their root filesystem is read-only. FUTO
+  Backups keeps its state and job logs in `/data/backups/yucca` (the Backups
+  share) and its restic cache in `/data/restic-cache` (the photo library).
 - Each of the three pods has its own egress policy (`networkpolicy.yaml` in
   `app/`, `microservices/` and `machine-learning/`). The API and the workers
   may reach Postgres, Dragonfly, machine learning and the SMTP relay; the API

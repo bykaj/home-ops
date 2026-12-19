@@ -103,11 +103,14 @@ spec:
         server: "nas.internal"
         globalMounts:
           - path: /import
+      # /tmp: FUTO Backups' restic writes its temporary pack files there
       tmpfs:
         type: emptyDir
         advancedMounts:
           immich:
             app:
+              - path: /tmp
+                subPath: tmp
               - path: /usr/src/app/.reverse-geocoding-dump
                 subPath: geocoding
               - path: /usr/src/app/.transformers_cache
