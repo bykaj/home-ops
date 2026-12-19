@@ -755,8 +755,12 @@ The active mgr leaks memory slowly; see
 
 ### Pocket ID
 
-- SMTP and app settings live in Pocket ID's own UI and database, not in Git,
-  so the Kopiur backup of its volume is the only copy.
+- SMTP is set in the HelmRelease (`SMTP_*`, the sender address as
+  `SMTP_FROM` in the `pocket-id` 1Password item). Since v3 a setting from the
+  environment wins over the one saved in the UI, one setting at a time, so
+  `UI_CONFIG_DISABLED` stays off. The other app settings live in Pocket ID's
+  own UI and database, not in Git, so the Kopiur backup of its volume is the
+  only copy.
 - It downloads the GeoLite2 City database with `MAXMIND_LICENSE_KEY`. Only the
   license key is needed, no MaxMind account ID.
 - `ICON_LIBRARY_URL` points at the selfh.st icons on GitHub directly. jsDelivr

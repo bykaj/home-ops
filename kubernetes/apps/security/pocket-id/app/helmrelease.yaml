@@ -35,6 +35,12 @@ spec:
               # exceeds jsDelivr's 50 MB GitHub limit, so other files fail with a 403/429
               ICON_LIBRARY_URL: "https://raw.githubusercontent.com/selfhst/icons/main"
               PORT: &port 1411
+              # Email through the SMTP relay (no credentials, no TLS on the LAN hop);
+              # SMTP_FROM comes from the secret. Set here, these win over the UI
+              SMTP_ENABLED: "true"
+              SMTP_HOST: smtp.bykaj.io
+              SMTP_PORT: "25"
+              SMTP_TLS: none
               TRUST_PROXY: "true"
               TZ: "Europe/Amsterdam"
               VERSION_CHECK_DISABLED: "true"
