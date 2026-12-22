@@ -18,7 +18,7 @@ spec:
           app:
             image:
               repository: ghcr.io/hotio/whisparr
-              tag: v3-v3.6.5@sha256:5f4037f8d70291043016312495c10e4d328ad406da1a755e4e486c7bdcf5e2fb
+              tag: v3-v3.6.5@sha256:7b46488edc2e615c73fd9ed4cbecb19e1ae24c5a3947aea789dc867ef299ecb6
             env:
               PGID: "${APP_GID:-1000}"
               PUID: "${APP_UID:-1000}"
