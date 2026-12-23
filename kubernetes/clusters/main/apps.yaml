@@ -81,7 +81,7 @@ spec:
       target:
         kind: Kustomization
         labelSelector: "components.database/postgres=init"
-    - # Net-new MariaDB: empty instance instead of a point-in-time recovery (see docs/content/infrastructure/storage/mariadb.md)
+    - # Net-new MariaDB: empty instance instead of a restore from its physical backups (see docs/content/infrastructure/storage/mariadb.md)
       patch: |-
         apiVersion: kustomize.toolkit.fluxcd.io/v1
         kind: Kustomization

@@ -30,9 +30,9 @@ db-backup ns app:
         found=true
     fi
     if kubectl get mariadbs.k8s.mariadb.com -n "{{ ns }}" "{{ app }}-mariadb" >/dev/null 2>&1; then
-        # The scheduled PhysicalBackup of the current timeline; a new onDemand value runs it once
-        physicalbackup=$(kubectl get pointintimerecoveries.k8s.mariadb.com -n "{{ ns }}" "{{ app }}-mariadb" \
-            -o jsonpath='{.spec.physicalBackupRef.name}')
+        # The scheduled PhysicalBackup the MariaDB restores from; a new onDemand value runs it once
+        physicalbackup=$(kubectl get mariadbs.k8s.mariadb.com -n "{{ ns }}" "{{ app }}-mariadb" \
+            -o jsonpath='{.spec.bootstrapFrom.backupRef.name}')
         kubectl patch physicalbackups.k8s.mariadb.com -n "{{ ns }}" "$physicalbackup" --type merge \
             -p "{\"spec\": {\"schedule\": {\"onDemand\": \"$(date +%s)\"}}}" >/dev/null
         just log info "Backup started" "physicalbackup" "$physicalbackup"

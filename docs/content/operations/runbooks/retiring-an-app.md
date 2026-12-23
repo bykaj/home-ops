@@ -92,7 +92,7 @@ Kustomization prunes.
 | --- | --- | --- |
 | Kopia snapshots | The `nas` repository on the NAS, and its B2 mirror | The `Snapshot` objects in the cluster are deleted with the app, but the snapshots in the repository are kept. Delete them with Kopia against the repository if the app won't come back; the B2 mirror follows on its next sync |
 | Barman base backups and WAL | Garage, `s3://postgresql/<app>/` | Retention stops with the `Cluster`, so nothing expires. Delete the prefix in Garage |
-| MariaDB base backups and binlogs | Garage, `s3://mariadb/<app>/` (every `v<N>/` timeline and `replica/`) | Retention stops with the `MariaDB`, and binlogs are never pruned. Delete the prefix in Garage |
+| MariaDB physical backups | Garage, `s3://mariadb/<app>/` (every `v<N>/` timeline; apps from before 2026-12 also have binlogs and `replica/`) | Retention stops with the `MariaDB`. Delete the prefix in Garage |
 | Local database dumps | NAS, `/mnt/vault/Backups/Database` | Delete the app's files |
 | 1Password items | The `Homelab` vault | Archive the app's item, and any OIDC or API credentials made for it |
 | OIDC client | Pocket ID | Delete the client |
@@ -111,7 +111,8 @@ Kustomization prunes.
 ## Deleting the database backups
 
 Delete the Garage prefix only after Flux has pruned the `Cluster` or
-`MariaDB`; until then the WAL archiver or binlog agent keeps writing into it.
+`MariaDB`; until then the WAL archiver or the scheduled backups keep writing
+into it.
 Use the S3 keys from the `cloudnative-pg` or `mariadb` 1Password item, list
 the prefix first, and keep the trailing slash, so `<app>` doesn't also match
 an app whose name starts with it:
@@ -133,12 +134,10 @@ recoverable for a while from the NAS backups of the Garage stack's data.
     [New Database](new-database.md). Without the label, the old data is
     restored. With the label but old backups in place, a new CNPG cluster
     archives into the same path as the old one (`skipEmptyWalArchiveCheck`
-    doesn't stop it), so a later rebuild may recover from the wrong backups,
-    and a new MariaDB never archives binlogs, because the agent only starts
-    in an empty prefix.
+    doesn't stop it), so a later rebuild may recover from the wrong backups.
 
     For MariaDB, a fresh start can keep the old backups instead: set
     `MARIADB_TIMELINE` to a number not used before, so the new instance
-    archives into an empty `v<N>/` prefix. See
+    backs up into an empty `v<N>/` prefix. See
     [Rebuilding](../../infrastructure/storage/mariadb.md#rebuilding). CNPG has
     no equivalent, because the `serverName` is always `${APP}`.

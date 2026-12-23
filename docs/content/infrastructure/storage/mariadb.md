@@ -4,14 +4,14 @@ description: The mariadb-operator component for apps that need MySQL or MariaDB
 
 # MariaDB
 
-Apps that need MySQL or MariaDB get their own replicated
+Apps that need MySQL or MariaDB get their own
 [MariaDB](https://mariadb.org) from the shared
 [`kubernetes/components/database/mariadb`](https://github.com/bykaj/home-ops/tree/main/kubernetes/components/database/mariadb)
 component, run by [mariadb-operator](https://github.com/mariadb-operator/mariadb-operator)
-(in the `database` namespace). It follows the
-[PostgreSQL](postgres.md) component: three instances on `openebs-hostpath`,
-continuous archiving to Garage S3, a restore from S3 when the cluster is
-created, and a nightly dump to the NAS.
+(in the `database` namespace): a single instance on Ceph RBD, hourly physical
+backups to Garage S3, a restore from S3 when the instance is created, and a
+nightly dump to the NAS. Unlike the [PostgreSQL](postgres.md) component it
+doesn't replicate; see [Topology](#topology) for why.
 
 ## Using the component
 
@@ -49,15 +49,13 @@ The app's HelmRelease needs `dependsOn: []`: the component appends
 | `MARIADB_DATABASE` | `${APP}` | Database created with the instance, the user gets all privileges on it; can't change afterwards |
 | `MARIADB_MAX_USER_CONNECTIONS` | `100` | Connection limit of that user. The operator would give it a fixed 20, which Seafile exceeds at idle |
 | `MARIADB_BACKUP_SCHEDULE` | `23 0 * * *` | Cron schedule for the dump to the NAS. Set it per app to `<minute> 0 * * *` with the minute from `just k8s cron-minute <app>` |
-| `MARIADB_TIMELINE` | `1` | Archive generation in S3, see [Rebuilding](#rebuilding) |
-| `MARIADB_RECOVERY_TIMELINE` | `${MARIADB_TIMELINE}` | Generation a new instance restores from, see [Rebuilding](#rebuilding) |
+| `MARIADB_TIMELINE` | `1` | Backup generation in S3: backups go to and restores come from `s3://mariadb/${APP}/v<timeline>/base/`, see [Rebuilding](#rebuilding) |
 
 A brand-new database has no backup to restore yet. Deploy it once with the
 label `components.database/mariadb: init` on the Flux Kustomization: a patch
 in `cluster-apps` then removes `bootstrapFrom` and the instance starts empty.
-Remove the label once the first base backup has completed (the
-`PhysicalBackup` takes one right away) and `kubectl get pitr` shows a last
-recoverable time, as with
+Remove the label once the first physical backup has completed (the
+`PhysicalBackup` takes one right away), as with
 [PostgreSQL](../../operations/runbooks/new-database.md#3-remove-the-label).
 Right after that change is applied, mark the instance as initialized:
 
@@ -67,15 +65,13 @@ just k8s mariadb-mark-initialized <namespace> <app>
 
 !!! warning "Without this step the operator stops managing the instance"
 
-    mariadb-operator only sets the `Initialized` and `BinlogsReplayed`
-    conditions at the end of a `bootstrapFrom` restore. An instance created
-    without `bootstrapFrom` (the init label) has neither, so once the label is
-    gone the operator tries to restore into the existing PVCs and stops with
-    "Init error: storage PVCs already exist" (`Ready=False`), and then waits
-    for a binlog replay that never comes. The database keeps running, but the
-    operator does nothing else for it (failover included), binlog archiving
-    and the scheduled base backups stop, Users, Grants and Databases aren't
-    reconciled, and the app's health check fails. The recipe sets both
+    mariadb-operator only sets the `Initialized` condition at the end of a
+    `bootstrapFrom` restore. An instance created without `bootstrapFrom` (the
+    init label) doesn't have it, so once the label is gone the operator tries
+    to restore into the existing PVC and stops with "Init error: storage PVCs
+    already exist" (`Ready=False`). The database keeps running, but the
+    operator does nothing else for it: the scheduled backups stop, Users,
+    Grants and Databases aren't reconciled, and the app's health check fails. The recipe sets both
     conditions, as a restore would have (`BinlogsReplayed` with reason
     `ReplayBinlogsSkipped`). A `MariaDB` that is later recreated has no
     status yet and restores from `bootstrapFrom` as intended.
@@ -91,13 +87,13 @@ More databases or users (some apps need several) are `Database`, `User` and
 
 ## Connecting from an app
 
-The primary is the `${APP}-mariadb-primary` Service on port 3306. The
+The instance is the `${APP}-mariadb` Service on port 3306. The
 operator generates the user's password into the `${APP}-mariadb-app` Secret
 (key `password`):
 
 ```yaml
 env:
-  DB_HOST: "${APP}-mariadb-primary"
+  DB_HOST: "${APP}-mariadb"
   DB_PASSWORD:
     valueFrom:
       secretKeyRef:
@@ -109,14 +105,19 @@ TLS is optional, so clients without TLS can connect.
 
 ## Topology
 
-Three instances with asynchronous replication (semi-synchronous by default),
-spread over the nodes (`antiAffinityEnabled`). The operator fails over to the
-most up-to-date replica when the primary goes away. Data lives on
-`openebs-hostpath`, so a lost node takes its replica's data with it: delete
-that replica's PVC and the operator rebuilds it. A replica that can't catch up
-from the primary's binlogs (error 1236) is rebuilt from a fresh physical
-backup of a healthy replica (`${APP}-mariadb-replica`, a template under
-`s3://mariadb/${APP}/replica/`).
+One instance, with its data on `ceph-block`. A node drain moves the pod to
+another node and remounts the volume there, which takes the database away for
+a minute or two; a lost node doesn't lose the data.
+
+Until 2026-12 the component ran three instances with replication, like
+PostgreSQL. mariadb-operator (26.10.2) kept leaving a replica frozen on the
+old primary after a switchover during a node drain, four times in three Talos
+upgrades ([KB-021](../../operations/troubleshooting/kb/021-mariadb-replica-stale.md)),
+and a switchover that waited for a drained node took the database away for
+minutes anyway. The databases are small (Seafile's is about 15 MB), so a
+single instance with hourly backups is simpler and loses little. The cost is
+point-in-time recovery: the operator only supports binlog archiving with
+replication, and replication needs at least two instances.
 
 The root password comes from the `mariadb` 1Password item
 (`MARIADB_ROOT_PASSWORD`), shared by every instance: a restore needs the root
@@ -129,11 +130,11 @@ release of each major (12.3, 13.3, ...). The other minors are rolling
 releases with about six months of support, so Renovate's `allowedVersions`
 rule in `.renovaterc.json5` doesn't offer them.
 
-The operator updates the replicas first and the primary last. With
-`updateStrategy.mariadbAutoUpgradeEnabled`, each instance runs
+An update restarts the instance. With
+`updateStrategy.mariadbAutoUpgradeEnabled`, it runs
 `mariadb-upgrade` on start, which migrates the system tables after a major
 upgrade and does nothing otherwise. MariaDB doesn't support downgrades, so
-take a base backup with `just k8s db-backup <namespace> <app>` before merging
+take a backup with `just k8s db-backup <namespace> <app>` before merging
 a major upgrade; going back means [rebuilding](#rebuilding) from it.
 
 ## Backups
@@ -143,67 +144,48 @@ NAS:
 
 | What | Resource | Where | When | Kept |
 | --- | --- | --- | --- | --- |
-| Base backups (`mariadb-backup`) | `PhysicalBackup` `${APP}-mariadb-v<timeline>` | `s3://mariadb/${APP}/v<timeline>/base/` | Daily at 04:50, and once right after creation | 14 days |
-| Binlogs | `PointInTimeRecovery` `${APP}-mariadb`, archived by the agent sidecar on the primary | `s3://mariadb/${APP}/v<timeline>/binlogs/` | Every 10 minutes; `SqlJob` `${APP}-mariadb-flush-binlogs` closes the current binlog every 15 minutes | Not pruned by the operator |
+| Physical backups (`mariadb-backup`) | `PhysicalBackup` `${APP}-mariadb-v<timeline>` | `s3://mariadb/${APP}/v<timeline>/base/` | Hourly at minute 50, and once right after creation | 14 days |
 | Logical dump (`mariadb-dump`) | `Backup` `${APP}-mariadb-dump` | NAS, `/mnt/vault/Backups/Database/${APP}` | `MARIADB_BACKUP_SCHEDULE` | 30 days |
 
 The S3 credentials are `MARIADB_S3_ACCESS_KEY_ID` and
 `MARIADB_S3_SECRET_ACCESS_KEY` in the `mariadb` 1Password item; the component
 copies them into the `${APP}-mariadb` Secret.
 
-The agent only uploads closed binlogs, on a fixed 10-minute cycle. MariaDB
-closes one at 128 MB (`max_binlog_size`), which a quiet database takes days to
-reach, so the `${APP}-mariadb-flush-binlogs` `SqlJob` runs `FLUSH BINARY LOGS`
-on the primary (as root) every 15 minutes. The archive is then at most 25
-minutes behind, at the cost of up to 96 small binlogs a day per app; the
-operator never prunes archived binlogs.
+The newest physical backup is the recovery point, so a restore loses at most
+the last hour of changes. Older binlog archives from the replicated setup stay
+in S3 under `v<timeline>/binlogs/`; nothing reads them anymore.
 
-`kubectl get pitr -n <namespace>` shows the last recoverable time. It stays
-empty until a binlog closed after the first base backup has been archived.
-
-Take a base backup outside the schedule, for example before a risky change,
-with:
+Take a backup outside the schedule, for example before a risky change, with:
 
 ```sh
 just k8s db-backup <namespace> <app>
 ```
 
-It sets a new `spec.schedule.onDemand` on the current timeline's
-`PhysicalBackup`, which runs it once. Flux leaves that field alone, because
+It sets a new `spec.schedule.onDemand` on the `PhysicalBackup` the `MariaDB`
+restores from (`spec.bootstrapFrom.backupRef`), which runs it once. Flux leaves that field alone, because
 it isn't in the manifest. The backup counts toward the 14-day retention like
 the scheduled ones.
 
 ## Rebuilding
 
-A new `MariaDB` (deleted together with its PVCs, or on a fresh cluster)
-restores through `bootstrapFrom`: the operator restores the newest base backup
-of `MARIADB_RECOVERY_TIMELINE` on every instance and replays the archived
-binlogs up to the last recoverable time.
+A new `MariaDB` (deleted together with its PVC, or on a fresh cluster)
+restores through `bootstrapFrom`: the operator restores the newest backup of
+the `PhysicalBackup` `${APP}-mariadb-v<timeline>`. Stop the app first, so
+nothing is written after that backup:
 
-Unlike CNPG, mariadb-operator only starts archiving binlogs into an **empty**
-prefix, and a recreated `MariaDB` has no record of what it archived before. A
-rebuilt instance would restore fine, but then never archive. So every rebuild
-starts a new timeline:
+1. `flux suspend ks <app> -n flux-system`, and scale the app's workloads to 0.
+2. `just k8s db-backup <namespace> <app>`, and wait for the `PhysicalBackup`
+   to report the backup as complete.
+3. Delete the `MariaDB` `${APP}-mariadb` and its PVC
+   `storage-${APP}-mariadb-0`.
+4. `flux resume ks <app> -n flux-system`. Flux recreates the `MariaDB`, which
+   restores the backup and then takes a fresh one. Scale the app's workloads
+   back up by hand: resuming keeps the manual scale.
 
-1. In the app's Flux Kustomization, set `MARIADB_RECOVERY_TIMELINE` to the
-   current timeline and `MARIADB_TIMELINE` to the next one, for example `"1"`
-   and `"2"`. Merge.
-2. Delete the `MariaDB` and its PVCs (`storage-${APP}-mariadb-*`). Flux
-   recreates it, restoring from the old timeline and archiving to the new one.
-   A base backup of the new timeline is taken at the next 04:50; to get one
-   sooner, run `just k8s db-backup <namespace> <app>`.
+The timeline stays the same. `MARIADB_TIMELINE` only needs a bump to start
+over in an empty prefix, and the instance then has nothing to restore until
+the first backup there.
 
-Leave both values in place afterwards; the next rebuild moves them up by one
-again. The old timeline's objects in S3 aren't deleted.
-
-!!! warning "Same timeline twice"
-
-    If a rebuild keeps the timeline, the restore works but archiving stops
-    with "Archival must start from a clean state" (the `BinlogsArchived`
-    condition and an event on the `MariaDB`). Bump `MARIADB_TIMELINE` to fix
-    it; the new timeline only becomes recoverable after its first base
-    backup.
-
-`storage` can't change on a `PhysicalBackup`, so the timeline is part of its
-name: a bump creates a new `${APP}-mariadb-v<timeline>` and Flux removes the
-old one, without touching its backups in S3.
+`storage` and `schedule` can't change on a `PhysicalBackup`, so a change to
+either means deleting the `PhysicalBackup` object and letting Flux recreate
+it. Its backups in S3 stay, and a recreated one keeps using them.

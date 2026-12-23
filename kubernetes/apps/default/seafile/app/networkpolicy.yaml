@@ -36,7 +36,7 @@ spec:
               protocol: TCP
             - port: "8888"
               protocol: TCP
-    # Every MariaDB pod, since the primary moves on failover
+    # The MariaDB pod
     - toEndpoints:
         - matchLabels:
             app.kubernetes.io/instance: seafile-mariadb
@@ -117,7 +117,7 @@ spec:
           rules:
             dns:
               - matchPattern: "*"
-    # Every MariaDB pod, since the primary moves on failover
+    # The MariaDB pod
     - toEndpoints:
         - matchLabels:
             app.kubernetes.io/instance: seafile-mariadb
@@ -160,7 +160,7 @@ spec:
           rules:
             dns:
               - matchPattern: "*"
-    # Every MariaDB pod, since the primary moves on failover
+    # The MariaDB pod
     - toEndpoints:
         - matchLabels:
             app.kubernetes.io/instance: seafile-mariadb
@@ -244,7 +244,7 @@ spec:
           rules:
             dns:
               - matchPattern: "*"
-    # Every MariaDB pod, since the primary moves on failover
+    # The MariaDB pod
     - toEndpoints:
         - matchLabels:
             app.kubernetes.io/instance: seafile-mariadb
@@ -294,7 +294,7 @@ spec:
           rules:
             dns:
               - matchPattern: "*"
-    # Every MariaDB pod, since the primary moves on failover
+    # The MariaDB pod
     - toEndpoints:
         - matchLabels:
             app.kubernetes.io/instance: seafile-mariadb

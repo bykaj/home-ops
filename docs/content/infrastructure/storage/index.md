@@ -75,7 +75,7 @@ It also serves an SMB share for the Macs' Time Machine backups (see
 
 The NAS also runs [Garage](https://garagehq.deuxfleurs.fr/) as an
 S3-compatible object store at `s3.bykaj.io`. CNPG uses it for WAL archives
-and base backups, and mariadb-operator for base backups and binlogs (`mariadb`
+and base backups, and mariadb-operator for physical backups (`mariadb`
 bucket). Karakeep and Windshift keep their assets and attachments in the
 `karakeep` and `windshift` buckets, and Seafile its libraries in the
 `seafile-commits`, `seafile-fs` and `seafile-blocks` buckets (plus its
