@@ -161,9 +161,9 @@ Take a backup outside the schedule, for example before a risky change, with:
 just k8s db-backup <namespace> <app>
 ```
 
-It sets a new `spec.schedule.onDemand` on the `PhysicalBackup` the `MariaDB`
-restores from (`spec.bootstrapFrom.backupRef`), which runs it once. Flux leaves that field alone, because
-it isn't in the manifest. The backup counts toward the 14-day retention like
+It sets a new `spec.schedule.onDemand` on the app's scheduled (not suspended)
+`PhysicalBackup`, found through its `mariaDbRef`, which runs it once. Flux
+leaves that field alone, because it isn't in the manifest. The backup counts toward the 14-day retention like
 the scheduled ones.
 
 ## Rebuilding
