@@ -235,7 +235,7 @@ spec:
               repository: docker.io/seafileltd/sdoc-server
               tag: 3.0.11@sha256:5c2a62b0c483d0fef7cd79f7e797f019580978521fefb4988eca521f9083bc84
             env:
-              DB_HOST: "${APP}-mariadb-primary"
+              DB_HOST: "${APP}-mariadb"
               DB_NAME: "seahub_db"
               DB_PASSWORD: *dbPassword
               DB_PORT: "3306"

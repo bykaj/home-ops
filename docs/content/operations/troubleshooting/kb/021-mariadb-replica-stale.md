@@ -4,6 +4,13 @@ description: A MariaDB replica reports Ready and no lag but no longer receives c
 
 # KB-021: MariaDB replica is stale but reports Ready
 
+!!! note "Historical"
+
+    Since 2026-12 the MariaDB component runs a single instance without
+    replication, so this can no longer happen. It is kept for the record and
+    in case replication comes back; see
+    [MariaDB → Topology](../../../infrastructure/storage/mariadb.md#topology).
+
 ## Symptom
 
 A `MariaDB` is `Ready` and every replica shows running threads and

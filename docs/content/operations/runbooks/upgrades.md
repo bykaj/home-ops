@@ -33,8 +33,7 @@ Merging the PR is the upgrade. tuppr upgrades one node at a time
 - no Kopiur `Restore` is `Resolving` or `Restoring`
 - the `CephCluster` reports `HEALTH_OK`
 - Talos only: every CNPG `Cluster` is `Ready` with all its instances
-- Talos only: every `MariaDB` is `Ready`, and all its replicas are replicating
-  and at the same GTID
+- Talos only: every `MariaDB` is `Ready`
 
 Nodes due for an upgrade get the `tuppr.home-operations.com/outdated` taint.
 Ceph daemons tolerate it, so they aren't evicted early.
@@ -63,9 +62,8 @@ If the upgrade fails with a node still cordoned, see
 
 An upgrade that waits on a health check doesn't fail; it waits until the check
 passes, and `TupprUpgradeStuckHealthChecking` alerts after 30 minutes. The
-status message names the failing check. For the MariaDB check, see
-[KB-021](../troubleshooting/kb/021-mariadb-replica-stale.md). The upgrade
-continues by itself once the check passes, without a reset.
+status message names the failing check. The upgrade continues by itself once
+the check passes, without a reset.
 
 When it's done, run the [Health Check](health-check.md).
 

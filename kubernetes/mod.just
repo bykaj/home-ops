@@ -30,9 +30,15 @@ db-backup ns app:
         found=true
     fi
     if kubectl get mariadbs.k8s.mariadb.com -n "{{ ns }}" "{{ app }}-mariadb" >/dev/null 2>&1; then
-        # The scheduled PhysicalBackup of the current timeline; a new onDemand value runs it once
-        physicalbackup=$(kubectl get pointintimerecoveries.k8s.mariadb.com -n "{{ ns }}" "{{ app }}-mariadb" \
-            -o jsonpath='{.spec.physicalBackupRef.name}')
+        # The app's scheduled PhysicalBackup, found by its MariaDB (bootstrapFrom is gone with the init
+        # label); a new onDemand value runs it once
+        physicalbackup=$(kubectl get physicalbackups.k8s.mariadb.com -n "{{ ns }}" -o json \
+            | jq -r --arg mdb "{{ app }}-mariadb" '[.items[] | select(.spec.mariaDbRef.name == $mdb
+                and (.spec.schedule.suspend | not))][0].metadata.name // empty')
+        if [[ -z "$physicalbackup" ]]; then
+            just log error "No scheduled PhysicalBackup found" "namespace" "{{ ns }}" "mariadb" "{{ app }}-mariadb"
+            exit 1
+        fi
         kubectl patch physicalbackups.k8s.mariadb.com -n "{{ ns }}" "$physicalbackup" --type merge \
             -p "{\"spec\": {\"schedule\": {\"onDemand\": \"$(date +%s)\"}}}" >/dev/null
         just log info "Backup started" "physicalbackup" "$physicalbackup"
@@ -54,11 +60,12 @@ delete-ks ns ks:
 
 [doc('Mark a MariaDB as initialized, after removing its components.database/mariadb init label')]
 mariadb-mark-initialized ns app:
-    # mariadb-operator only sets Initialized and BinlogsReplayed at the end of a
-    # bootstrapFrom restore. An instance created without one would otherwise
-    # try to restore into its existing PVCs ("storage PVCs already exist") and
-    # wait for a binlog replay that never comes, which also stops archiving,
-    # scheduled base backups and User/Grant/Database reconciliation
+    # mariadb-operator only sets Initialized (and, after a point-in-time
+    # recovery, BinlogsReplayed) at the end of a bootstrapFrom restore. An
+    # instance created without one would otherwise try to restore into its
+    # existing PVC ("storage PVCs already exist"), which stops the scheduled
+    # backups and User/Grant/Database reconciliation. Setting BinlogsReplayed
+    # too is harmless without replication
     mdb="{{ app }}-mariadb"
     now=$(date -u +%Y-%m-%dT%H:%M:%SZ)
     for condition in \

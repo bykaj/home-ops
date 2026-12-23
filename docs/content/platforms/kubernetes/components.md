@@ -57,8 +57,8 @@ dumps to NFS. See [PostgreSQL](../../infrastructure/storage/postgres.md).
 
 ## `database/mariadb`
 
-A replicated MariaDB per app from mariadb-operator, with base backups and
-binlog archiving to Garage S3 and dumps to NFS. See
+A single MariaDB instance per app from mariadb-operator, on Ceph RBD, with
+hourly physical backups to Garage S3 and dumps to NFS. See
 [MariaDB](../../infrastructure/storage/mariadb.md).
 
 ## `database/dragonfly`

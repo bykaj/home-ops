@@ -39,19 +39,7 @@ so a hung pod is killed within the drain timeout. The hang itself isn't fixed.
 2. Wait for `HEALTH_OK` in Ceph and for every database instance to be ready.
    Don't reboot a node before that. The new Talos version is already installed
    as the failed node's default boot entry.
-3. If a MariaDB replica stays `1/2` with its replication threads stopped and no
-   error, the operator didn't restart them after the switchover. Start them on
-   that replica:
-
-    ```sh
-    kubectl -n <namespace> exec <pod> -c mariadb -- \
-      sh -c 'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" -e "START ALL SLAVES"'
-    ```
-
-    Then check that each replica follows the current primary. Thread state and
-    lag don't show that; see [KB-021](021-mariadb-replica-stale.md).
-
-4. Retry the upgrade with the command below. If a drain hangs on a Postgres pod again, delete exactly
+3. Retry the upgrade with the command below. If a drain hangs on a Postgres pod again, delete exactly
    that pod with `--grace-period=0 --force`, after checking in its log that
    Postgres has stopped.
 
