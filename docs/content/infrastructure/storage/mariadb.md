@@ -173,12 +173,12 @@ restores through `bootstrapFrom`: the operator restores the newest backup of
 the `PhysicalBackup` `${APP}-mariadb-v<timeline>`. Stop the app first, so
 nothing is written after that backup:
 
-1. `flux suspend ks <app> -n flux-system`, and scale the app's workloads to 0.
+1. `flux suspend ks <app> -n <namespace>`, and scale the app's workloads to 0.
 2. `just k8s db-backup <namespace> <app>`, and wait for the `PhysicalBackup`
    to report the backup as complete.
 3. Delete the `MariaDB` `${APP}-mariadb` and its PVC
    `storage-${APP}-mariadb-0`.
-4. `flux resume ks <app> -n flux-system`. Flux recreates the `MariaDB`, which
+4. `flux resume ks <app> -n <namespace>`. Flux recreates the `MariaDB`, which
    restores the backup and then takes a fresh one. Scale the app's workloads
    back up by hand: resuming keeps the manual scale.
 
