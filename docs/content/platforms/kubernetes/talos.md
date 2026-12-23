@@ -5,7 +5,7 @@ description: Talos machine configuration, schematics and node operations
 # Talos
 
 Declarative [Talos Linux](https://www.talos.dev) machine configuration, built
-from composable multi-document patches (requires Talos 1.14 or later). Nothing
+from composable multi-document patches (requires Talos 1.15 or later). Nothing
 in [`kubernetes/talos/`](https://github.com/bykaj/home-ops/tree/main/kubernetes/talos)
 is applied automatically. Configs are rendered on demand and pushed with
 `talosctl`. Version upgrades are the exception: tuppr handles those (see
@@ -29,8 +29,12 @@ is applied automatically. Configs are rendered on demand and pushed with
 
 Applied to every node from `cluster.yaml.j2`:
 
-- DHCP on `bond0`, with the UDM as resolver
-- Filesystem trim and scrub schedules, and a hardware watchdog
+- DHCP on `bond0`, with the UDM as resolver; the host DNS cache logs at
+  `info` instead of the default `debug`, which logs every query
+- Weekly filesystem trim (in 1 GiB chunks with a 250 ms pause, so etcd on the
+  same disk doesn't see latency spikes) and scrub schedules, and a hardware
+  watchdog
+- SMART health collection every 30 minutes (`talosctl get smart`)
 - Kernel modules for DRBD, `dm_thin_pool` and `nbd`; other modules, such as
   DRBD's `drbd_transport_tcp`, load on demand when the kernel requests them
 - Sysctl tuning: BBR with `fq`, large TCP buffers for QUIC, a raised inotify watch limit, IPv6 disabled.
@@ -41,7 +45,12 @@ Applied to every node from `cluster.yaml.j2`:
 - Registry mirrors for `docker.io`, `ghcr.io`, `quay.io` and `registry.k8s.io`,
   pointing at the [Zot](../docker/index.md#07-zot) pull-through cache on the NAS
   (`registry.bykaj.app`), falling back to upstream
-- KubePrism, and kubelet node IPs restricted to `10.73.20.0/24`
+- KubePrism, checking each API server on `/readyz` rather than with a TCP
+  connect, and kubelet node IPs restricted to `10.73.20.0/24`
+
+Control-plane nodes also get etcd from `controlplane.yaml.j2`: its CA in
+`EtcdCAConfig`, and the advertised subnet and metrics listener in
+`EtcdMemberConfig` (these replace the deprecated `.cluster.etcd` section).
 
 The shared schematic adds the Intel `i915`, `intel-ucode` and `mei` extensions
 for iGPU transcoding, `nfsrahead`, and `drbd`. It also sets kernel arguments
@@ -131,6 +140,12 @@ complete files, not deltas. None exist today.
 - `machine.ca` and `cluster.ca` merge as a cert+key **unit**: a patch that
   supplies only `key` blanks `crt`. That is why `controlplane.yaml.j2` repeats
   the `crt` references alongside the keys.
+- The 1Password CA fields hold base64-encoded PEM, the format v1alpha1 fields
+  and `secrets.yaml.j2` use. `EtcdCAConfig` wants plain PEM, so
+  `render-config` decodes its `issuingCA` with `yq` after the merge.
+- Changing `EtcdMemberConfig` (image, `extraArgs`, listen subnets) restarts
+  etcd without a reboot, and Talos doesn't coordinate the restarts. Apply it
+  one control-plane node at a time and check `talosctl etcd status` in between.
 - Rendering a worker before `workers.yaml.j2` and `nodes/workers/` exist fails
   loudly. Adding the first worker means creating `workers.yaml.j2` (with
   `machine: { type: worker }` and a `ca` block carrying `crt` only) plus

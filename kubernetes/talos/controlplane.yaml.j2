@@ -13,16 +13,24 @@ cluster:
   aggregatorCA:
     crt: op://Homelab/talos/CLUSTER_AGGREGATORCA_CRT
     key: op://Homelab/talos/CLUSTER_AGGREGATORCA_KEY
-  etcd:
-    advertisedSubnets:
-      - 10.73.20.0/24
-    ca:
-      crt: op://Homelab/talos/CLUSTER_ETCD_CA_CRT
-      key: op://Homelab/talos/CLUSTER_ETCD_CA_KEY
-    extraArgs:
-      listen-metrics-urls: http://0.0.0.0:2381
   serviceAccount:
     key: op://Homelab/talos/CLUSTER_SERVICEACCOUNT_KEY
+---
+# Replaces the deprecated .cluster.etcd section; the two can't be mixed
+apiVersion: v1alpha1
+kind: EtcdCAConfig
+issuingCA:
+  cert: op://Homelab/talos/CLUSTER_ETCD_CA_CRT
+  key: op://Homelab/talos/CLUSTER_ETCD_CA_KEY
+---
+# Changes restart etcd without a reboot and Talos doesn't coordinate them:
+# apply one control-plane node at a time
+apiVersion: v1alpha1
+kind: EtcdMemberConfig
+advertisedSubnets:
+  - 10.73.20.0/24
+extraArgs:
+  listen-metrics-urls: http://0.0.0.0:2381
 ---
 apiVersion: v1alpha1
 kind: KubeNodeConfig

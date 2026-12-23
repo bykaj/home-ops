@@ -26,6 +26,7 @@ kind: ResolverConfig
 hostDNS:
   enabled: true
   forwardKubeDNSToHost: true # Requires Cilium socketLB features
+  logLevel: info # The default, debug, logs every DNS request and response
   resolveMemberNames: true
 nameservers:
   - address: 10.73.20.1
@@ -52,7 +53,15 @@ provisioning:
 ---
 apiVersion: v1alpha1
 kind: FilesystemTrimConfig
+# Trim in chunks instead of all free space at once, so etcd on the same disk
+# doesn't see latency spikes
+chunkDelay: 250ms
+chunkSize: 1GiB
 interval: 168h0m0s
+---
+apiVersion: v1alpha1
+kind: DiskSMARTConfig
+interval: 30m0s
 ---
 apiVersion: v1alpha1
 kind: FilesystemScrubConfig
@@ -203,6 +212,9 @@ serviceSubnets:
 apiVersion: v1alpha1
 kind: KubePrismConfig
 port: 7445
+# Check upstreams on /readyz instead of a TCP connect, so an API server that
+# lost etcd or is shutting down gets no connections
+readinessCheck: true
 ---
 apiVersion: v1alpha1
 kind: TimeSyncConfig
