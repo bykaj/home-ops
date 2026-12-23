@@ -118,6 +118,14 @@ from the primary's binlogs (error 1236) is rebuilt from a fresh physical
 backup of a healthy replica (`${APP}-mariadb-replica`, a template under
 `s3://mariadb/${APP}/replica/`).
 
+The liveness and readiness probes tolerate 30 failures (5 minutes) instead of
+3. A replica fails both as soon as its source is gone, and the operator skips
+a replica that isn't ready when it repoints them after a switchover, leaving
+it frozen on the old primary ([KB-021](../../operations/troubleshooting/kb/021-mariadb-replica-stale.md)).
+The cost is that a hung instance is restarted after 5 minutes instead of 30
+seconds. `MariadbReplicaChained` alerts if a replica follows another replica
+anyway.
+
 The root password comes from the `mariadb` 1Password item
 (`MARIADB_ROOT_PASSWORD`), shared by every instance: a restore needs the root
 password the backup was taken with, so it can't be generated per cluster.

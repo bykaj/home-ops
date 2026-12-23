@@ -1,0 +1,27 @@
+---
+# yaml-language-server: $schema=https://schemas.bykaj.io/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: mariadb-operator-rules
+spec:
+  groups:
+    - name: mariadb-operator.rules
+      rules:
+        - alert: MariadbReplicaChained
+          annotations:
+            description: >-
+              {{ $labels.instance }} replicates from {{ $labels.master_host }}, which is a replica itself. With
+              log_slave_updates off it receives nothing, while still reporting running threads and no lag, and a
+              failover to it loses data. Point it at the primary; see KB-021.
+            summary: A MariaDB replica follows another replica and is frozen.
+          # mariadb-operator 26.10.2 never repoints a replica that was not ready during a switchover
+          # (mariadb-operator#2013, #2014). The exporter labels each replica with its source, so a replica whose
+          # source is another monitored instance with a replica status is chained
+          expr: |-
+            mysql_slave_status_master_server_id
+            and on (namespace, service, master_host)
+              label_replace(mysql_slave_status_master_server_id, "master_host", "$1", "instance", "(.+)")
+          for: 10m
+          labels:
+            severity: critical

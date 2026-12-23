@@ -14,6 +14,14 @@ spec:
       name: ${APP}-mariadb-recovery
   database: ${MARIADB_DATABASE:=${APP}}
   image: docker.io/library/mariadb:12.3.4@sha256:b34e1f2b9d369e43e98f3345357ad009bbbe05ccba97c83f1ee616b6f614d021
+  # Both probes fail on a replica as soon as its source is gone, such as the old
+  # primary during a node drain. The defaults (3 x 10s) then restart it or mark
+  # it not ready, and a switchover that takes longer skips it: it keeps
+  # following the old primary, frozen (KB-021). 5 minutes covers a switchover
+  # that waits for the drained node to come back (3.5 minutes on 2026-12-23).
+  # The cost: a hung instance is restarted after 5 minutes instead of 30s
+  livenessProbe:
+    failureThreshold: 30
   metrics:
     enabled: true
   myCnf: |
@@ -31,6 +39,8 @@ spec:
   # Archives the binlogs to S3 (sidecar agent on the primary)
   pointInTimeRecoveryRef:
     name: ${APP}-mariadb
+  readinessProbe:
+    failureThreshold: 30
   replicas: 3
   replication:
     enabled: true

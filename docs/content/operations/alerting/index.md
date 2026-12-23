@@ -35,7 +35,7 @@ important part (what and where) at the start of `description`, then what to do.
 | Source | Alerts | Where |
 | --- | --- | --- |
 | crd-schema-publisher | 2 | Chart rules |
-| Custom rules | 31 | Below |
+| Custom rules | 32 | Below |
 | kopiur | 13 | Chart `prometheusRule` in [kopiur](https://github.com/bykaj/home-ops/blob/main/kubernetes/apps/system/kopiur/app/helmrelease.yaml) (backup failures, stale backups, repository health) |
 | kube-prometheus-stack defaults | ~150 | Upstream kubernetes-mixin and node-exporter rules (`defaultRules` left at chart defaults) |
 | Rook Ceph | 88 | `createPrometheusRules` in the [cluster HelmRelease](https://github.com/bykaj/home-ops/blob/main/kubernetes/apps/rook-ceph/rook-ceph/cluster/helmrelease.yaml); `CephNodeInconsistentMTU` is disabled |
@@ -84,6 +84,7 @@ Rules for one app live in that app's `prometheusrule.yaml` (or its chart's
 | flux-instance | `FluxInstanceNotReady` | critical | The Flux instance is not ready for 5 minutes |
 | [gatus](https://github.com/bykaj/home-ops/blob/main/kubernetes/apps/observability/gatus/app/prometheusrule.yaml) | `GatusEndpointDown` | critical | An external or infrastructure endpoint in Gatus fails for 5 minutes |
 | gatus | `GatusEndpointExposed` | critical | An internal-only hostname has a public DNS record; see [Gatus](../../infrastructure/networking/dns.md) |
+| [mariadb-operator](https://github.com/bykaj/home-ops/blob/main/kubernetes/apps/database/mariadb-operator/app/prometheusrule.yaml) | `MariadbReplicaChained` | critical | A MariaDB replica follows another replica (frozen, see [KB-021](../troubleshooting/kb/021-mariadb-replica-stale.md)), for 10 minutes |
 | [nut-exporter](https://github.com/bykaj/home-ops/blob/main/kubernetes/apps/observability/nut-exporter/app/prometheusrule.yaml) | `NutExporterAbsent` | critical | The NUT exporter is down for 5 minutes |
 | nut-exporter | `UpsBatteryReplace` | warning | The UPS reports that its battery needs replacing |
 | nut-exporter | `UpsLowBattery` | warning | The UPS battery charge is below 50% |
