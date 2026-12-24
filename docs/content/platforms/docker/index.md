@@ -162,6 +162,10 @@ by the cluster's Prometheus.
 `s3.bykaj.io`, with [garage-ui](https://github.com/noooste/garage-ui) for
 management (OIDC login). CNPG stores WAL archives and base backups here.
 
+The S3 router raises Traefik's `readTimeout` from its 60-second default to 10
+minutes. The timeout covers the whole request body, so on a busy pool a large
+`UploadPart` could exceed it and fail with HTTP 499, which aborts a base backup.
+
 ### `06-bootimus`
 
 [Bootimus](https://github.com/garybowers/bootimus) PXE/netboot server (TFTP +

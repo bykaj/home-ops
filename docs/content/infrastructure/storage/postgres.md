@@ -99,7 +99,10 @@ so names don't collide.
     04:50 is the MariaDB physical backup. Until November 2026 every base
     backup started at 04:40; uploading together, one or two aborted with
     HTTP 499 on Garage's `UploadPart` every few nights, while WAL archiving
-    kept working. A new app takes the next free slot.
+    kept working. The 499s came back in December 2026 on nights when the NAS
+    disks were busy, most likely from Traefik's 60-second read timeout, so the
+    [Garage S3 route](../../platforms/docker/index.md#05-garage) now allows 10
+    minutes. A new app takes the next free slot.
 - **Local dumps** with
   [postgres-backup-local](https://github.com/prodrigestivill/docker-postgres-backup-local)
   to an NFS share on the NAS, keeping 7 daily, 4 weekly and 1 monthly. The
