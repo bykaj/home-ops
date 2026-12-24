@@ -106,3 +106,31 @@ jobs:
           Found by [Yanked Images]($RUN_URL).
           EOF
           done
+
+      # A broken run checks nothing, so report it: this workflow failed unnoticed
+      # for 40 days (2026-11-09 to 2026-12-19). GH_REPO because the checkout itself may have failed
+      - name: Report Failure
+        if: ${{ failure() }}
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Yanked Images workflow is failing"
+          # shellcheck disable=SC2016 # $t is a jq variable
+          open=$(gh issue list --state open --label type/security --search "in:title \"$title\"" --json title \
+            | jq --arg t "$title" '[.[] | select(.title == $t)] | length')
+          if [[ "$open" -gt 0 ]]; then
+            echo "Issue already open"
+            exit 0
+          fi
+
+          gh issue create --label type/security --title "$title" --body-file - <<EOF
+          The [Yanked Images run]($RUN_URL) failed, so some or all pinned images were not checked.
+
+          **Next steps:**
+
+          1. Open the run log and find the step that failed. If it is "List Images", flate could not render a manifest.
+          2. If it was a brief registry or GitHub error, check that a later run passed.
+          3. Close this issue once the workflow passes. No new issue is opened while this one is open.
+          EOF
