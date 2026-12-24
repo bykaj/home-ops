@@ -82,38 +82,63 @@ so names don't collide.
 
 ## Backups
 
-- **Barman Cloud** (`ScheduledBackup`, daily) with continuous WAL archiving to
-  Garage S3 at `s3://postgresql/${APP}/${POSTGRES_DATABASE}/`,
-  `retentionPolicy: 14d`. Each app's base backup has its own slot,
-  eight minutes apart (a base backup takes up to about five):
+Every database is backed up in two independent ways, both to the NAS:
 
-    | Time | App |
-    | --- | --- |
-    | 04:00 | autobrr |
-    | 04:08 | immich |
-    | 04:16 | litellm |
-    | 04:24 | mail-archiver |
-    | 04:32 | paperless |
-    | 04:40 | windshift |
+| What | Tool | Where | When | Kept |
+| --- | --- | --- | --- | --- |
+| Base backups and WAL | Barman Cloud plugin (`ScheduledBackup` `${APP}-daily`) | Garage, `s3://postgresql/${APP}/${POSTGRES_DATABASE}/` | WAL continuously, base backup daily in the app's [slot](#base-backup-slots) | 14 days |
+| Logical dump (`pg_dump`) | [postgres-backup-local](https://github.com/prodrigestivill/docker-postgres-backup-local) | NAS, `/mnt/vault/Backups/Database/${APP}` | Daily, `POSTGRES_BACKUP_SCHEDULE` | 7 daily, 4 weekly, 1 monthly |
 
-    04:50 is the MariaDB physical backup. Until November 2026 every base
-    backup started at 04:40; uploading together, one or two aborted with
-    HTTP 499 on Garage's `UploadPart` every few nights, while WAL archiving
-    kept working. The 499s came back in December 2026 on nights when the NAS
-    disks were busy, most likely from Traefik's 60-second read timeout, so the
-    [Garage S3 route](../../platforms/docker/index.md#05-garage) now allows 10
-    minutes. A new app takes the next free slot.
-- **Local dumps** with
-  [postgres-backup-local](https://github.com/prodrigestivill/docker-postgres-backup-local)
-  to an NFS share on the NAS, keeping 7 daily, 4 weekly and 1 monthly. The
-  per-app folder `/mnt/vault/Backups/Database/${APP}` must exist first, see
+The base backup plus the WAL written after it is what a cluster
+[rebuilds from](#bootstrap-behavior). The dump is a plain copy that doesn't
+depend on CNPG or Garage.
+
+Take a base backup outside the schedule, for example before a risky change,
+with:
+
+```sh
+just k8s db-backup <namespace> <app>
+```
+
+### Base backup slots
+
+Base backups start eight minutes apart, so they don't all upload to Garage at
+once. Times are Europe/Amsterdam:
+
+| Time | App |
+| --- | --- |
+| 04:00 | autobrr |
+| 04:08 | immich |
+| 04:16 | litellm |
+| 04:24 | mail-archiver |
+| 04:32 | paperless |
+| 04:40 | windshift |
+| 04:50 | _Taken: MariaDB physical backup_ |
+
+For a new app, pick a free slot at least eight minutes from every other one,
+set it as `POSTGRES_BASE_BACKUP_SCHEDULE` and add it to this table.
+
+!!! note "Base backup fails with HTTP 499 on `UploadPart`"
+
+    Traefik, which sits in front of Garage, answers 499 when a single upload
+    takes longer than its read timeout. That happens when the NAS is too busy,
+    for example with several base backups at once or heavy disk reads. The slots
+    and the 10-minute timeout on the
+    [Garage S3 route](../../platforms/docker/index.md#05-garage) are there to
+    prevent it. A failed base backup doesn't stop WAL archiving, so the
+    database can still be restored from the previous one.
+
+### Local dumps
+
+- **Folder:** `/mnt/vault/Backups/Database/${APP}` must exist on the NAS before
+  the first dump, see
   [New Database](../../operations/runbooks/new-database.md#1-deploy-with-the-init-label).
-  The image's major tag is its `pg_dump` version, so Renovate's "Keep
-  PostgreSQL on version 18.x" rule holds it at the server's major version:
-  a newer `pg_dump`'s output isn't guaranteed to restore into an older
-  server. Bump both together when the clusters move to a new major.
+- **Version:** the image's major tag is its `pg_dump` version and has to match
+  the server's, because a dump from a newer `pg_dump` may not restore into an
+  older server. Renovate's "Keep PostgreSQL on version 18.x" rule holds it
+  back; bump both together when the clusters move to a new major.
 
-Trigger a manual base backup with `just k8s db-backup <namespace> <app>`.
+## Administration
 
-Administration is through [pgAdmin](https://www.pgadmin.org) in the `default`
+Manage the databases through [pgAdmin](https://www.pgadmin.org) in the `default`
 namespace.
