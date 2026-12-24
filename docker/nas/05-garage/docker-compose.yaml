@@ -19,6 +19,8 @@ services:
     labels:
       dexd.enabled: "true"
       traefik.enable: "true"
+      # Traefik's 60s default aborts slow uploads with HTTP 499 when the pool is busy
+      traefik.http.routers.garage-s3.respondingtimeouts.readtimeout: 10m
       traefik.http.routers.garage-s3.rule: Host(`s3.bykaj.io`)
       traefik.http.services.garage-s3.loadbalancer.server.port: "9000"
     networks:
