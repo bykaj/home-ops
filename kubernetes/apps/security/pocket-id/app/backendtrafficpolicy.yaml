@@ -21,8 +21,12 @@ spec:
         body:
           type: Inline
           inline: >-
-            {"type":"about:blank","title":"Forbidden","status":403,"detail":"The
-            admin pages only work on the home network or with One-Click VPN."}
+            {
+              "type": "about:blank",
+              "title": "Forbidden",
+              "status": 403,
+              "detail": "The admin pages only work on the home network or with a VPN connection."
+            }
         contentType: application/problem+json
       source: Local
   targetRefs:
