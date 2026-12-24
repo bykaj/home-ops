@@ -107,5 +107,9 @@ that pin it. Other errors (rate limits, auth, network) only produce workflow
 warnings. The check is in `scripts/check-yanked-images.sh` and can be run
 locally against a file of image references.
 
+If a run itself fails, nothing or only part of the list was checked, so the
+workflow opens one `type/security` issue, "Yanked Images workflow is failing".
+Close it once the workflow passes again: no new one is opened while it is open.
+
 Talos and Kubernetes version bumps are applied by tuppr once merged. See
 [Upgrades](../../operations/runbooks/upgrades.md).

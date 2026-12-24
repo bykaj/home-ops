@@ -129,6 +129,6 @@ Use the Alertmanager UI for temporary silences, such as during maintenance.
   and HelmRelease reconciliation failures to Alertmanager and posts commit
   statuses to GitHub.
 - **Yanked images:** a GitHub workflow opens a `type/security` issue when a
-  pinned image disappears from its registry; see
+  pinned image disappears from its registry or the workflow itself fails; see
   [Yanked images](../../infrastructure/architecture/gitops.md#yanked-images).
 - **Gatus:** endpoint checks feed the `GatusEndpoint*` rules above.
