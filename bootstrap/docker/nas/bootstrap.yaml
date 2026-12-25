@@ -12,7 +12,7 @@
     - name: Gather secrets
       ansible.builtin.set_fact:
         ansible_become_password: "{{ ansible_become_password }}"
-        doco_1pw_sa_token: "{{ lookup('community.general.onepassword', 'doco-cd', field='1PW_SA_TOKEN', vault='Homelab') }}"
+        doco_1pw_sa_token: "{{ lookup('community.general.onepassword', 'doco-cd', field='1PW_SA_TOKEN', vault='Infrastructure') }}"
         doco_api_key: "{{ lookup('community.general.onepassword', 'doco-cd', field='API_SECRET', vault='Homelab') }}"
         doco_webhook_secret: "{{ lookup('community.general.onepassword', 'doco-cd', field='WEBHOOK_SECRET', vault='Homelab') }}"
       become: false

@@ -11,17 +11,17 @@ vaults:
 |---|---|---|
 | `Homelab` | App and NAS stack secrets | The cluster (Connect), the NAS (doco-cd), a workstation (`op`) |
 | `Automation` | CI credentials | GitHub Actions, and the cluster for the few it shares with the workflows |
-| `Infrastructure` | The Talos secrets (`talos`), `kubeconfig` and `talosconfig` (`cluster`) | A workstation (`op`) only |
+| `Infrastructure` | The Talos secrets (`talos`), `kubeconfig` and `talosconfig` (`cluster`), the TrueNAS admin password (`truenas`), doco-cd's service account token (`doco-cd`) | A workstation (`op`) only |
 
 GitHub never reads `Homelab`.
 
 !!! warning "Keep `Infrastructure` out of reach of every token"
 
-    Its items give full control of the cluster. Never grant the Connect
+    Its items give full control of the cluster and the NAS. Never grant the Connect
     server, the doco-cd service account or the GitHub Actions service account
     access to it, and don't add it to the `onepassword` `ClusterSecretStore`.
-    A leaked token then can't be used to read the Talos CA keys or an admin
-    config.
+    A leaked token then can't be used to read the Talos CA keys, an admin
+    config or the NAS password.
 
 ## Kubernetes: External Secrets
 
@@ -96,6 +96,10 @@ files consume as `${VAR_NAME}`.
 external_secrets:
   GARAGE_ADMIN_TOKEN: op://Homelab/garage/ADMIN_TOKEN
 ```
+
+doco-cd itself signs in with a service account token, `1PW_SA_TOKEN` in the
+`doco-cd` item of the `Infrastructure` vault. `just bootstrap docker nas` writes
+it to the NAS. doco-cd's other secrets stay in the `doco-cd` item in `Homelab`.
 
 ## Workstation: `op inject`
 
