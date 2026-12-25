@@ -88,6 +88,7 @@ spec:
     - toFQDNs:
         - matchName: api.minimax.io
         - matchName: api.openai.com
+        - matchName: api.scaleway.ai
         # chatgpt/ models: Codex backend and OAuth token refresh
         - matchName: auth.openai.com
         - matchName: chatgpt.com

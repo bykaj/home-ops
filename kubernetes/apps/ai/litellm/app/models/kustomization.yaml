@@ -6,3 +6,4 @@ resources:
   - ./chatgpt
   - ./minimax
   - ./openai
+  - ./scaleway

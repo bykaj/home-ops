@@ -1,0 +1,27 @@
+---
+# yaml-language-server: $schema=https://schemas.bykaj.io/litellm.home-operations.com/litellmmodel_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: scaleway-qwen3-embedding-8b
+spec:
+  info:
+    maxInputTokens: 32000
+    mode: embedding
+  modelName: scaleway/qwen3-embedding-8b
+  params:
+    additional:
+      # Not supported by Scaleway; clients that ask for base64 also accept floats
+      additional_drop_params:
+        - encoding_format
+      # Scaleway's price as listed in LiteLLM's cost map, which only has it for
+      # the scaleway/ provider
+      input_cost_per_token: 0.0000001 # 0.10/M
+      output_cost_per_token: 0
+    apiBase: https://api.scaleway.ai/v1
+    apiKeyRef:
+      key: SCW_SECRET_KEY
+      name: litellm-secret
+    # Not LiteLLM's scaleway/ provider, which has no embeddings, or openai/,
+    # which drops the dimensions parameter that Seafile needs
+    model: hosted_vllm/qwen3-embedding-8b

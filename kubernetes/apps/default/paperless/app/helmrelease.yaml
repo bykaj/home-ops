@@ -66,9 +66,9 @@ spec:
                     key: api-key
               PAPERLESS_AI_LLM_BACKEND: "openai-like"
               PAPERLESS_AI_LLM_EMBEDDING_BACKEND: "openai-like"
-              PAPERLESS_AI_LLM_EMBEDDING_MODEL: "openai/text-embedding-3-small"
+              PAPERLESS_AI_LLM_EMBEDDING_MODEL: "scaleway/qwen3-embedding-8b"
               PAPERLESS_AI_LLM_ENDPOINT: "http://litellm.ai.svc.cluster.local:4000/v1"
-              PAPERLESS_AI_LLM_MODEL: "chatgpt/gpt-6-luna"
+              PAPERLESS_AI_LLM_MODEL: "scaleway/gemma-4-26b-a4b-it"
               # Suggested titles and tags, and chat answers, in Dutch
               PAPERLESS_AI_LLM_OUTPUT_LANGUAGE: "nl-nl"
               # Configure folders

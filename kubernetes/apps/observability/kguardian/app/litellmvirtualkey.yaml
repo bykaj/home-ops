@@ -7,7 +7,8 @@ metadata:
 spec:
   keyAlias: kguardian
   models:
-    - minimax/MiniMax-M3-anthropic
+    # Cluster details: only models of a provider that keeps no prompts
+    - scaleway/gemma-4-26b-a4b-it
   proxyNamespace: ai
   proxyRef: litellm
   secretKey: api-key

@@ -65,8 +65,8 @@ spec:
               # For vector search in AI chat; same expansion as LLM_MODELS
               EMBEDDING_MODEL: &embeddingModel >-
                 {"type": "other", "url": "http://litellm.ai.svc.cluster.local:4000/v1",
-                "key": "$(AI_API_KEY)", "model": "openai/text-embedding-3-small",
-                "dimensions": 1536, "price": {"input_tokens": 0.02, "output_tokens": 0}}
+                "key": "$(AI_API_KEY)", "model": "scaleway/qwen3-embedding-8b",
+                "dimensions": 1536, "price": {"input_tokens": 0.10, "output_tokens": 0}}
               ENABLE_FULL_TEXT_SEARCH: "true"
               ENABLE_METADATA_MANAGEMENT: "true"
               # Pushes library, lock and permission changes to clients over a websocket
@@ -79,17 +79,16 @@ spec:
               ENABLE_SEARCH: "true"
               INNER_METADATA_SERVER_URL: &metadataUrl "http://${APP}-metadata.default.svc.cluster.local:8084"
               INNER_NOTIFICATION_SERVER_URL: "http://${APP}-notification.default.svc.cluster.local:8083"
-              # Prices (USD per 1M tokens) are OpenAI's list prices from LiteLLM's
-              # cost map; only used for the AI credits of the roles in
-              # local_settings.py (the chatgpt/ route itself is subscription)
+              # Prices (per 1M tokens) match the LiteLLM models; only used for
+              # the AI credits of the roles in local_settings.py
               # Overrides seafile_ai_config.yaml, read by both Seahub (model
               # list) and Seafile AI (requests); $(AI_API_KEY) is expanded
               # by the kubelet
               LLM_MODELS: &llmModels >-
                 [{"type": "other", "url": "http://litellm.ai.svc.cluster.local:4000/v1",
-                "key": "$(AI_API_KEY)", "model": "chatgpt/gpt-6-luna",
-                "label": "GPT-6 Luna", "default": true, "tier": "low",
-                "price": {"input_tokens": 0.10, "output_tokens": 0.50}}]
+                "key": "$(AI_API_KEY)", "model": "scaleway/gemma-4-26b-a4b-it",
+                "label": "Gemma 4 26B", "default": true, "tier": "low",
+                "price": {"input_tokens": 0.25, "output_tokens": 0.50}}]
               NON_ROOT: "true"
               NOTIFICATION_SERVER_URL: "https://${APP_DOMAIN:-${APP_SUBDOMAIN:-${APP}}.bykaj.app}/notification"
               SEADOC_SERVER_URL: "https://${APP_DOMAIN:-${APP_SUBDOMAIN:-${APP}}.bykaj.app}/sdoc-server"
