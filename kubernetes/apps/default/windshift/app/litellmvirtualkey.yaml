@@ -8,7 +8,8 @@ spec:
   # Pasted into the AI Connection in Windshift's UI
   keyAlias: windshift
   models:
-    - minimax/MiniMax-M3
+    # Personal tasks: only models of a provider that keeps no prompts
+    - scaleway/gemma-4-26b-a4b-it
   proxyNamespace: ai
   proxyRef: litellm
   secretKey: api-key

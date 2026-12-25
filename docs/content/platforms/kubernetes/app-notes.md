@@ -164,7 +164,8 @@ How the gateway, models, keys and MCP servers fit together is on the
 - `LITELLM_SALT_KEY` encrypts credentials stored in the database. It must
   never change once the database holds data.
 - Windshift's key is in the `windshift-litellm` Secret and is pasted into its
-  AI Connection by hand, so a new key needs a manual update there.
+  AI Connection by hand, so a new key needs a manual update there. The same
+  goes for the model name when the key's `models` change.
 - Background: [LiteLLM 1.107.0 compromise](../../operations/history/2026-10-litellm-compromise.md).
 
 ### Hermes
