@@ -5,7 +5,8 @@ kind: Kustomization
 resources:
   - ./gpt-4.1-mini.yaml
   - ./gpt-4o-mini.yaml
-  - ./gpt-6-astra.yaml
   - ./gpt-6-luna.yaml
-  - ./gpt-6.1-sol.yaml
+  - ./gpt-6.1-terra.yaml
+  - ./gpt-6.2-sol.yaml
+  - ./gpt-6.3-astra.yaml
   - ./text-embedding-3-small.yaml

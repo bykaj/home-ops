@@ -10,7 +10,8 @@
 #    to live in the profile itself, not in the managed overlay. The provider
 #    and the MCP server are set on every start (Git wins); the model only
 #    while the profile doesn't use LiteLLM yet, so a model picked in the
-#    dashboard survives restarts.
+#    dashboard survives restarts. The exception is a model that LiteLLM no
+#    longer has: that one is replaced by its successor.
 # 3. Named profiles never read credentials from the pod's environment
 #    (multiplexing keeps profiles apart), so they get the key from the
 #    mounted Secret through a secrets.command.
@@ -84,10 +85,13 @@ for profile in default $HERMES_PROFILES; do
   fi
   if [ "$(get_key model.provider)" != "custom:litellm" ]; then
     set_key model.provider custom:litellm
-    set_key model.default chatgpt/gpt-6.1-sol
+    set_key model.default chatgpt/gpt-6.2-sol
     set_key model.base_url http://litellm.ai.svc.cluster.local:4000/v1
     # maxInputTokens of the LiteLLM model; Hermes can't read it
     set_key model.context_length 272000
+  elif [ "$(get_key model.default)" = chatgpt/gpt-6.1-sol ]; then
+    # Replaced in LiteLLM by 6.2 Sol, so a profile still on it would fail
+    set_key model.default chatgpt/gpt-6.2-sol
   fi
 done
 

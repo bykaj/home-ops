@@ -62,9 +62,9 @@ ChatGPT models sign in with a login instead (see below).
 
 | Provider | Models | Notes |
 | --- | --- | --- |
-| ChatGPT | `gpt-6-astra`, `gpt-6-luna`, `gpt-6.1-sol` | The OpenAI row's GPT-6 models, billed to the ChatGPT Plus subscription instead of `OPENAI_API_KEY`; see [ChatGPT subscription](#chatgpt-subscription) |
+| ChatGPT | `gpt-6-luna`, `gpt-6.1-terra`, `gpt-6.2-sol`, `gpt-6.3-astra` | The OpenAI row's GPT-6 models, billed to the ChatGPT Plus subscription instead of `OPENAI_API_KEY`; see [ChatGPT subscription](#chatgpt-subscription) |
 | MiniMax | `MiniMax-M3`, `MiniMax-M3.1-Flash` | Each twice: plain names use MiniMax's OpenAI-compatible API (`/v1`, with `reasoning_split`), `-anthropic` names its Anthropic-compatible API (`/anthropic`) |
-| OpenAI | GPT-6 Astra/Luna, GPT-6.1 Sol, `gpt-4.1-mini`, `gpt-4o-mini`, `text-embedding-3-small` | GPT-6 models use the Responses API and drop `temperature` |
+| OpenAI | GPT-6 Luna, GPT-6.1 Terra, GPT-6.2 Sol, GPT-6.3 Astra, `gpt-4.1-mini`, `gpt-4o-mini`, `text-embedding-3-small` | GPT-6 models use the Responses API and drop `temperature` |
 | Scaleway | `gemma-4-26b-a4b-it`, `qwen3-embedding-8b`, `qwen3.6-35b-a3b` | For apps with personal or cluster data; see [Personal data](#personal-data) |
 
 The MiniMax models have prompt-cache injection points for the system prompt
@@ -77,7 +77,8 @@ MiniMax models therefore set MiniMax's official prices themselves
 (`input_cost_per_token`, `output_cost_per_token`,
 `cache_read_input_token_cost` and the `_above_512k_tokens` variants in
 `params.additional`); update them when MiniMax changes its pricing. The
-Scaleway models set their prices the same way. The `chatgpt/` models log $0,
+Scaleway models and `openai/gpt-6.3-astra` (missing from the cost map of LiteLLM
+1.114) set their prices the same way. The `chatgpt/` models log $0,
 because the subscription isn't billed per token. Instead, the Plus fee ($20 a month from the 20th) is a subscription account
 on the ChatGPT account, counted once per billing period. It's set in the Admin
 UI and lives only in the database: neither the config nor the operator can
@@ -163,7 +164,7 @@ may call.
 | Key | Lives in | Models | MCP |
 | --- | --- | --- | --- |
 | `claude-code` | `ai` (team `claude-code`) | none | all servers except `flux` and `kagi` |
-| `hermes` | `ai/hermes` (team `hermes`) | `chatgpt/gpt-6-luna`, `chatgpt/gpt-6.1-sol`, `minimax/MiniMax-M3`, `minimax/MiniMax-M3.1-Flash` | all servers |
+| `hermes` | `ai/hermes` (team `hermes`) | `chatgpt/gpt-6-luna`, `chatgpt/gpt-6.2-sol`, `minimax/MiniMax-M3`, `minimax/MiniMax-M3.1-Flash` | all servers |
 | `karakeep` | `default/karakeep` | `scaleway/gemma-4-26b-a4b-it`, `scaleway/qwen3-embedding-8b` | — |
 | `kguardian` | `observability/kguardian` | `scaleway/gemma-4-26b-a4b-it` | — |
 | `paperless` | `default/paperless` | `scaleway/qwen3-embedding-8b`, `scaleway/qwen3.6-35b-a3b` | — |
@@ -291,7 +292,7 @@ keeps the rest of the file and its comments), before the gateway starts:
 | --- | --- |
 | `providers.litellm` (the proxy's `/v1`, `key_env: LITELLM_API_KEY`, model discovery) and `mcp_servers.litellm` (`/mcp/`, `x-litellm-api-key` header, `connect_timeout: 120`, since a cold tool list through LiteLLM can pass the default 30 s) | Every start: Git wins over changes in the dashboard |
 | `secrets.command` (named profiles only): `echo LITELLM_API_KEY=$(cat /mnt/secrets/litellm/api-key)` | Every start |
-| `model.provider: custom:litellm`, `model.default: chatgpt/gpt-6.1-sol`, `model.base_url`, `model.context_length: 272000` | Only while the profile doesn't use LiteLLM yet, so a model picked in the dashboard survives restarts |
+| `model.provider: custom:litellm`, `model.default: chatgpt/gpt-6.2-sol`, `model.base_url`, `model.context_length: 272000` | Only while the profile doesn't use LiteLLM yet, so a model picked in the dashboard survives restarts. Exception: `chatgpt/gpt-6.1-sol`, which LiteLLM no longer has, becomes `chatgpt/gpt-6.2-sol` |
 
 `model.context_length` is the LiteLLM model's `maxInputTokens`: Hermes can't
 read a context length from LiteLLM and would assume 256K. To start the model
