@@ -542,14 +542,15 @@ being internal-only is no reason to leave one open.
 | --- | --- |
 | `seafile-egress` | The extensions' ports, MariaDB, Dragonfly, LiteLLM, envoy-external (Pocket ID and Seafile's own public URLs for SeaDoc and notifications), the SMTP relay, Garage |
 | `seafile-seadoc-egress` | MariaDB, Seahub on port 80 (`SEAHUB_SERVICE_URL`) |
-| `seafile-ai-egress` | MariaDB, Dragonfly, Garage, LiteLLM, Seahub, the metadata server, SeaSearch |
+| `seafile-ai-egress` | MariaDB, Dragonfly, Garage, LiteLLM, Seahub, the metadata server, SeaSearch, `raw.githubusercontent.com` |
 | `seafile-metadata-egress` | MariaDB, Dragonfly, Garage |
 | `seafile-notification-egress` | MariaDB |
 | `seafile-seasearch-egress` | Nothing (index on disk) |
 
-- Nothing on the internet is allowed. A new feature or upgrade that calls out
-  raises `CiliumEgressPolicyDenied`; add a rule only if the destination is
-  expected.
+- On the internet, only Seafile AI may reach `raw.githubusercontent.com`: its
+  LiteLLM library downloads a model price list from there at every start. A new
+  feature or upgrade that calls out raises `CiliumEgressPolicyDenied`; add a
+  rule only if the destination is expected.
 - A new extension needs its own policy, and a new port on one needs adding to
   the policies of the pods that call it.
 
