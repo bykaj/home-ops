@@ -393,8 +393,10 @@ Reloader restarts Hermes when the `hermes-signal` Secret changes, and the
   virtual key (`PAPERLESS_AI_LLM_*`): `scaleway/gemma-4-26b-a4b-it` for
   suggestions and chat, `scaleway/qwen3-embedding-8b` for the chat's
   embeddings (why Scaleway: [Personal data](ai.md#personal-data)). Suggestions
-  always ask for a tool call, so a replacement model must support forced tool
-  calls through LiteLLM.
+  always need a tool call, and Paperless gives an error without one. Scaleway
+  accepts `tool_choice: required` but doesn't enforce it: Gemma calls the tool
+  because Paperless' prompt also asks for it. Test a replacement model with
+  that prompt, not only with a bare request.
 - AI output (suggested titles and tags, chat answers) is in Dutch through
   `PAPERLESS_AI_LLM_OUTPUT_LANGUAGE: nl-nl`. Without it Paperless falls back
   to the user's UI language. The "LLM output language" field in the UI's AI
