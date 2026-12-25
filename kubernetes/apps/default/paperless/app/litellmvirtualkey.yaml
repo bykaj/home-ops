@@ -7,9 +7,9 @@ metadata:
 spec:
   keyAlias: paperless
   models:
-    - chatgpt/gpt-6-luna
-    # The ChatGPT subscription has no embeddings
-    - openai/text-embedding-3-small
+    # Personal documents: only models of a provider that keeps no prompts
+    - scaleway/gemma-4-26b-a4b-it
+    - scaleway/qwen3-embedding-8b
   proxyNamespace: ai
   proxyRef: litellm
   secretKey: api-key

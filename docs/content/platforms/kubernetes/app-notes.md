@@ -383,8 +383,9 @@ Reloader restarts Hermes when the `hermes-signal` Secret changes, and the
 ### Paperless
 
 - AI suggestions and document chat go through LiteLLM with the `paperless`
-  virtual key (`PAPERLESS_AI_LLM_*`): `chatgpt/gpt-6-luna` for suggestions and
-  chat, `openai/text-embedding-3-small` for the chat's embeddings. Suggestions
+  virtual key (`PAPERLESS_AI_LLM_*`): `scaleway/gemma-4-26b-a4b-it` for
+  suggestions and chat, `scaleway/qwen3-embedding-8b` for the chat's
+  embeddings (why Scaleway: [Personal data](ai.md#personal-data)). Suggestions
   always ask for a tool call, so a replacement model must support forced tool
   calls through LiteLLM.
 - AI output (suggested titles and tags, chat answers) is in Dutch through
@@ -393,7 +394,10 @@ Reloader restarts Hermes when the `hermes-signal` Secret changes, and the
   configuration overrides the variable, so leave that field empty.
 - The embeddings are a SQLite file (`llmindex.db`) on the data PVC, rebuilt
   daily at 02:10 (`PAPERLESS_LLM_INDEX_TASK_CRON` default), so it is backed up
-  with the rest of the PVC but can be regenerated.
+  with the rest of the PVC but can be regenerated. A changed embedding model
+  triggers a full rebuild at the next run; to do it right away, run
+  `document_llmindex rebuild` with `manage.py` in the pod (as the `paperless`
+  user).
 - `paperless-egress` (`networkpolicy.yaml`) allows Postgres, Dragonfly,
   LiteLLM, envoy-external (Pocket ID), the SMTP relay, `imap.fastmail.com` on
   port 993 (mail rules, below), and nothing on the internet at startup.
@@ -466,10 +470,10 @@ for up to three active users.
 | `friends` | 50 GB | 200 |
 | `default` | 1 GB | none |
 
-- 100 credits are USD 1, counted at OpenAI's list prices (`price` in
-  `LLM_MODELS` and `EMBEDDING_MODEL`); the ChatGPT route itself is
-  subscription. `default` is explicit because Seahub's own default is
-  unlimited; it also applies to an account until its next login.
+- 100 credits are USD 1, counted at the prices in `LLM_MODELS` and
+  `EMBEDDING_MODEL`, which match those of the LiteLLM models. `default` is
+  explicit because Seahub's own default is unlimited; it also applies to an
+  account until its next login.
 - A role set by hand is overwritten at the next login; a per-user quota still
   wins over the role quota. System admin rights are separate from the
   `admins` role.
@@ -508,7 +512,12 @@ node. The metadata server and Seafile AI read the libraries straight from S3
 - The AI models are the `LLM_MODELS` and `EMBEDDING_MODEL` env vars on Seahub
   and Seafile AI, which override `seafile_ai_config.yaml`. The kubelet expands
   `$(AI_API_KEY)` in them, which only works because `AI_API_KEY` sorts first in
-  the rendered env.
+  the rendered env. Both are Scaleway models
+  ([Personal data](ai.md#personal-data)).
+- AI chat searches vectors of the files' AI summaries. Seafile doesn't notice a
+  changed embedding model, so afterwards the library's owner has to switch the
+  AI summary off and on again in each library that uses it. That deletes the
+  summaries and their index and generates both again.
 - SeaSearch's admin is `seafile` with `SEASEARCH_PASSWORD` from the `seafile`
   item, created on its first start; Seafile and Seafile AI send
   base64(`seafile:<password>`) as `SEASEARCH_TOKEN`.

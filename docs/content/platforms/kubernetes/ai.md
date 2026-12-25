@@ -20,7 +20,7 @@ graph LR
     int2 --> hermes[Hermes]
     hermes -->|litellm.ai.svc:4000<br/>/v1 and /mcp/| proxy
     apps(Karakeep, Paperless, Windshift,<br/>Seafile, kguardian) -->|litellm.ai.svc:4000/v1| proxy
-    proxy --> models[(MiniMax, OpenAI)]
+    proxy --> models[(MiniMax, OpenAI,<br/>Scaleway)]
     proxy --> mcp[MCP servers]
     proxy --- pg[(Postgres)]
     proxy --- df[(Dragonfly)]
@@ -65,6 +65,7 @@ ChatGPT models sign in with a login instead (see below).
 | ChatGPT | `gpt-6-astra`, `gpt-6-luna`, `gpt-6.1-sol` | The OpenAI row's GPT-6 models, billed to the ChatGPT Plus subscription instead of `OPENAI_API_KEY`; see [ChatGPT subscription](#chatgpt-subscription) |
 | MiniMax | `MiniMax-M3`, `MiniMax-M3.1-Flash` | Each twice: plain names use MiniMax's OpenAI-compatible API (`/v1`, with `reasoning_split`), `-anthropic` names its Anthropic-compatible API (`/anthropic`) |
 | OpenAI | GPT-6 Astra/Luna, GPT-6.1 Sol, `gpt-4.1-mini`, `gpt-4o-mini`, `text-embedding-3-small` | GPT-6 models use the Responses API and drop `temperature` |
+| Scaleway | `gemma-4-26b-a4b-it`, `qwen3-embedding-8b` | For apps with personal documents; see [Personal data](#personal-data) |
 
 The MiniMax models have prompt-cache injection points for the system prompt
 and the last message; OpenAI caches prompts automatically.
@@ -76,11 +77,31 @@ MiniMax models therefore set MiniMax's official prices themselves
 (`input_cost_per_token`, `output_cost_per_token`,
 `cache_read_input_token_cost` and the `_above_512k_tokens` variants in
 `params.additional`); update them when MiniMax changes its pricing. The
-`chatgpt/` models log $0, because the subscription isn't billed per token.
-Instead, the Plus fee ($20 a month from the 20th) is a subscription account
+Scaleway models set their prices the same way. The `chatgpt/` models log $0,
+because the subscription isn't billed per token. Instead, the Plus fee ($20 a month from the 20th) is a subscription account
 on the ChatGPT account, counted once per billing period. It's set in the Admin
 UI and lives only in the database: neither the config nor the operator can
 manage subscription accounts yet.
+
+### Personal data
+
+Paperless and Seafile hold personal documents, so their keys only allow the
+`scaleway/` models. [Scaleway](https://www.scaleway.com/en/generative-apis/)
+hosts open models in Paris, bills per token without a subscription, doesn't
+train on requests and by default doesn't store them. The exception is a request
+that causes an error or looks like abuse, which it may keep for up to two weeks.
+No fallback to another provider is configured: if Scaleway is down, AI in these
+apps is down too. Give a new app with personal data the same two models.
+
+- The models use LiteLLM's `hosted_vllm/` provider with Scaleway's address. In
+  LiteLLM 1.114 its own `scaleway/` provider silently drops `tools` and
+  `tool_choice` and has no embeddings, and `openai/` drops the `dimensions` of
+  an embedding request.
+- Gemma's reasoning is switched off (`reasoning_effort: none` in `extra_body`),
+  because the proxy would otherwise put it in the answer.
+- After changing an embedding model, the apps' vector indexes must be rebuilt;
+  see [Paperless](app-notes.md#paperless) and
+  [Seafile](app-notes.md#extensions).
 
 ### ChatGPT subscription
 
@@ -142,8 +163,8 @@ may call.
 | `hermes` | `ai/hermes` (team `hermes`) | `chatgpt/gpt-6-luna`, `chatgpt/gpt-6.1-sol`, `minimax/MiniMax-M3`, `minimax/MiniMax-M3.1-Flash` | all servers |
 | `karakeep` | `default/karakeep` | `chatgpt/gpt-6-luna`, `openai/text-embedding-3-small` | — |
 | `kguardian` | `observability/kguardian` | `minimax/MiniMax-M3-anthropic` | — |
-| `paperless` | `default/paperless` | `chatgpt/gpt-6-luna`, `openai/text-embedding-3-small` | — |
-| `seafile` | `default/seafile` | `chatgpt/gpt-6-luna`, `openai/text-embedding-3-small` | — |
+| `paperless` | `default/paperless` | `scaleway/gemma-4-26b-a4b-it`, `scaleway/qwen3-embedding-8b` | — |
+| `seafile` | `default/seafile` | `scaleway/gemma-4-26b-a4b-it`, `scaleway/qwen3-embedding-8b` | — |
 | `windshift` | `default/windshift` | `minimax/MiniMax-M3` | — |
 
 - **Consumer keys** are declared in the consuming app's own `app/` folder, with
