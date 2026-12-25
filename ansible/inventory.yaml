@@ -5,4 +5,4 @@ all:
       hosts:
         nas.home.cetana.net:
       vars:
-        ansible_become_password: "{{ lookup('community.general.onepassword', 'truenas', field='TRUENAS_ADMIN_PASSWORD', vault='Homelab') }}"
+        ansible_become_password: "{{ lookup('community.general.onepassword', 'truenas', field='TRUENAS_ADMIN_PASSWORD', vault='Infrastructure') }}"
