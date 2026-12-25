@@ -391,13 +391,18 @@ Reloader restarts Hermes when the `hermes-signal` Secret changes, and the
 ### Paperless
 
 - AI suggestions and document chat go through LiteLLM with the `paperless`
-  virtual key (`PAPERLESS_AI_LLM_*`): `scaleway/gemma-4-26b-a4b-it` for
+  virtual key (`PAPERLESS_AI_LLM_*`): `scaleway/qwen3.6-35b-a3b` for
   suggestions and chat, `scaleway/qwen3-embedding-8b` for the chat's
   embeddings (why Scaleway: [Personal data](ai.md#personal-data)). Suggestions
   always need a tool call, and Paperless gives an error without one. Scaleway
-  accepts `tool_choice: required` but doesn't enforce it: Gemma calls the tool
-  because Paperless' prompt also asks for it. Test a replacement model with
-  that prompt, not only with a bare request.
+  accepts `tool_choice: required` but doesn't enforce it: the model
+  calls the tool because Paperless' prompt also asks for it. Test a replacement
+  model with that prompt and real documents, not only with a bare request.
+- Qwen was chosen over `scaleway/gemma-4-26b-a4b-it` after two rounds with 100
+  real documents (2026-12-25). Gemma gave an unusable answer 4 times in 200, once
+  because it kept generating; Qwen never did. Qwen also matched the filed
+  correspondent, type, tags and date far more often. The chat was equally good
+  with both.
 - An AI request times out after 30 seconds
   (`PAPERLESS_AI_LLM_REQUEST_TIMEOUT`) and is retried three times, and an answer
   stops at 2,048 tokens (`PAPERLESS_AI_LLM_EXTRA_PARAMS`). With the default of
