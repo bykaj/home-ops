@@ -11,7 +11,7 @@ vaults:
 |---|---|---|
 | `Homelab` | App and NAS stack secrets | The cluster (Connect), the NAS (doco-cd), a workstation (`op`) |
 | `Automation` | CI credentials | GitHub Actions, and the cluster for the few it shares with the workflows |
-| `Infrastructure` | The Talos secrets (`talos`), `kubeconfig` and `talosconfig` (`cluster`), the TrueNAS admin password (`truenas`), doco-cd's service account token (`doco-cd`) | A workstation (`op`) only |
+| `Infrastructure` | Cluster and NAS admin credentials | A workstation (`op`) only |
 
 GitHub never reads `Homelab`.
 
