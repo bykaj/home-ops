@@ -44,4 +44,12 @@ spec:
         name: "${KOPIUR_CLAIM:-${APP}}"
   upload:
     maxParallelFileReads: 2
+  verification:
+    quick:
+      schedule:
+        # Sunday, in the repository's scheduleDefaults timezone
+        cron: 0 5 * * 0
+        jitter: 4h
+    # A snapshot without any files is a failure too
+    successExpr: stats.files > 0 && stats.errors == 0
   volumeSnapshotClassName: ${KOPIUR_SNAPSHOTCLASS:=csi-ceph-blockpool}
