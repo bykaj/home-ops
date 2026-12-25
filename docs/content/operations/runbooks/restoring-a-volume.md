@@ -159,6 +159,6 @@ Delete the `Restore` once it is `Completed` (or `Failed` and dealt with):
 kubectl -n <namespace> delete restore <name>
 ```
 
-Check for a leftover projected credentials Secret (`kubectl -n <namespace> get
-secret | grep restore-creds`) and delete it by exact name. See
+Kopiur deletes the restore's copy of the repository credentials
+(`<name>-restore-creds-0`) itself once the run has finished. See
 [Components → kopiur](../../platforms/kubernetes/components.md#kopiur).
