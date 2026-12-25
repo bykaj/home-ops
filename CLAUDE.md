@@ -89,4 +89,4 @@ Renovate watches the entire repository for dependency updates (chart versions, i
 
 ### Secrets
 
-Runtime secrets never live in Git. In Kubernetes, External Secrets Operator + 1Password Connect (`ClusterSecretStore: onepassword`) inject them as Kubernetes Secrets from `ExternalSecret` resources. In Docker Compose land, doco-cd resolves `op://` references declared in `docker/<host>/.doco-cd.yaml` at deploy time. `op` (1Password CLI) is also used locally for `just template`/bootstrap flows via `op inject`.
+Runtime secrets never live in Git. In Kubernetes, External Secrets Operator + 1Password Connect (`ClusterSecretStore: onepassword`) inject them as Kubernetes Secrets from `ExternalSecret` resources. In Docker Compose land, doco-cd resolves `op://` references declared in `docker/<host>/.doco-cd.yaml` at deploy time. `op` (1Password CLI) is also used locally for `just template`/bootstrap flows via `op inject`. The `Infrastructure` vault (Talos secrets, `kubeconfig`, `talosconfig`) is workstation-only: never reference it from an `ExternalSecret` or `.doco-cd.yaml`, or give a token access to it.

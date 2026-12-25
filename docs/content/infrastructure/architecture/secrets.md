@@ -4,11 +4,24 @@ description: How runtime secrets reach the cluster, the NAS, bootstrap tooling a
 
 # Secrets
 
-Runtime secrets never live in Git. Everything resolves from 1Password: the
-cluster, the NAS and bootstrap tooling read vault `Homelab` through three
-different paths, and GitHub Actions workflows read vault `Automation`. The
-cluster also reads `Automation`, for the few CI credentials it shares with
-the workflows; GitHub never reads `Homelab`.
+Runtime secrets never live in Git. Everything resolves from three 1Password
+vaults:
+
+| Vault | Holds | Read by |
+|---|---|---|
+| `Homelab` | App and NAS stack secrets | The cluster (Connect), the NAS (doco-cd), a workstation (`op`) |
+| `Automation` | CI credentials | GitHub Actions, and the cluster for the few it shares with the workflows |
+| `Infrastructure` | The Talos secrets (`talos`), `kubeconfig` and `talosconfig` (`cluster`) | A workstation (`op`) only |
+
+GitHub never reads `Homelab`.
+
+!!! warning "Keep `Infrastructure` out of reach of every token"
+
+    Its items give full control of the cluster. Never grant the Connect
+    server, the doco-cd service account or the GitHub Actions service account
+    access to it, and don't add it to the `onepassword` `ClusterSecretStore`.
+    A leaked token then can't be used to read the Talos CA keys or an admin
+    config.
 
 ## Kubernetes: External Secrets
 
@@ -95,7 +108,8 @@ minijinja-cli <template> | op inject
 
 That is the `template` recipe in the root `.justfile`, used by
 `just talos render-config` and `just bootstrap`. A signed-in `op` session is a
-prerequisite for both.
+prerequisite for both. The Talos secrets and the client configs come from the
+`Infrastructure` vault, the bootstrap Secrets from `Homelab`.
 
 ## GitHub Actions: `Automation` vault
 

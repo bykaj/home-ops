@@ -131,8 +131,8 @@ curl -k https://k8s.internal:6443/livez
 
 ## Client configs
 
-`kubeconfig` and `talosconfig` are kept on the `cluster` item in the `Homelab`
-1Password vault, each in its own section with the expiry date of its client
+`kubeconfig` and `talosconfig` are kept on the `cluster` item in the
+`Infrastructure` 1Password vault, each in its own section with the expiry date of its client
 certificate:
 
 | Section | Fields |

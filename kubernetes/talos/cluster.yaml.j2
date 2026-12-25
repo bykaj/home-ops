@@ -2,19 +2,19 @@
 version: v1alpha1
 machine:
   ca:
-    crt: op://Homelab/talos/MACHINE_CA_CRT
+    crt: op://Infrastructure/talos/MACHINE_CA_CRT
   features:
     apidCheckExtKeyUsage: true
     diskQuotaSupport: true
     rbac: true
-  token: op://Homelab/talos/MACHINE_TOKEN
+  token: op://Infrastructure/talos/MACHINE_TOKEN
 cluster:
   ca:
-    crt: op://Homelab/talos/CLUSTER_CA_CRT
+    crt: op://Infrastructure/talos/CLUSTER_CA_CRT
   clusterName: main
   controlPlane:
     endpoint: https://k8s.internal:6443
-  token: op://Homelab/talos/CLUSTER_TOKEN
+  token: op://Infrastructure/talos/CLUSTER_TOKEN
 ---
 apiVersion: v1alpha1
 kind: DHCPv4Config
@@ -41,8 +41,8 @@ endpoint: https://discovery.talos.dev/
 ---
 apiVersion: v1alpha1
 kind: DiscoveryIdentityConfig
-clusterID: op://Homelab/talos/CLUSTER_ID
-clusterSecret: op://Homelab/talos/CLUSTER_SECRET
+clusterID: op://Infrastructure/talos/CLUSTER_ID
+clusterSecret: op://Infrastructure/talos/CLUSTER_SECRET
 ---
 apiVersion: v1alpha1
 kind: UnattendedInstallConfig
