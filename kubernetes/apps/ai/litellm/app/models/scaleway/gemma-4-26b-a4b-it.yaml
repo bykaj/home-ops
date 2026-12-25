@@ -15,8 +15,8 @@ spec:
   params:
     additional:
       # Reasoning is on by default, and LiteLLM would merge it into the answers
-      # (merge_reasoning_content_in_choices). In extra_body, because a client
-      # can override the plain reasoning_effort parameter
+      # (merge_reasoning_content_in_choices). In extra_body, so that Responses
+      # API clients can't turn it on; a reasoning_effort in a chat request can
       extra_body:
         reasoning_effort: none
       # Scaleway's prices as listed in LiteLLM's cost map, which only has them

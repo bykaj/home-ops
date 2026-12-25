@@ -65,7 +65,7 @@ ChatGPT models sign in with a login instead (see below).
 | ChatGPT | `gpt-6-astra`, `gpt-6-luna`, `gpt-6.1-sol` | The OpenAI row's GPT-6 models, billed to the ChatGPT Plus subscription instead of `OPENAI_API_KEY`; see [ChatGPT subscription](#chatgpt-subscription) |
 | MiniMax | `MiniMax-M3`, `MiniMax-M3.1-Flash` | Each twice: plain names use MiniMax's OpenAI-compatible API (`/v1`, with `reasoning_split`), `-anthropic` names its Anthropic-compatible API (`/anthropic`) |
 | OpenAI | GPT-6 Astra/Luna, GPT-6.1 Sol, `gpt-4.1-mini`, `gpt-4o-mini`, `text-embedding-3-small` | GPT-6 models use the Responses API and drop `temperature` |
-| Scaleway | `gemma-4-26b-a4b-it`, `qwen3-embedding-8b` | For apps with personal documents; see [Personal data](#personal-data) |
+| Scaleway | `gemma-4-26b-a4b-it`, `qwen3-embedding-8b` | For apps with personal data; see [Personal data](#personal-data) |
 
 The MiniMax models have prompt-cache injection points for the system prompt
 and the last message; OpenAI caches prompts automatically.
@@ -85,8 +85,8 @@ manage subscription accounts yet.
 
 ### Personal data
 
-Paperless and Seafile hold personal documents, so their keys only allow the
-`scaleway/` models. [Scaleway](https://www.scaleway.com/en/generative-apis/)
+Paperless, Seafile and Karakeep hold personal documents and bookmarks, so their
+keys only allow the `scaleway/` models. [Scaleway](https://www.scaleway.com/en/generative-apis/)
 hosts open models in Paris, bills per token without a subscription, doesn't
 train on requests and by default doesn't store them. The exception is a request
 that causes an error or looks like abuse, which it may keep for up to two weeks.
@@ -98,10 +98,12 @@ apps is down too. Give a new app with personal data the same two models.
   `tool_choice` and has no embeddings, and `openai/` drops the `dimensions` of
   an embedding request.
 - Gemma's reasoning is switched off (`reasoning_effort: none` in `extra_body`),
-  because the proxy would otherwise put it in the answer.
+  because the proxy would otherwise put it in the answer. A
+  `reasoning_effort` in a client's chat request still overrides this, so don't
+  set one in the apps.
 - After changing an embedding model, the apps' vector indexes must be rebuilt;
-  see [Paperless](app-notes.md#paperless) and
-  [Seafile](app-notes.md#extensions).
+  see [Karakeep](app-notes.md#karakeep), [Paperless](app-notes.md#paperless)
+  and [Seafile](app-notes.md#extensions).
 
 ### ChatGPT subscription
 
@@ -161,7 +163,7 @@ may call.
 | --- | --- | --- | --- |
 | `claude-code` | `ai` (team `claude-code`) | none | all servers except `flux` and `kagi` |
 | `hermes` | `ai/hermes` (team `hermes`) | `chatgpt/gpt-6-luna`, `chatgpt/gpt-6.1-sol`, `minimax/MiniMax-M3`, `minimax/MiniMax-M3.1-Flash` | all servers |
-| `karakeep` | `default/karakeep` | `chatgpt/gpt-6-luna`, `openai/text-embedding-3-small` | — |
+| `karakeep` | `default/karakeep` | `scaleway/gemma-4-26b-a4b-it`, `scaleway/qwen3-embedding-8b` | — |
 | `kguardian` | `observability/kguardian` | `minimax/MiniMax-M3-anthropic` | — |
 | `paperless` | `default/paperless` | `scaleway/gemma-4-26b-a4b-it`, `scaleway/qwen3-embedding-8b` | — |
 | `seafile` | `default/seafile` | `scaleway/gemma-4-26b-a4b-it`, `scaleway/qwen3-embedding-8b` | — |

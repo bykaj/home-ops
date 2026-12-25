@@ -317,6 +317,13 @@ Reloader restarts Hermes when the `hermes-signal` Secret changes, and the
 - It stores the profile picture only when a user is created. An account from
   a previous identity provider has no picture until it is set in the
   database.
+- Tags, summaries and text recognition in images (`OCR_USE_LLM`) use
+  `scaleway/gemma-4-26b-a4b-it`, search and similar bookmarks
+  `scaleway/qwen3-embedding-8b` ([Personal data](ai.md#personal-data)).
+  `EMBEDDING_TEXT_MODEL_DIMENSION_OVERRIDE` has to equal `EMBEDDING_DIMENSIONS`:
+  without it Karakeep doesn't ask for a vector size and rejects the model's
+  default of 4096. After changing the embedding model, run **Regenerate
+  embeddings for all bookmarks** under the admin settings' background jobs.
 - `karakeep-egress` and `karakeep-chrome-egress` (`networkpolicy.yaml`) let
   the app and Chrome reach the internet on any port, through the `internet`
   CIDR group (public space only: no private, CGNAT, link-local or other
