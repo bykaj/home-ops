@@ -166,7 +166,7 @@ may call.
 | `hermes` | `ai/hermes` (team `hermes`) | `chatgpt/gpt-6-luna`, `chatgpt/gpt-6.1-sol`, `minimax/MiniMax-M3`, `minimax/MiniMax-M3.1-Flash` | all servers |
 | `karakeep` | `default/karakeep` | `scaleway/gemma-4-26b-a4b-it`, `scaleway/qwen3-embedding-8b` | — |
 | `kguardian` | `observability/kguardian` | `scaleway/gemma-4-26b-a4b-it` | — |
-| `paperless` | `default/paperless` | `scaleway/gemma-4-26b-a4b-it`, `scaleway/qwen3-embedding-8b`, `scaleway/qwen3.6-35b-a3b` | — |
+| `paperless` | `default/paperless` | `scaleway/qwen3-embedding-8b`, `scaleway/qwen3.6-35b-a3b` | — |
 | `seafile` | `default/seafile` | `scaleway/gemma-4-26b-a4b-it`, `scaleway/qwen3-embedding-8b` | — |
 | `windshift` | `default/windshift` | `scaleway/gemma-4-26b-a4b-it` | — |
 
