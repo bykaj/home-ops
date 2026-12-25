@@ -35,7 +35,7 @@ important part (what and where) at the start of `description`, then what to do.
 | Source | Alerts | Where |
 | --- | --- | --- |
 | crd-schema-publisher | 2 | Chart rules |
-| Custom rules | 31 | Below |
+| Custom rules | See the tables | Below |
 | kopiur | 13 | Chart `prometheusRule` in [kopiur](https://github.com/bykaj/home-ops/blob/main/kubernetes/apps/system/kopiur/app/helmrelease.yaml) (backup failures, stale backups, repository health) |
 | kube-prometheus-stack defaults | ~150 | Upstream kubernetes-mixin and node-exporter rules (`defaultRules` left at chart defaults) |
 | Rook Ceph | 88 | `createPrometheusRules` in the [cluster HelmRelease](https://github.com/bykaj/home-ops/blob/main/kubernetes/apps/rook-ceph/rook-ceph/cluster/helmrelease.yaml); `CephNodeInconsistentMTU` is disabled |
@@ -80,6 +80,7 @@ Rules for one app live in that app's `prometheusrule.yaml` (or its chart's
 | cloudnative-pg | `PGReplication` | warning | A standby lags more than 5 minutes behind the primary |
 | cloudnative-pg | `ReplicaFailingReplication` | warning | A replica is in recovery but its WAL receiver is down |
 | [external-dns](https://github.com/bykaj/home-ops/blob/main/kubernetes/apps/network/external-dns/cloudflare/prometheusrule.yaml) | `ExternalDNSStale` | critical | ExternalDNS has not synced for 90 seconds, for 15 minutes |
+| [external-secrets](https://github.com/bykaj/home-ops/blob/main/kubernetes/apps/external-secrets/external-secrets/app/prometheusrule.yaml) | `ExternalSecretNotReady` | warning | An `ExternalSecret` has not synced for 15 minutes |
 | [flux-instance](https://github.com/bykaj/home-ops/blob/main/kubernetes/apps/flux-system/flux-instance/app/prometheusrule.yaml) | `FluxInstanceAbsent` | critical | The Flux instance metric is missing for 5 minutes |
 | flux-instance | `FluxInstanceNotReady` | critical | The Flux instance is not ready for 5 minutes |
 | [gatus](https://github.com/bykaj/home-ops/blob/main/kubernetes/apps/observability/gatus/app/prometheusrule.yaml) | `GatusEndpointDown` | critical | An external or infrastructure endpoint in Gatus fails for 5 minutes |
