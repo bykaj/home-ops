@@ -109,6 +109,10 @@ so they live in Git like everything else:
 | `hpa-maxed-out` | `KubeHpaMaxedOut` |
 | `nas-memory-high-utilization` | `NodeMemoryHighUtilization` on the NAS (`nas.internal:9100`) |
 
+During a Talos upgrade tuppr silences every alert except its own and
+`Watchdog`, for at most 2 hours; see
+[Upgrades](../runbooks/upgrades.md#alerts-during-an-upgrade).
+
 Use the Alertmanager UI for temporary silences, such as during maintenance.
 
 ## Adding a rule

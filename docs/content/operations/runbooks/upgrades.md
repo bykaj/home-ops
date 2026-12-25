@@ -38,6 +38,15 @@ Merging the PR is the upgrade. tuppr upgrades one node at a time
 Nodes due for an upgrade get the `tuppr.home-operations.com/outdated` taint.
 Ceph daemons tolerate it, so they aren't evicted early.
 
+### Alerts during an upgrade
+
+While a Talos upgrade runs, tuppr holds an Alertmanager silence for every alert
+except `Tuppr*` and `Watchdog`, because rebooting nodes sets off Ceph, etcd and
+CNPG alerts. This also hides unrelated alerts, such as those for the NAS or the
+UPS; they stay visible in the Alertmanager UI. The silence ends with the
+upgrade, or after 2 hours if the upgrade is still running. Kubernetes upgrades
+don't reboot nodes and aren't silenced.
+
 ### What normal looks like
 
 A full rolling Talos upgrade takes a while and logs some alarming but harmless
