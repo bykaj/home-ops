@@ -5,3 +5,4 @@ kind: Kustomization
 resources:
   - ./gemma-4-26b-a4b-it.yaml
   - ./qwen3-embedding-8b.yaml
+  - ./qwen3.6-35b-a3b.yaml

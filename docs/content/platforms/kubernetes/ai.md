@@ -65,7 +65,7 @@ ChatGPT models sign in with a login instead (see below).
 | ChatGPT | `gpt-6-astra`, `gpt-6-luna`, `gpt-6.1-sol` | The OpenAI row's GPT-6 models, billed to the ChatGPT Plus subscription instead of `OPENAI_API_KEY`; see [ChatGPT subscription](#chatgpt-subscription) |
 | MiniMax | `MiniMax-M3`, `MiniMax-M3.1-Flash` | Each twice: plain names use MiniMax's OpenAI-compatible API (`/v1`, with `reasoning_split`), `-anthropic` names its Anthropic-compatible API (`/anthropic`) |
 | OpenAI | GPT-6 Astra/Luna, GPT-6.1 Sol, `gpt-4.1-mini`, `gpt-4o-mini`, `text-embedding-3-small` | GPT-6 models use the Responses API and drop `temperature` |
-| Scaleway | `gemma-4-26b-a4b-it`, `qwen3-embedding-8b` | For apps with personal or cluster data; see [Personal data](#personal-data) |
+| Scaleway | `gemma-4-26b-a4b-it`, `qwen3-embedding-8b`, `qwen3.6-35b-a3b` | For apps with personal or cluster data; see [Personal data](#personal-data) |
 
 The MiniMax models have prompt-cache injection points for the system prompt
 and the last message; OpenAI caches prompts automatically.
@@ -98,7 +98,7 @@ apps is down too. Give a new app with personal data the same models.
   LiteLLM 1.114 its own `scaleway/` provider silently drops `tools` and
   `tool_choice` and has no embeddings, and `openai/` drops the `dimensions` of
   an embedding request.
-- Gemma's reasoning is switched off (`reasoning_effort: none` in `extra_body`),
+- Reasoning is switched off in both chat models (`reasoning_effort: none` in `extra_body`),
   because the proxy would otherwise put it in the answer. A
   `reasoning_effort` in a client's chat request still overrides this, so don't
   set one in the apps.
@@ -166,7 +166,7 @@ may call.
 | `hermes` | `ai/hermes` (team `hermes`) | `chatgpt/gpt-6-luna`, `chatgpt/gpt-6.1-sol`, `minimax/MiniMax-M3`, `minimax/MiniMax-M3.1-Flash` | all servers |
 | `karakeep` | `default/karakeep` | `scaleway/gemma-4-26b-a4b-it`, `scaleway/qwen3-embedding-8b` | — |
 | `kguardian` | `observability/kguardian` | `scaleway/gemma-4-26b-a4b-it` | — |
-| `paperless` | `default/paperless` | `scaleway/gemma-4-26b-a4b-it`, `scaleway/qwen3-embedding-8b` | — |
+| `paperless` | `default/paperless` | `scaleway/gemma-4-26b-a4b-it`, `scaleway/qwen3-embedding-8b`, `scaleway/qwen3.6-35b-a3b` | — |
 | `seafile` | `default/seafile` | `scaleway/gemma-4-26b-a4b-it`, `scaleway/qwen3-embedding-8b` | — |
 | `windshift` | `default/windshift` | `scaleway/gemma-4-26b-a4b-it` | — |
 
