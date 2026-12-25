@@ -1,0 +1,34 @@
+---
+# yaml-language-server: $schema=https://schemas.bykaj.io/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: kopiur-rules
+spec:
+  groups:
+    - name: kopiur.rules
+      rules:
+        # The chart has no alert for verification, and a failed verify Job is gone within minutes. The second
+        # branch catches a policy that has backups but was never verified: it has no verified timestamp at all
+        - alert: KopiurVerificationStale
+          expr: |-
+            label_replace(
+              max by (namespace, name) (time() - kopiur_snapshot_verified_timestamp_seconds) > 8 * 86400,
+              "policy", "$1", "name", "(.*)"
+            )
+            or
+            (
+              max by (namespace, policy) (time() - kopiur_policy_last_backup_success_timestamp_seconds)
+              unless on (namespace, policy)
+              label_replace(kopiur_snapshot_verified_timestamp_seconds, "policy", "$1", "name", "(.*)")
+            )
+          for: 12h
+          annotations:
+            description: >-
+              The backups of {{ $labels.namespace }}/{{ $labels.policy }} have not passed their weekly verification.
+              Check the `{{ $labels.policy }}-vfy-*` Jobs and their logs, and
+              `kubectl -n {{ $labels.namespace }} describe snapshotpolicy {{ $labels.policy }}`.
+            summary: >-
+              Backups of {{ $labels.namespace }}/{{ $labels.policy }} are not verified
+          labels:
+            severity: warning

@@ -42,6 +42,7 @@ The component creates, per app:
   CSI snapshot via `csi-ceph-blockpool` first), where (the `nas`
   `ClusterRepository`) and retention
 - a `SnapshotSchedule`: `cron: H * * * *`, hourly at a per-app hashed minute
+- a weekly check of the snapshots, see [Verification](#verification)
 - the app's PVC itself, with `spec.dataSourceRef` pointing at a `Restore`
 - the `Restore`, which acts as a volume populator
 
@@ -60,6 +61,18 @@ PVC is not possible on `openebs-hostpath`.
     Changing `KOPIUR_MOVER_UID` for an existing app breaks its backups until
     the `kopiur-cache-<app>` PVC is deleted. The old cache is owned by the
     previous UID.
+
+### Verification
+
+Every `SnapshotPolicy` verifies its snapshots weekly, on Sunday between 05:00
+and 09:00. This is Kopiur's `quick` tier: Kopia checks that every blob the
+snapshots need is present in the repository. It does not read the file contents
+or restore anything. A snapshot without any files also fails.
+
+The result is in the `LAST-VERIFIED` column of
+`kubectl get snapshotpolicy -A`. `KopiurVerificationStale` alerts when a policy
+hasn't passed for 8 days. Failed verify Jobs are removed after 5 minutes and
+started again, so read their logs while one is running or has just failed.
 
 ### Off-site copy
 

@@ -84,6 +84,7 @@ Rules for one app live in that app's `prometheusrule.yaml` (or its chart's
 | flux-instance | `FluxInstanceNotReady` | critical | The Flux instance is not ready for 5 minutes |
 | [gatus](https://github.com/bykaj/home-ops/blob/main/kubernetes/apps/observability/gatus/app/prometheusrule.yaml) | `GatusEndpointDown` | critical | An external or infrastructure endpoint in Gatus fails for 5 minutes |
 | gatus | `GatusEndpointExposed` | critical | An internal-only hostname has a public DNS record; see [Gatus](../../infrastructure/networking/dns.md) |
+| [kopiur](https://github.com/bykaj/home-ops/blob/main/kubernetes/apps/system/kopiur/app/prometheusrule.yaml) | `KopiurVerificationStale` | warning | An app's backups have not passed verification for 8 days, or never did, for 12 hours; see [Verification](../../infrastructure/storage/backups.md#verification) |
 | [nut-exporter](https://github.com/bykaj/home-ops/blob/main/kubernetes/apps/observability/nut-exporter/app/prometheusrule.yaml) | `NutExporterAbsent` | critical | The NUT exporter is down for 5 minutes |
 | nut-exporter | `UpsBatteryReplace` | warning | The UPS reports that its battery needs replacing |
 | nut-exporter | `UpsLowBattery` | warning | The UPS battery charge is below 50% |
