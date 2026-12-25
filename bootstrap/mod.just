@@ -30,7 +30,7 @@ restore-configs:
     for f in {{ configs }}; do
         tmp="${tmpdir}/${f}"
         section="$(just bootstrap config-section "$f")"
-        if ! op read -f -o "$tmp" "op://Homelab/cluster/${section}/${f}" >/dev/null; then
+        if ! op read -f -o "$tmp" "op://Infrastructure/cluster/${section}/${f}" >/dev/null; then
             just log fatal "Failed to read from 1Password" "stage" "{{ recipe_name() }}" "file" "$f"
         fi
         dest="{{ justfile_dir() }}/${f}"
@@ -57,23 +57,23 @@ store-configs *files=configs:
         section="$(just bootstrap config-section "$f")"
         expires="$(just bootstrap cert-expiry "$f" "$src")"
         # Date fields read back as a Unix timestamp, so compare the local date
-        stored="$(op read "op://Homelab/cluster/${section}/expires" 2>/dev/null | jq -rR 'tonumber? | localtime | strftime("%Y-%m-%d")' || true)"
-        if [[ "$stored" == "$expires" ]] && cmp -s "$src" <(op read "op://Homelab/cluster/${section}/${f}" 2>/dev/null); then
+        stored="$(op read "op://Infrastructure/cluster/${section}/expires" 2>/dev/null | jq -rR 'tonumber? | localtime | strftime("%Y-%m-%d")' || true)"
+        if [[ "$stored" == "$expires" ]] && cmp -s "$src" <(op read "op://Infrastructure/cluster/${section}/${f}" 2>/dev/null); then
             just log info "Already up to date" "stage" "{{ recipe_name() }}" "file" "$f" "expires" "$expires"
             continue
         fi
-        if ! op item edit cluster --vault Homelab "${section}.${f}[file]=${src}" "${section}.expires[date]=${expires}" >/dev/null; then
+        if ! op item edit cluster --vault Infrastructure "${section}.${f}[file]=${src}" "${section}.expires[date]=${expires}" >/dev/null; then
             just log fatal "Failed to store in 1Password" "stage" "{{ recipe_name() }}" "file" "$f"
         fi
         just log info "Stored in 1Password" "stage" "{{ recipe_name() }}" "file" "$f" "expires" "$expires"
     done
     # 1Password allows one expiry alert per item, so `next expiry` holds the earliest section date
-    next="$(for f in {{ configs }}; do op read "op://Homelab/cluster/$(just bootstrap config-section "$f")/expires" 2>/dev/null || true; done \
+    next="$(for f in {{ configs }}; do op read "op://Infrastructure/cluster/$(just bootstrap config-section "$f")/expires" 2>/dev/null || true; done \
         | jq -rRs 'split("\n") | map(tonumber?) | min | if . then localtime | strftime("%Y-%m-%d") else empty end')"
-    current="$(op read "op://Homelab/cluster/next expiry" 2>/dev/null | jq -rR 'tonumber? | localtime | strftime("%Y-%m-%d")' || true)"
+    current="$(op read "op://Infrastructure/cluster/next expiry" 2>/dev/null | jq -rR 'tonumber? | localtime | strftime("%Y-%m-%d")' || true)"
     if [[ -z "$next" || "$next" == "$current" ]]; then
         just log info "Next expiry already up to date" "stage" "{{ recipe_name() }}" "expires" "${current:-none}"
-    elif ! op item edit cluster --vault Homelab "next expiry[date]=${next}" >/dev/null; then
+    elif ! op item edit cluster --vault Infrastructure "next expiry[date]=${next}" >/dev/null; then
         just log fatal "Failed to store next expiry in 1Password" "stage" "{{ recipe_name() }}"
     else
         just log info "Stored next expiry in 1Password" "stage" "{{ recipe_name() }}" "expires" "$next"

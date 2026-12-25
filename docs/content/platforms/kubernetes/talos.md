@@ -79,7 +79,7 @@ Two conventions keep the layers honest:
   role patch is chosen by which `nodes/<role>/` directory holds the node file,
   and `machine.type` is set by the role patch, not by the node file.
 - **Secrets never live in the repo.** Sensitive values are
-  `op://Homelab/talos/...` references resolved at render time.
+  `op://Infrastructure/talos/...` references resolved at render time.
 
 ## Client configs
 
@@ -95,7 +95,7 @@ cluster's secrets in 1Password, so it works before the cluster exists and
 does not need a still-valid client certificate:
 
 1. `secrets.yaml.j2` is rendered through `op inject` into a Talos secrets
-   bundle, built from the same `op://Homelab/talos/...` fields the machine
+   bundle, built from the same `op://Infrastructure/talos/...` fields the machine
    configs use. It is only ever passed to `talosctl` through a pipe, never
    written to disk.
 2. `talosctl gen config --output-types talosconfig` signs a new `os:admin`
