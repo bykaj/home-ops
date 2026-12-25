@@ -74,6 +74,34 @@ The result is in the `LAST-VERIFIED` column of
 hasn't passed for 8 days. Failed verify Jobs are removed after 5 minutes and
 started again, so read their logs while one is running or has just failed.
 
+### Empty directory clean-up
+
+Kopia spreads the files of a filesystem repository over nested directories, and
+never removes a directory after deleting the files in it
+([kopia#2600](https://github.com/kopia/kopia/issues/2600)). With hourly backups
+of every app that leaves thousands of empty directories a day. Verification and
+the off-site copy list the whole repository one directory at a time over NFS,
+so they slow down from minutes to hours as the empty directories pile up.
+
+A daily cron job on the NAS removes them. It is set in the TrueNAS UI (**System →
+Advanced Settings → Cron Jobs**) and isn't managed from this repository, so add
+it again after a reinstall:
+
+| Setting | Value |
+| --- | --- |
+| Description | Kopia repository: remove empty shard directories |
+| Schedule | `0 1 * * *`, daily at 01:00, before the off-site copy |
+| Run as | `root` |
+| Hide standard output / error | On / off |
+
+```sh
+cd /mnt/vault/Backups/Cluster/main/kopiur && ls -d [pqs]* | xargs -P 8 -I{} find {} -mindepth 1 -maxdepth 1 -type d -empty -mmin +1440 -delete
+```
+
+It only deletes empty directories that haven't changed for a day, never files.
+A job that is listing the repository at that moment can fail once; it is
+retried.
+
 ### Off-site copy
 
 The Kopia repository on the NAS (`/mnt/vault/Backups/Cluster/main/kopiur`) is
@@ -378,7 +406,7 @@ Archive TrueCloud task.
 | --- | --- |
 | Every hour | `Applications` snapshot, Kopiur PVC backups, document sync to Filen and Seafile |
 | 00:00 | `Applications` daily (and Sunday weekly) snapshot |
-| 01:00 | `Archive` snapshot |
+| 01:00 | `Archive` snapshot, [empty directory clean-up](#empty-directory-clean-up) of the Kopia repository |
 | 01:30 | Kopia repository replication to B2 |
 | 02:00 | Archive TrueCloud backup |
 | 03:00 | `Backups` snapshot |
