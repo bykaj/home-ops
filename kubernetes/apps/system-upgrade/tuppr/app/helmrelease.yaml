@@ -14,3 +14,8 @@ spec:
     monitoring:
       serviceMonitor:
         enabled: true
+    # What gets silenced is set in the TalosUpgrade
+    silences:
+      enabled: true
+      alertmanager:
+        address: http://kube-prometheus-stack-alertmanager.observability.svc.cluster.local:9093

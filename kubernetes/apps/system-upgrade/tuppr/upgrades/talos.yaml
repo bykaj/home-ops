@@ -32,3 +32,10 @@ spec:
       kind: MariaDB
       expr: |-
         has(status.conditions) && status.conditions.exists(c, c.type == 'Ready' && c.status == 'True')
+  # Rebooting nodes sets off Ceph, etcd and CNPG alerts. An upgrade that takes longer than maxDuration alerts again
+  silences:
+    - matchers:
+        - name: alertname
+          value: Tuppr.*|Watchdog
+          matchType: "!~"
+      maxDuration: 2h
