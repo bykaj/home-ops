@@ -398,6 +398,11 @@ Reloader restarts Hermes when the `hermes-signal` Secret changes, and the
   accepts `tool_choice: required` but doesn't enforce it: Gemma calls the tool
   because Paperless' prompt also asks for it. Test a replacement model with
   that prompt, not only with a bare request.
+- An AI request times out after 30 seconds
+  (`PAPERLESS_AI_LLM_REQUEST_TIMEOUT`) and is retried three times, and an answer
+  stops at 2,048 tokens (`PAPERLESS_AI_LLM_EXTRA_PARAMS`). With the default of
+  120 seconds, one stalled request kept the suggestions loading for minutes
+  (2026-12-25).
 - AI output (suggested titles and tags, chat answers) is in Dutch through
   `PAPERLESS_AI_LLM_OUTPUT_LANGUAGE: nl-nl`. Without it Paperless falls back
   to the user's UI language. The "LLM output language" field in the UI's AI

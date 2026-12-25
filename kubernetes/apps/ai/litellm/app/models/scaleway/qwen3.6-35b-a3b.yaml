@@ -1,0 +1,34 @@
+---
+# yaml-language-server: $schema=https://schemas.bykaj.io/litellm.home-operations.com/litellmmodel_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: scaleway-qwen3.6-35b-a3b
+spec:
+  info:
+    maxInputTokens: 256000
+    maxOutputTokens: 32000
+    mode: chat
+    supportsFunctionCalling: true
+    supportsVision: true
+  modelName: scaleway/qwen3.6-35b-a3b
+  params:
+    additional:
+      # Reasoning is on by default, and LiteLLM would merge it into the answers
+      # (merge_reasoning_content_in_choices). In extra_body, so that Responses
+      # API clients can't turn it on; a reasoning_effort in a chat request can
+      extra_body:
+        reasoning_effort: none
+      # Scaleway's prices as listed in LiteLLM's cost map, which only has them
+      # for the scaleway/ provider
+      input_cost_per_token: 0.00000025 # 0.25/M
+      output_cost_per_token: 0.0000015 # 1.50/M
+      # Send Responses API calls (Seafile's AI chat) to /v1/chat/completions
+      use_chat_completions_api: true
+    apiBase: https://api.scaleway.ai/v1
+    apiKeyRef:
+      key: SCW_SECRET_KEY
+      name: litellm-secret
+    # Not LiteLLM's scaleway/ provider: that silently drops tools and
+    # tool_choice, which Paperless and Seafile need
+    model: hosted_vllm/qwen3.6-35b-a3b

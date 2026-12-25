@@ -10,6 +10,8 @@ spec:
     # Personal documents: only models of a provider that keeps no prompts
     - scaleway/gemma-4-26b-a4b-it
     - scaleway/qwen3-embedding-8b
+    # Not in use yet, allowed to compare it with Gemma
+    - scaleway/qwen3.6-35b-a3b
   proxyNamespace: ai
   proxyRef: litellm
   secretKey: api-key
