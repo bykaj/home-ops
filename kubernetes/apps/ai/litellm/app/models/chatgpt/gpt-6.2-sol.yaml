@@ -3,7 +3,7 @@
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
 metadata:
-  name: chatgpt-gpt-6.1-sol
+  name: chatgpt-gpt-6.2-sol
 spec:
   info:
     maxInputTokens: 272000
@@ -12,9 +12,9 @@ spec:
     supportsFunctionCalling: true
     supportsPromptCaching: true
     supportsVision: true
-  modelName: chatgpt/gpt-6.1-sol
+  modelName: chatgpt/gpt-6.2-sol
   params:
     additional:
       additional_drop_params:
         - temperature
-    model: chatgpt/gpt-6.1-sol
+    model: chatgpt/gpt-6.2-sol

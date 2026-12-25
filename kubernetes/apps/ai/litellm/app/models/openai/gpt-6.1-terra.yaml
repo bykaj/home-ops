@@ -3,7 +3,7 @@
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
 metadata:
-  name: openai-gpt-6-astra
+  name: openai-gpt-6.1-terra
 spec:
   info:
     maxInputTokens: 272000
@@ -12,7 +12,7 @@ spec:
     supportsFunctionCalling: true
     supportsPromptCaching: true
     supportsVision: true
-  modelName: openai/gpt-6-astra
+  modelName: openai/gpt-6.1-terra
   params:
     additional:
       additional_drop_params:
@@ -20,4 +20,4 @@ spec:
     apiKeyRef:
       key: OPENAI_API_KEY
       name: litellm-secret
-    model: openai/gpt-6-astra
+    model: openai/gpt-6.1-terra

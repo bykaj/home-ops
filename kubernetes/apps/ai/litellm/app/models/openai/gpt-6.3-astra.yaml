@@ -1,0 +1,33 @@
+---
+# yaml-language-server: $schema=https://schemas.bykaj.io/litellm.home-operations.com/litellmmodel_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: openai-gpt-6.3-astra
+spec:
+  info:
+    maxInputTokens: 272000
+    maxOutputTokens: 128000
+    mode: responses
+    supportsFunctionCalling: true
+    supportsPromptCaching: true
+    supportsVision: true
+  modelName: openai/gpt-6.3-astra
+  params:
+    additional:
+      additional_drop_params:
+        - temperature
+      # Official per-token prices (developers.openai.com/api/docs/pricing); set
+      # here because LiteLLM 1.114's bundled cost map doesn't have this model yet
+      cache_creation_input_token_cost: 0.00001 # $10/M
+      cache_creation_input_token_cost_above_272k_tokens: 0.00002 # $20/M
+      cache_read_input_token_cost: 0.0000004 # $0.40/M
+      cache_read_input_token_cost_above_272k_tokens: 0.0000008 # $0.80/M
+      input_cost_per_token: 0.000008 # $8/M
+      input_cost_per_token_above_272k_tokens: 0.000016 # $16/M
+      output_cost_per_token: 0.00004 # $40/M
+      output_cost_per_token_above_272k_tokens: 0.00006 # $60/M
+    apiKeyRef:
+      key: OPENAI_API_KEY
+      name: litellm-secret
+    model: openai/gpt-6.3-astra
