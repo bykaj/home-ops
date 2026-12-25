@@ -129,8 +129,8 @@ Each policy file explains its own rules:
   give every Seafile pod its own egress allowlist, since they hold the
   libraries or the S3, database and OAuth credentials. Seahub may reach its
   extensions, database, cache, LiteLLM, Garage (the `nas` group on port 443),
-  Pocket ID and the SMTP relay; the extensions get a subset of that. None has
-  internet egress (see
+  Pocket ID and the SMTP relay; the extensions get a subset of that. The
+  only internet egress is Seafile AI's to `raw.githubusercontent.com` (see
   [Seafile](../../platforms/kubernetes/app-notes.md#egress-policy)).
 - [`signal-cli`](https://github.com/bykaj/home-ops/blob/main/kubernetes/apps/ai/signal-cli/app/networkpolicy.yaml)
   admits only Hermes to the daemon's unauthenticated JSON-RPC API and lets it

@@ -147,7 +147,8 @@ metadata:
 spec:
   # Egress only: Seafile AI reads the libraries from S3 and holds the LiteLLM
   # key, so it may reach its database, cache, Garage, LiteLLM, Seahub, the
-  # metadata server and SeaSearch and nothing else
+  # metadata server, SeaSearch and LiteLLM's price list on GitHub and nothing
+  # else
   egress:
     - toEndpoints:
         - matchLabels:
@@ -218,6 +219,13 @@ spec:
       toPorts:
         - ports:
             - port: "4080"
+              protocol: TCP
+    # The bundled LiteLLM library downloads its model price list at every start
+    - toFQDNs:
+        - matchName: raw.githubusercontent.com
+      toPorts:
+        - ports:
+            - port: "443"
               protocol: TCP
   endpointSelector:
     matchLabels:
