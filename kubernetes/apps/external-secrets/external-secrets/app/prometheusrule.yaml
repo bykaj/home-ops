@@ -1,0 +1,26 @@
+---
+# yaml-language-server: $schema=https://schemas.bykaj.io/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: external-secrets-rules
+spec:
+  groups:
+    - name: external-secrets.rules
+      rules:
+        - alert: ExternalSecretNotReady
+          expr: |-
+            max by (exported_namespace, name) (
+              externalsecret_status_condition{condition="Ready", status="False"}
+            ) == 1
+          for: 15m
+          annotations:
+            description: >-
+              ExternalSecret {{ $labels.exported_namespace }}/{{ $labels.name }} has not synced for 15 minutes. An
+              existing Secret keeps its last values; a new app can't start. Check
+              `kubectl -n {{ $labels.exported_namespace }} describe externalsecret {{ $labels.name }}`. If many fail
+              at once, check 1Password Connect.
+            summary: >-
+              ExternalSecret {{ $labels.exported_namespace }}/{{ $labels.name }} is not syncing
+          labels:
+            severity: warning

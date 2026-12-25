@@ -8,3 +8,4 @@ resources:
   - ./helmrelease.yaml
   - ./clustergenerator.yaml
   - ./pdb.yaml
+  - ./prometheusrule.yaml
