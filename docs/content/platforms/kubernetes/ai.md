@@ -163,8 +163,8 @@ may call.
 
 | Key | Lives in | Models | MCP |
 | --- | --- | --- | --- |
-| `claude-code` | `ai` (team `claude-code`) | none | all servers except `flux` and `kagi` |
-| `hermes` | `ai/hermes` (team `hermes`) | `chatgpt/gpt-6-luna`, `chatgpt/gpt-6.2-sol`, `minimax/MiniMax-M3`, `minimax/MiniMax-M3.1-Flash` | all servers |
+| `claude-code` | `ai` (team `claude-code`) | none | all servers except `flux`, `kagi`, `kubectl` and `unifi_network_ro` |
+| `hermes` | `ai/hermes` (team `hermes`) | `chatgpt/gpt-6-luna`, `chatgpt/gpt-6.2-sol`, `minimax/MiniMax-M3`, `minimax/MiniMax-M3.1-Flash` | all servers except `pocket_id`; UniFi read-only (`unifi_network_ro`) |
 | `karakeep` | `default/karakeep` | `scaleway/gemma-4-26b-a4b-it`, `scaleway/qwen3-embedding-8b` | — |
 | `kguardian` | `observability/kguardian` | `scaleway/gemma-4-26b-a4b-it` | — |
 | `paperless` | `default/paperless` | `scaleway/qwen3-embedding-8b`, `scaleway/qwen3.6-35b-a3b` | — |
