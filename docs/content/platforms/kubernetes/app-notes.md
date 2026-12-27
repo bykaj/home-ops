@@ -361,8 +361,8 @@ settings.
   through. Keep doors and the alarm out of reach of voice commands.
 - `supertonic` is the voice: F2 at 120% speed. `dutch-text` in front of it runs
   `resources/dutch_text.py`, which writes out times, temperatures and amounts
-  ("21,5 °C" becomes "een en twintig en een halve graad"), because Supertonic
-  misreads them.
+  ("21,5 °C" becomes "een en twintig en een halve graad", "2,5 uur" becomes
+  "tweeënhalf uur"), because Supertonic misreads them.
 - Another voice server: point `TTS_BACKEND` at it. The address in Home
   Assistant and the Dutch rules stay the same; pick the new voice in the
   assistant's settings.

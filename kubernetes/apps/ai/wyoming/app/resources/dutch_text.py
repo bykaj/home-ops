@@ -178,6 +178,43 @@ def say_half_degrees(m: re.Match) -> str:
     return say_half(m[1], "halve") + (" graad Fahrenheit" if "F" in m[2] else " graad")
 
 
+# written: (form of "half", spoken). Always one: "tweeënhalve minuut"
+DURATIONS = {
+    r"uur|uren|h": ("half", "uur"),
+    r"minuten|minuut|min": ("halve", "minuut"),
+    r"seconden|seconde|sec|s": ("halve", "seconde"),
+    r"dagen|dag": ("halve", "dag"),
+    r"weken|week": ("halve", "week"),
+    r"maanden|maand": ("halve", "maand"),
+    r"jaren|jaar": ("half", "jaar"),
+}
+
+
+def say_half_duration(whole: str, half: str) -> str:
+    # Only these two: Supertonic said longer ones, like "vijfenhalf", less clearly
+    # than "vijf en een half"
+    joined = {"2": "tweeën", "3": "drieën"}.get(whole)
+    return joined + half if joined else say_half(whole, half)
+
+
+def duration_rules() -> list:
+    rules = []
+    for written, (half, spoken) in DURATIONS.items():
+        name = rf"(?:{written})(?![\w/])"
+        # 1,5 tot 2,5 uur
+        rules.append((
+            re.compile(rf"{HALF}(?= tot {NUM}\s?{name})"),
+            lambda m, half=half: say_half_duration(m[1], half),
+        ))
+        # "2,5 min. lopen" is one sentence, so the abbreviation loses its dot
+        rules.append((
+            re.compile(rf"{HALF}\s?{name}(?:(?<=min|sec)\.(?=\s[a-z]))?"),
+            lambda m, half=half, spoken=spoken: f"{say_half_duration(m[1], half)} {spoken}",
+        ))
+    return rules
+
+
+
 
 def date(day: str, month: int, year: str | None) -> str:
     spoken = f"{words(int(day))} {MONTHS[month - 1]}"
@@ -242,6 +279,8 @@ RULES = [
     ),
     # Times: 17:45, 17:45 uur, 07:05:30
     (re.compile(r"(?<![\d:])(\d{1,2}):(\d{2})(?::(\d{2}))?(?![\d:])(?: uur\b)?"), say_time),
+    # Times with a dot: 21.50 uur, 9.30 uur
+    (re.compile(r"(?<![\w.,:])(\d{1,2})\.([0-5]\d)()(?: uur\b)"), say_time),
     # Money: € 3,50, €12,-, 3,50 euro
     (re.compile(rf"€\s?({SIGNED}(?:,-+)?)"), lambda m: say_money(m[1])),
     (re.compile(rf"({SIGNED})\s?(?:€|euro\b|EUR\b)"), lambda m: say_money(m[1])),
@@ -253,6 +292,8 @@ RULES = [
         lambda m: say_half(m[1], "half"),
     ),
     (re.compile(rf"{HALF}\s?({DEGREES})"), say_half_degrees),
+    # Half hours, minutes and so on: 2,5 uur, 1.5 h
+    *duration_rules(),
     # Ordinals: 1e, 2de, 8ste
     (re.compile(r"\b(\d{1,6})(?:e|de|ste)\b"), lambda m: ordinal(int(m[1]))),
     # Number and unit: 21,5 °C, 80%, 1.250 W
