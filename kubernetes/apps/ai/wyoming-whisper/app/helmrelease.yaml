@@ -1,0 +1,93 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: wyoming-whisper
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: wyoming-whisper
+  interval: 1h
+  values:
+    controllers:
+      wyoming-whisper:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        pod:
+          securityContext:
+            fsGroup: 4000
+            fsGroupChangePolicy: OnRootMismatch
+            runAsGroup: 4000
+            runAsNonRoot: true
+            runAsUser: 4000
+        # The model cache is a ReadWriteOnce volume
+        strategy: Recreate
+        containers:
+          app:
+            image:
+              repository: docker.io/rhasspy/wyoming-whisper
+              tag: 3.13.0@sha256:7f7a34703ccf5ba6bb9343be6c9194caa9422ef2be0cdadb2ea577f092b3dfdd
+            env:
+              HOME: /tmp
+              ORT_DISABLE_TELEMETRY: "1"
+              WYO_WHISPER_CPU_THREADS: "4"
+              # Dutch makes the server pick Fluid Speech Pro
+              WYO_WHISPER_LANGUAGE: nl
+              # Leaves out the message, because the server logs every sentence
+              WYO_WHISPER_LOG_FORMAT: "%(levelname)s:%(name)s:%(lineno)d"
+            probes:
+              liveness: &probes
+                enabled: true
+                custom: true
+                spec:
+                  failureThreshold: 3
+                  periodSeconds: 30
+                  tcpSocket:
+                    port: &port 10300
+              readiness: *probes
+              # Listens only after the first start has downloaded the model
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  failureThreshold: 90
+                  periodSeconds: 10
+                  tcpSocket:
+                    port: *port
+            resources:
+              requests:
+                cpu: 100m
+                memory: 1Gi
+              limits:
+                memory: 4Gi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+    persistence:
+      # The speech model, downloaded from Hugging Face again if lost; no backup
+      cache:
+        type: persistentVolumeClaim
+        accessMode: ReadWriteOnce
+        size: 5Gi
+        storageClass: ceph-block
+        suffix: cache
+        globalMounts:
+          - path: /data
+      tmpfs:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
+    service:
+      app:
+        type: LoadBalancer
+        annotations:
+          lbipam.cilium.io/ips: 10.73.20.204
+        # Keeps the client IP so the network policy can match Home Assistant
+        externalTrafficPolicy: Local
+        ports:
+          wyoming:
+            port: *port

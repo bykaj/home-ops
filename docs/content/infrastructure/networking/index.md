@@ -35,6 +35,8 @@ Assigned addresses in the servers subnet:
 | `10.73.20.201` | Jellyfin LoadBalancer |
 | `10.73.20.202` | EMQX MQTT listeners (`mqtt.bykaj.io`) |
 | `10.73.20.203` | `smtp-relay` LoadBalancer (`smtp.bykaj.io`) |
+| `10.73.20.204` | `wyoming-whisper` LoadBalancer (speech recognition, port 10300) |
+| `10.73.20.205` | `wyoming-supertonic` LoadBalancer (voice, port 10200) |
 
 ## Cilium
 
@@ -145,6 +147,11 @@ Each policy file explains its own rules:
   [Windshift](../../platforms/kubernetes/app-notes.md#windshift)).
 - The [`database/dragonfly` component](../../platforms/kubernetes/components.md#databasedragonfly) limits
   ingress to each Dragonfly cache.
+- [`wyoming-supertonic`](https://github.com/bykaj/home-ops/blob/main/kubernetes/apps/ai/wyoming-supertonic/app/networkpolicy.yaml)
+  and [`wyoming-whisper`](https://github.com/bykaj/home-ops/blob/main/kubernetes/apps/ai/wyoming-whisper/app/networkpolicy.yaml)
+  admit only the HA Yellow (`10.73.0.120`) to the unauthenticated voice
+  servers and let them reach only Hugging Face, for their models (see
+  [Wyoming](../../platforms/kubernetes/app-notes.md#wyoming)).
 
 Any blocked egress packet raises the
 [`CiliumEgressPolicyDenied`](../../operations/alerting/index.md#cluster-wide-additionalprometheusrulesmap)

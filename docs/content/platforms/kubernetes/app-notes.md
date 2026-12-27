@@ -328,6 +328,31 @@ to the `hermes` 1Password item.
 Reloader restarts Hermes when the `hermes-signal` Secret changes, and the
 `setup` init container switches Signal on for the `homelab-operator` agent.
 
+### Wyoming
+
+Local Dutch voice for Home Assistant, over the
+[Wyoming protocol](https://github.com/OHF-Voice/wyoming):
+`wyoming-whisper` turns speech into text (`10.73.20.204:10300`) and
+`wyoming-supertonic` speaks the answers (`10.73.20.205:10200`). In Home
+Assistant each one is a Wyoming Protocol integration, picked in the assistant's
+settings.
+
+- Wyoming has no authentication or encryption, so the policies admit only the
+  HA Yellow. Both Services use `externalTrafficPolicy: Local` to keep its IP.
+- `wyoming-whisper` picks Fluid Speech Pro for Dutch by itself. It logs every
+  sentence it hears, so `WYO_WHISPER_LOG_FORMAT` leaves the messages out. Remove
+  it for a moment when looking for a fault.
+- `wyoming-supertonic` has two containers. `app` runs
+  `resources/dutch_text.py`, which writes out times, temperatures and amounts
+  ("21,5 °C" becomes "een en twintig komma vijf graden"), because Supertonic
+  misreads them. `supertonic` is the voice itself: F2 at 120% speed.
+- Another voice server: point `TTS_BACKEND` at it. The address in Home
+  Assistant and the Dutch rules stay the same; pick the new voice in the
+  assistant's settings.
+- Test the rules after a change, from `app/resources`:
+  `python3 -m unittest test_dutch_text.py`.
+- The PVCs only hold downloaded models, so there is no backup.
+
 ## `default`
 
 | App | Sign-in |
