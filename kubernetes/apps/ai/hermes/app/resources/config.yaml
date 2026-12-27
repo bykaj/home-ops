@@ -15,8 +15,10 @@ approvals:
   # Seconds; the default 300 is short for answering from a phone
   timeout: 1800
   # ha_call_service runs freely except for the domains below, which cover
-  # security, the system and raw device commands; a new risky domain needs a
-  # rule. ha_config_set_scene may activate a scene, but not change one.
+  # security, the system, raw device commands and whatever can run any other
+  # action (automation, conversation, script); a new risky domain needs a rule.
+  # scene.apply and scene.create can set any device's state, a lock's too.
+  # ha_config_set_scene may activate a scene, but not change one.
   # ha_delete_*, ha_dev_* and ha_write_* are beta and developer tools that are
   # off in ha-mcp; their rules are there in case they get turned on.
   # unifi_load_tools would add UniFi's write tools under their own names, past
@@ -36,12 +38,14 @@ approvals:
     mcp__litellm__home_assistant_ha_call_service(domain=backup): ask
     mcp__litellm__home_assistant_ha_call_service(domain=camera): ask
     mcp__litellm__home_assistant_ha_call_service(domain=cloud): ask
+    mcp__litellm__home_assistant_ha_call_service(domain=conversation): ask
     mcp__litellm__home_assistant_ha_call_service(domain=file): ask
     mcp__litellm__home_assistant_ha_call_service(domain=hassio): ask
     mcp__litellm__home_assistant_ha_call_service(domain=homeassistant): ask
     mcp__litellm__home_assistant_ha_call_service(domain=lock): ask
     mcp__litellm__home_assistant_ha_call_service(domain=mqtt): ask
     mcp__litellm__home_assistant_ha_call_service(domain=recorder): ask
+    mcp__litellm__home_assistant_ha_call_service(domain=script): ask
     mcp__litellm__home_assistant_ha_call_service(domain=shell_command): ask
     mcp__litellm__home_assistant_ha_call_service(domain=siren): ask
     mcp__litellm__home_assistant_ha_call_service(domain=unifi*): ask
@@ -50,6 +54,8 @@ approvals:
     mcp__litellm__home_assistant_ha_call_service(domain=zha): ask
     mcp__litellm__home_assistant_ha_call_service(domain=zwave_js): ask
     mcp__litellm__home_assistant_ha_call_service(service=*.*): ask
+    mcp__litellm__home_assistant_ha_call_service(service=apply): ask
+    mcp__litellm__home_assistant_ha_call_service(service=create): ask
     mcp__litellm__home_assistant_ha_call_service(ws_command=?*): ask
     mcp__litellm__home_assistant_ha_config_delete_*: ask
     mcp__litellm__home_assistant_ha_config_remove_*: ask

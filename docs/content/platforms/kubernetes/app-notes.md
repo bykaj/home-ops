@@ -225,7 +225,7 @@ How Hermes is wired to LiteLLM and how its profiles are set up is on the
   profile. Read tools and everyday device control (lights, switches, heating,
   media, activating a scene) run freely; `ha_call_service` asks only for the
   listed domains, such as `lock`, `alarm_control_panel`, `automation`,
-  `homeassistant` and `hassio`. Scheduled runs can't use a tool that asks.
+  `script`, `homeassistant` and `hassio`. Scheduled runs can't use a tool that asks.
   A request expires after 30 minutes. It is a guard against mistakes, not a
   boundary: the shell can read the LiteLLM key and so could call the MCP
   servers directly. The hard limits are in the cluster (see
