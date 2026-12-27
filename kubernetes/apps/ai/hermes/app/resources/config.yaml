@@ -4,8 +4,8 @@
 # in the profiles (docs: platforms/kubernetes/ai.md#hermes); declaring them here
 # makes every save in the web app strip them from the profile
 
-# Every tool that changes the cluster, the network or Home Assistant's setup
-# waits for the owner's approval; reading and everyday device control (lights,
+# Every tool that changes the cluster or Home Assistant's setup waits for the
+# owner's approval; reading and everyday device control (lights,
 # heating, media, scenes) stay free. Set here so that no profile can
 # loosen it. The strictest matching rule wins, so an `allow` can't make an
 # exception. New write tools on these MCP servers need a rule
@@ -21,8 +21,7 @@ approvals:
   # ha_config_set_scene may activate a scene, but not change one.
   # ha_delete_*, ha_dev_* and ha_write_* are beta and developer tools that are
   # off in ha-mcp; their rules are there in case they get turned on.
-  # unifi_load_tools would add UniFi's write tools under their own names, past
-  # these rules; unifi_read, unifi_change and unifi_disrupt already run them all
+  # UniFi needs no rule: Hermes only gets its read tools (unifi_network_ro)
   tools:
     mcp__litellm__flux_apply_*: ask
     mcp__litellm__flux_delete_*: ask
@@ -73,9 +72,6 @@ approvals:
     mcp__litellm__home_assistant_ha_restart*: ask
     mcp__litellm__home_assistant_ha_set_*: ask
     mcp__litellm__home_assistant_ha_write_*: ask
-    mcp__litellm__unifi_network_unifi_change: ask
-    mcp__litellm__unifi_network_unifi_disrupt: ask
-    mcp__litellm__unifi_network_unifi_load_tools: deny
 
 # Sign-in for the web app; Hermes keeps it under `dashboard`, although the
 # dashboard itself is off

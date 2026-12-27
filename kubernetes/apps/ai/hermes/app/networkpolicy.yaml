@@ -5,14 +5,12 @@ kind: CiliumNetworkPolicy
 metadata:
   name: hermes-egress
 spec:
-  # Egress only: Hermes is an agent with a shell, a LiteLLM key that can change
-  # the cluster, the network and Home Assistant, and every chat and memory, so
-  # a prompt injection must have nowhere to send them. It may reach LiteLLM
-  # (models and MCP servers, Kagi for web search), Pocket ID, the models.dev
-  # registry, the plugin catalog, the Hermes Mobile push relay, the Nous Portal,
-  # GitHub (for mise and plugins) and the signal-cli daemon and nothing else: no
-  # direct web access, skill hub installs or pip. Signal itself is reached only
-  # by signal-cli
+  # Egress only: Hermes is an agent with a shell and may use the whole internet
+  # (docs, release notes, web search, tool and skill installs), but nothing on
+  # the home network, and in the cluster only LiteLLM (models and MCP servers),
+  # Pocket ID and the signal-cli daemon. The price: a prompt injection can send
+  # out what Hermes can read. What it can change is limited elsewhere: the flux
+  # server's RBAC and admission policies, read-only UniFi, and approvals
   egress:
     - toEndpoints:
         - matchLabels:
@@ -56,56 +54,14 @@ spec:
         - ports:
             - port: "10443"
               protocol: TCP
-    # Model metadata (context windows, capabilities, prices), fetched at start
-    # and refreshed in the background; it has no off switch
-    - toFQDNs:
-        - matchName: models.dev
+    # The internet: public addresses only, so no home network, cluster or
+    # link-local ones
+    - toCIDRSet:
+        - cidrGroupRef: internet
       toPorts:
         - ports:
-            - port: "443"
+            - port: "80"
               protocol: TCP
-    # Plugin catalog, skills index and the lists of withdrawn plugins and
-    # revoked skills; the copies in the image are as old as the release.
-    # hermes-assets is tried first (since v1.1), then hermes-agent, which
-    # redirects to nousresearch.github.io (GitHub Pages)
-    - toFQDNs:
-        - matchName: hermes-agent.nousresearch.com
-        - matchName: hermes-assets.nousresearch.com
-        - matchName: nousresearch.github.io
-      toPorts:
-        - ports:
-            - port: "443"
-              protocol: TCP
-    # Notifications for the Hermes Mobile app (approvals, questions, replies),
-    # through Nous' push relay; the previews are end-to-end encrypted
-    - toFQDNs:
-        - matchName: mobile-push-relay.nousresearch.com
-      toPorts:
-        - ports:
-            - port: "443"
-              protocol: TCP
-    # Nous Portal: account status and recommended models, which Hermes fetches
-    # now and then with no off switch found. `hermes debug share` asks it for an
-    # upload link too, but the upload itself goes to S3, which stays blocked
-    - toFQDNs:
-        - matchName: portal.nousresearch.com
-      toPorts:
-        - ports:
-            - port: "443"
-              protocol: TCP
-    # mise tool installs: release downloads, version lists and attestations
-    # from GitHub, mise's own cached version lists, and Sigstore's trust root
-    # to verify the attestations (without it the install hangs). Hermes has no
-    # GitHub token, but one brought in by a prompt injection could push data
-    # out; accepted for mise
-    - toFQDNs:
-        - matchName: api.github.com
-        - matchName: github.com
-        - matchName: mise-versions.jdx.dev
-        - matchName: tuf-repo-cdn.sigstore.dev
-        - matchPattern: "*.githubusercontent.com"
-      toPorts:
-        - ports:
             - port: "443"
               protocol: TCP
   endpointSelector:

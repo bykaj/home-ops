@@ -1,0 +1,21 @@
+---
+# yaml-language-server: $schema=https://schemas.bykaj.io/litellm.home-operations.com/litellmmcpserver_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMMCPServer
+metadata:
+  name: unifi-network-mcp-readonly
+spec:
+  # The unifi-network-mcp pod once more, with only its read tools, for the
+  # hermes team. LiteLLM refuses a call to any other tool, listed or not, and
+  # unifi_read itself refuses a tool that writes
+  alias: unifi_network_ro
+  params:
+    allowed_tools:
+      - unifi_get_client_details
+      - unifi_get_incident_evidence
+      - unifi_get_support_bundle
+      - unifi_read
+      - unifi_tool_index
+  proxyRef: litellm
+  transport: http
+  url: http://unifi-network-mcp.ai.svc.cluster.local:3000/mcp

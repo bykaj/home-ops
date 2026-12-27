@@ -199,29 +199,22 @@ How Hermes is wired to LiteLLM and how its profiles are set up is on the
 - The image also has older date tags (`v2026.9.24`) that sort above the
   version releases, so Renovate only accepts `vX.Y.Z` tags with a major of up
   to 3 digits. Updates wait 3 days, like LiteLLM's.
-- `hermes-egress` allows only DNS, LiteLLM, Pocket ID, `models.dev`
-  (model metadata, which Hermes fetches at start and in the background with no
-  off switch), the plugin catalog, skills index and revoked-skills list
-  (`hermes-assets.nousresearch.com`, with `hermes-agent.nousresearch.com` as
-  fallback, which redirects to `nousresearch.github.io`), the push relay of the
-  Hermes Mobile app (`mobile-push-relay.nousresearch.com`), the Nous Portal
-  (`portal.nousresearch.com`: account status and recommended models, fetched
-  now and then with no off switch found; `hermes debug share` gets its upload
-  link there too, but the upload goes to S3, which stays blocked) and GitHub
-  (`github.com`, `api.github.com`, `*.githubusercontent.com`) plus `mise-versions.jdx.dev` and
-  `tuf-repo-cdn.sigstore.dev` for mise tool installs. mise verifies GitHub
-  artifact attestations against Sigstore's trust root and hangs when it can't
-  fetch it; its self-update check (`mise.jdx.dev`) stays blocked and is off
-  (`MISE_DISABLE_UPDATE_WARNING`). Installing skills from the hub, `pip` and
-  direct web fetches fail;
-  `git clone` works for GitHub only. Web search goes through the Kagi MCP
-  server instead (paid per search). Hermes has no GitHub token, but GitHub is
-  the one place a prompt injection that brings its own token could push data
-  to; that was accepted for mise.
+- `hermes-egress` allows the public internet on ports 80 and 443 (the
+  `internet` CIDR group), and in the cluster DNS, LiteLLM, Pocket ID and the
+  signal-cli daemon. The home network stays blocked: the NAS, the gateway and
+  other devices are only reachable through the MCP servers. It was limited to a
+  list of hosts until 2026-12-27; that made Hermes too limited as an agent (it
+  couldn't read release notes, docs or issues) and every new host raised an
+  alert.
+  The price, accepted: a web page can carry a prompt injection, and that can
+  now send out what Hermes can read, such as its chats, memories and
+  cluster and home data. What it can change is limited elsewhere: the `flux`
+  server in the cluster, UniFi is read-only (see
+  [MCP servers](ai.md#mcp-servers)), and the rest waits for approval.
   `HERMES_DISABLE_LAZY_INSTALLS` stops Hermes from installing tool
   dependencies on first use.
 - **Approvals.** The overlay (`approvals.tools`) makes every tool that changes
-  the cluster, UniFi or Home Assistant's setup wait for the owner, in every
+  the cluster or Home Assistant's setup wait for the owner, in every
   profile. Read tools and everyday device control (lights, switches, heating,
   media, activating a scene) run freely; `ha_call_service` asks only for the
   listed domains, such as `lock`, `alarm_control_panel`, `automation`,
@@ -238,16 +231,14 @@ How Hermes is wired to LiteLLM and how its profiles are set up is on the
   `hermes-mobile-app-connector` plugin.
 - The live plugin catalog has the current plugin versions and the list of
   withdrawn plugins; without it Hermes falls back to the copy in its image,
-  which is as old as the release. Plugins are downloaded from GitHub; the few
-  on GitLab, and those that need extra Python packages, can't be installed.
-  A plugin runs with everything Hermes can reach, so prefer the `official` and
+  which is as old as the release. Plugins that need extra Python packages
+  can't be installed. A plugin runs with everything Hermes can reach, so prefer the `official` and
   `verified` tiers over `community`.
 - Fetches Hermes makes on its own but doesn't need are off: the model catalog
   (`model_catalog.enabled: false`; polled every 20 minutes), the update check
   (`updates.check: false`) and boto3's EC2 metadata probe of
   `169.254.169.254` (`AWS_EC2_METADATA_DISABLED`), which fires
-  `CiliumEgressPolicyDenied`. Skill hub searches still try the internet; a
-  drop from those is expected.
+  `CiliumEgressPolicyDenied`.
 - The LiteLLM key is a pod environment variable. The terminal tool only gets
   the variables in `terminal.env_passthrough` (none), so the agent's shell
   can't read it from there, but the named profiles need it as a file
