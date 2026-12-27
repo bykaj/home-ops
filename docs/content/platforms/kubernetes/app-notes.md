@@ -342,6 +342,20 @@ settings.
 - `wyoming-whisper` picks Fluid Speech Pro for Dutch by itself. It logs every
   sentence it hears, so `WYO_WHISPER_LOG_FORMAT` leaves the messages out. Remove
   it for a moment when looking for a fault.
+- Only approved voices may give commands. In `wyoming-whisper`, `app` runs
+  `resources/voice_gate.py`, which compares every recording with the approved
+  voiceprints before passing it on to the speech recognition in `whisper`. Other
+  voices get an empty text back. With no approved voices, or when something
+  fails, nobody gets through.
+- Approve a voice, after which only that person talks to Home Assistant until
+  it is done (20 full sentences):
+  `kubectl -n ai exec -it deploy/wyoming-whisper -c app -- /usr/src/.venv/bin/python3 /app/voice_gate.py add <name>`.
+  `list` and `remove <name>` work the same way.
+- The log shows the scores of allowed and refused commands, never the text.
+  Raise `VOICE_THRESHOLD` if strangers get through, lower it if approved people
+  are refused too often.
+- The check is no lock: a recording or an imitation of an approved voice can get
+  through. Keep doors and the alarm out of reach of voice commands.
 - `wyoming-supertonic` has two containers. `app` runs
   `resources/dutch_text.py`, which writes out times, temperatures and amounts
   ("21,5 °C" becomes "een en twintig komma vijf graden"), because Supertonic
@@ -350,8 +364,11 @@ settings.
   Assistant and the Dutch rules stay the same; pick the new voice in the
   assistant's settings.
 - Test the rules after a change, from `app/resources`:
-  `python3 -m unittest test_dutch_text.py`.
-- The PVCs only hold downloaded models, so there is no backup.
+  `python3 -m unittest test_dutch_text.py`. `test_voice_gate.py` works the same
+  way and needs the `wyoming` and `numpy` packages.
+- The PVCs hold downloaded models, so there is no backup. The voiceprints are
+  biometric data and are left out of the backups on purpose: if they are lost,
+  add everyone again.
 
 ## `default`
 

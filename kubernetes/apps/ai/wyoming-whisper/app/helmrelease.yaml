@@ -24,18 +24,27 @@ spec:
         # The model cache is a ReadWriteOnce volume
         strategy: Recreate
         containers:
+          # Home Assistant talks to this container. It only passes on the
+          # commands of approved voices to the speech recognition below
           app:
-            image:
+            image: &image
               repository: docker.io/rhasspy/wyoming-whisper
               tag: 3.13.0@sha256:7f7a34703ccf5ba6bb9343be6c9194caa9422ef2be0cdadb2ea577f092b3dfdd
+            command:
+              - /usr/src/.venv/bin/python3
+              - /app/voice_gate.py
+              - serve
             env:
-              HOME: /tmp
-              ORT_DISABLE_TELEMETRY: "1"
-              WYO_WHISPER_CPU_THREADS: "4"
-              # Dutch makes the server pick Fluid Speech Pro
-              WYO_WHISPER_LANGUAGE: nl
-              # Leaves out the message, because the server logs every sentence
-              WYO_WHISPER_LOG_FORMAT: "%(levelname)s:%(name)s:%(lineno)d"
+              LISTEN_URI: tcp://0.0.0.0:10300
+              MODEL_DIR: /data/speaker
+              PYTHONDONTWRITEBYTECODE: "1"
+              PYTHONUNBUFFERED: "1"
+              SPEAKER_MODEL_SHA256: 98daf9bcf1c8abf3db374fec4c27a5eda7c58705bb3f180d057b085a72a88bb5
+              SPEAKER_MODEL_URL: https://huggingface.co/csukuangfj/speaker-embedding-models/resolve/7829dca2f727a909e19d85983779c16db91a8f98/3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx
+              STT_URI: tcp://127.0.0.1:10310
+              # Higher is stricter: 1 is the same recording
+              VOICE_THRESHOLD: "0.55"
+              VOICES_DIR: /voices
             probes:
               liveness: &probes
                 enabled: true
@@ -46,29 +55,74 @@ spec:
                   tcpSocket:
                     port: &port 10300
               readiness: *probes
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  failureThreshold: 30
+                  periodSeconds: 10
+                  tcpSocket:
+                    port: *port
+            resources:
+              requests:
+                cpu: 10m
+                memory: 256Mi
+              limits:
+                memory: 1Gi
+            securityContext: &securityContext
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+          whisper:
+            image: *image
+            env:
+              HOME: /tmp
+              ORT_DISABLE_TELEMETRY: "1"
+              WYO_WHISPER_CPU_THREADS: "4"
+              # Dutch makes the server pick Fluid Speech Pro
+              WYO_WHISPER_LANGUAGE: nl
+              # Leaves out the message, because the server logs every sentence
+              WYO_WHISPER_LOG_FORMAT: "%(levelname)s:%(name)s:%(lineno)d"
+              # Only this pod can reach it, so nobody can skip the voice check
+              WYO_WHISPER_URI: tcp://127.0.0.1:10310
+            probes:
+              liveness: &sttProbes
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command:
+                      - /usr/src/.venv/bin/python3
+                      - -c
+                      - import socket; socket.create_connection(("127.0.0.1", 10310), 5)
+                  failureThreshold: 3
+                  periodSeconds: 30
+                  timeoutSeconds: 10
+              readiness: *sttProbes
               # Listens only after the first start has downloaded the model
               startup:
                 enabled: true
                 custom: true
                 spec:
+                  exec:
+                    command:
+                      - /usr/src/.venv/bin/python3
+                      - -c
+                      - import socket; socket.create_connection(("127.0.0.1", 10310), 5)
                   failureThreshold: 90
                   periodSeconds: 10
-                  tcpSocket:
-                    port: *port
+                  timeoutSeconds: 10
             resources:
               requests:
                 cpu: 100m
                 memory: 1Gi
               limits:
                 memory: 4Gi
-            securityContext:
-              allowPrivilegeEscalation: false
-              readOnlyRootFilesystem: true
-              capabilities:
-                drop:
-                  - ALL
+            securityContext: *securityContext
     persistence:
-      # The speech model, downloaded from Hugging Face again if lost; no backup
+      # The models, downloaded from Hugging Face again if lost; no backup
       cache:
         type: persistentVolumeClaim
         accessMode: ReadWriteOnce
@@ -77,10 +131,31 @@ spec:
         suffix: cache
         globalMounts:
           - path: /data
+      config:
+        type: configMap
+        name: wyoming-whisper-configmap
+        advancedMounts:
+          wyoming-whisper:
+            app:
+              - path: /app/voice_gate.py
+                readOnly: true
+                subPath: voice_gate.py
       tmpfs:
         type: emptyDir
         globalMounts:
           - path: /tmp
+      # Voiceprints are biometric data, so there is no backup on purpose: if they
+      # are lost nobody is approved, and everyone is added again
+      voices:
+        type: persistentVolumeClaim
+        accessMode: ReadWriteOnce
+        size: 1Gi
+        storageClass: ceph-block
+        suffix: voices
+        advancedMounts:
+          wyoming-whisper:
+            app:
+              - path: /voices
     service:
       app:
         type: LoadBalancer
