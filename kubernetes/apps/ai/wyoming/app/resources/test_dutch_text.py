@@ -1,8 +1,10 @@
 """Run with: python3 -m unittest test_dutch_text.py"""
 
+import asyncio
+import json
 import unittest
 
-from dutch_text import normalize, ordinal, words
+from dutch_text import client_to_backend, normalize, ordinal, read_event, words
 
 CASES = {
     "Het is 21,2 °C in de woonkamer.": "Het is een en twintig komma twee graden in de woonkamer.",
@@ -87,6 +89,74 @@ class Rules(unittest.TestCase):
             20: "twintigste", 21: "een en twintigste", 101: "honderd eerste",
         }.items():
             self.assertEqual(ordinal(value), spoken)
+
+
+class Writer:
+    """Keeps what the proxy sends to the voice server."""
+
+    def __init__(self):
+        self.reader = asyncio.StreamReader()
+
+    def write(self, data):
+        self.reader.feed_data(data)
+
+    async def drain(self):
+        pass
+
+
+async def through_proxy(*events):
+    client, server = asyncio.StreamReader(), Writer()
+    for kind, data in events:
+        client.feed_data(json.dumps({"type": kind, "data": data}).encode() + b"\n")
+    client.feed_eof()
+    await client_to_backend(client, server)
+    server.reader.feed_eof()
+    received = []
+    while event := await read_event(server.reader):
+        received.append((event[0]["type"], event[0]["data"].get("text")))
+    return received
+
+
+class Stream(unittest.TestCase):
+    """Home Assistant sends the text in pieces, then the whole text, then stop."""
+
+    def stream(self, *pieces):
+        return asyncio.run(through_proxy(
+            ("synthesize-start", {}),
+            *(("synthesize-chunk", {"text": piece}) for piece in pieces),
+            ("synthesize", {"text": "".join(pieces)}),
+            ("synthesize-stop", {}),
+        ))
+
+    def test_whole_text_equals_pieces(self):
+        """Supertonic refuses the request otherwise."""
+        for pieces, spoken in {
+            ("Het is 20:07",): "Het is twintig uur zeven",
+            ("Het is 21,5 °C. De wekker gaat om 7:30 uur.",):
+                "Het is een en twintig en een halve graad. De wekker gaat om zeven uur dertig.",
+            ("Het is 2", "1,", "5 °C", ". Tot", " zo!"):
+                "Het is een en twintig en een halve graad. Tot zo!",
+            ("Klaar!  ", "**De was** is af. "): "Klaar! De was is af. ",
+        }.items():
+            with self.subTest(pieces):
+                events = self.stream(*pieces)
+                kinds = [kind for kind, _ in events]
+                sent = "".join(text for kind, text in events if kind == "synthesize-chunk")
+                self.assertEqual(sent, spoken)
+                self.assertEqual(events[-2:], [("synthesize", spoken), ("synthesize-stop", None)])
+                self.assertEqual(kinds[0], "synthesize-start")
+
+    def test_pieces_without_whole_text(self):
+        events = asyncio.run(through_proxy(
+            ("synthesize-start", {}),
+            ("synthesize-chunk", {"text": "Het is 5 °C."}),
+            ("synthesize-stop", {}),
+        ))
+        self.assertEqual(events[1:], [("synthesize-chunk", "Het is vijf graden."), ("synthesize-stop", None)])
+
+    def test_whole_text_only(self):
+        events = asyncio.run(through_proxy(("synthesize", {"text": "Het is 5 °C."})))
+        self.assertEqual(events, [("synthesize", "Het is vijf graden.")])
 
 
 if __name__ == "__main__":
