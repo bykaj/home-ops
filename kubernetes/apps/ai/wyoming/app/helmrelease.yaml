@@ -24,9 +24,10 @@ spec:
         # The volumes are ReadWriteOnce
         strategy: Recreate
         containers:
-          # Answers: writes out Dutch times, temperatures and amounts, then passes
-          # the text to the voice in supertonic. Another voice server only needs a
-          # different TTS_BACKEND
+          # Answers: writes out Dutch times, temperatures and amounts, then has
+          # ElevenLabs speak them (Ruth) or passes the text to the voice in
+          # supertonic (F2), which also takes over when ElevenLabs fails. Another
+          # local voice server only needs a different TTS_BACKEND
           dutch-text:
             image:
               repository: docker.io/library/python
@@ -35,6 +36,19 @@ spec:
               - python3
               - /app/dutch_text.py
             env:
+              ELEVENLABS_API_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: wyoming-secret
+                    key: ELEVENLABS_API_KEY
+                    # Without the key only F2 is offered; commands keep working
+                    optional: true
+              ELEVENLABS_MODEL: eleven_v4
+              # Seconds without sound before F2 takes over
+              ELEVENLABS_TIMEOUT: "5"
+              # Ruth - Friendly Children's Storyteller
+              ELEVENLABS_VOICE_ID: yO6w2xlECAQRFP6pX7Hw
+              ELEVENLABS_VOICE_NAME: Ruth
               LISTEN_PORT: &ttsPort 10200
               PYTHONDONTWRITEBYTECODE: "1"
               PYTHONUNBUFFERED: "1"

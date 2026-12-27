@@ -1,10 +1,19 @@
 """Run with: python3 -m unittest test_dutch_text.py"""
 
+import array
 import asyncio
+import http.client
 import json
+import logging
+import os
+import re
 import unittest
+from functools import partial
+from unittest import mock
 
-from dutch_text import client_to_backend, normalize, ordinal, read_event, words
+from dutch_text import (
+    ElevenLabs, client_to_backend, cloud_text, handle, normalize, ordinal, read_event, words, write_event,
+)
 
 CASES = {
     "Het is 21,2 °C in de woonkamer.": "Het is een en twintig komma twee graden in de woonkamer.",
@@ -157,6 +166,171 @@ class Stream(unittest.TestCase):
     def test_whole_text_only(self):
         events = asyncio.run(through_proxy(("synthesize", {"text": "Het is 5 °C."})))
         self.assertEqual(events, [("synthesize", "Het is vijf graden.")])
+
+
+class Cloud(ElevenLabs):
+    """ElevenLabs, but on this computer."""
+
+    def __init__(self, port):
+        with mock.patch.dict(os.environ, {
+            "ELEVENLABS_API_KEY": "key", "ELEVENLABS_MODEL": "eleven_v4", "ELEVENLABS_TIMEOUT": "0.3",
+            "ELEVENLABS_VOICE_ID": "id", "ELEVENLABS_VOICE_NAME": "Ruth",
+        }):
+            super().__init__()
+        self.port = port
+
+    def connect(self):
+        return http.client.HTTPConnection("127.0.0.1", self.port, timeout=self.timeout)
+
+
+class ElevenLabsVoice(unittest.TestCase):
+    """Ruth is spoken by ElevenLabs, or by the server behind the proxy if that fails."""
+
+    RUTH, SPARE = 1000, 2000
+
+    async def cloud_server(self, reader, writer):
+        head = (await reader.readuntil(b"\r\n\r\n")).decode()
+        body = json.loads(await reader.readexactly(int(re.search(r"Content-Length: (\d+)", head)[1])))
+        self.cloud_requests.append((head.split("\r\n")[0], body))
+        answer = self.answers.pop(0) if self.answers else "ok"
+        if answer == "slow":
+            await asyncio.sleep(1)
+        elif answer == "no credits":
+            error = json.dumps({"detail": {"code": "insufficient_credits", "message": "secret"}}).encode()
+            writer.write(b"HTTP/1.1 402 Payment Required\r\nContent-Length: %d\r\n\r\n" % len(error) + error)
+        else:
+            sound = array.array("h", [self.RUTH] * 3000).tobytes()
+            writer.write(b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n")
+            # An odd number of bytes, so a sample is split over two chunks
+            for block in (sound[:2001], sound[2001:]):
+                writer.write(b"%x\r\n" % len(block) + block + b"\r\n")
+            if answer != "cut off":
+                writer.write(b"0\r\n\r\n")
+        await writer.drain()
+        writer.close()
+
+    async def spare_server(self, reader, writer):
+        while event := await read_event(reader):
+            header, _ = event
+            self.spare_requests.append((header["type"], header["data"]))
+            if header["type"] == "describe":
+                write_event(writer, {"type": "info", "data": {"tts": [{"name": "x", "voices": [{"name": "F2"}]}]}})
+            elif header["type"] == "synthesize":
+                form = {"rate": 44100, "width": 2, "channels": 1}
+                write_event(writer, {"type": "audio-start", "data": form})
+                sound = array.array("h", [self.SPARE] * 4410).tobytes()
+                write_event(writer, {"type": "audio-chunk", "data": form}, sound)
+                write_event(writer, {"type": "audio-stop"})
+            await writer.drain()
+
+    def run_proxy(self, *requests, answers=(), key=True):
+        self.answers, self.cloud_requests, self.spare_requests = list(answers), [], []
+
+        async def go():
+            cloud_server = await asyncio.start_server(self.cloud_server, "127.0.0.1", 0)
+            spare_server = await asyncio.start_server(self.spare_server, "127.0.0.1", 0)
+            port = lambda server: server.sockets[0].getsockname()[1]
+            cloud = Cloud(port(cloud_server))
+            if not key:
+                cloud.key = ""
+            proxy = await asyncio.start_server(partial(handle, cloud), "127.0.0.1", 0)
+            results = []
+            with mock.patch.dict(os.environ, {"TTS_BACKEND": f"127.0.0.1:{port(spare_server)}"}):
+                for events, last in requests:
+                    reader, writer = await asyncio.open_connection("127.0.0.1", port(proxy))
+                    for kind, data in events:
+                        write_event(writer, {"type": kind, "data": data})
+                    received = []
+                    while event := await asyncio.wait_for(read_event(reader), 5):
+                        received.append(event)
+                        if event[0]["type"] == last:
+                            break
+                    results.append(received)
+                    writer.close()
+            for server in (proxy, cloud_server, spare_server):
+                server.close()
+            return results
+
+        with self.assertLogs("dutch-text") as logs:
+            logging.getLogger("dutch-text").warning("start")
+            results = asyncio.run(go())
+        self.logs = "\n".join(logs.output)
+        return results
+
+    def answer(self, *pieces, voice="Ruth"):
+        voice = {"voice": {"name": voice}}
+        return ([
+            ("synthesize-start", voice),
+            *(("synthesize-chunk", {"text": piece}) for piece in pieces),
+            ("synthesize", {"text": "".join(pieces), **voice}),
+            ("synthesize-stop", {}),
+        ], "synthesize-stopped")
+
+    def sound(self, events):
+        kinds = [header["type"] for header, _ in events]
+        self.assertEqual((kinds[0], kinds[-2:]), ("audio-start", ["audio-stop", "synthesize-stopped"]))
+        self.assertEqual(kinds.count("audio-start"), 1)
+        for header, _ in events[:-2]:
+            self.assertEqual(header["data"], {"rate": 24000, "width": 2, "channels": 1})
+        return array.array("h", b"".join(payload for _, payload in events))
+
+    def test_ruth(self):
+        [events] = self.run_proxy(self.answer("Het is 21,5 °C. ", "Tot [zo]!"))
+        self.assertEqual(set(self.sound(events)), {self.RUTH})
+        self.assertEqual(
+            "".join(body["text"] for _, body in self.cloud_requests),
+            "Het is eenentwintig en een halve graad. Tot zo!",
+        )
+        line, body = self.cloud_requests[0]
+        self.assertEqual(line, "POST /v1/text-to-speech/id/stream?output_format=pcm_24000 HTTP/1.1")
+        self.assertEqual((body["model_id"], body["language_code"]), ("eleven_v4", "nl"))
+        self.assertEqual(self.spare_requests, [])
+
+    def test_whole_text_only(self):
+        [events] = self.run_proxy(([("synthesize", {"text": "Hallo.", "voice": {"name": "Ruth"}})], "audio-stop"))
+        self.assertEqual(sum(len(payload) for _, payload in events), 6000)
+
+    def test_no_credits(self):
+        [events] = self.run_proxy(self.answer("Het is 21 graden."), answers=["no credits"])
+        self.assertEqual(list(self.sound(events)), [self.SPARE] * 2400)
+        self.assertEqual(self.spare_requests, [("synthesize", {"text": "Het is een en twintig graden."})])
+        self.assertIn("402, insufficient_credits", self.logs)
+        self.assertNotIn("secret", self.logs)
+
+    def test_slow(self):
+        """Only the first answer waits; the next one is the spare voice at once."""
+        results = self.run_proxy(self.answer("Eén."), self.answer("Twee."), answers=["slow"])
+        for events in results:
+            self.assertEqual(set(self.sound(events)), {self.SPARE})
+        self.assertEqual(len(self.cloud_requests), 1)
+
+    def test_cut_off(self):
+        [events] = self.run_proxy(self.answer("Klaar."), answers=["cut off"])
+        self.assertEqual(self.sound(events)[-2400:], array.array("h", [self.SPARE] * 2400))
+
+    def test_other_voice(self):
+        self.run_proxy(([("synthesize", {"text": "Het is 5 °C.", "voice": {"name": "F2"}})], "audio-stop"))
+        self.assertEqual(self.cloud_requests, [])
+        self.assertEqual(self.spare_requests[0][1], {"text": "Het is vijf graden.", "voice": {"name": "F2"}})
+
+    def test_voices(self):
+        names = lambda events: [voice["name"] for voice in events[-1][0]["data"]["tts"][0]["voices"]]
+        ask = ([("describe", {})], "info")
+        self.assertEqual(names(self.run_proxy(ask)[0]), ["F2", "Ruth"])
+        self.assertEqual(names(self.run_proxy(ask, key=False)[0]), ["F2"])
+
+    def test_no_key(self):
+        [events] = self.run_proxy(self.answer("Hallo."), key=False)
+        self.assertEqual(set(self.sound(events)), {self.SPARE})
+        self.assertEqual(self.cloud_requests, [])
+
+    def test_spelling(self):
+        for written, spoken in {
+            "Het is 22 graden.": "Het is tweeëntwintig graden.",
+            "Het is 38%.": "Het is achtendertig procent.",
+            "Twee en een half": "Twee en een half",
+        }.items():
+            self.assertEqual(cloud_text(written), spoken)
 
 
 if __name__ == "__main__":
