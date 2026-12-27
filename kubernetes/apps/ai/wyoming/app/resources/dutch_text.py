@@ -352,25 +352,40 @@ def write_event(writer: asyncio.StreamWriter, header: dict, payload: bytes = b""
 
 
 async def client_to_backend(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
-    pending = ""
+    # Text in pieces: None outside a stream, else what the server got so far
+    sent, pending = None, ""
+
+    def send_piece(text: str) -> None:
+        nonlocal sent
+        spoken = normalize(text)
+        sent += spoken
+        write_event(writer, {"type": "synthesize-chunk", "data": {"text": spoken}})
+
     while event := await read_event(reader):
         header, payload = event
         kind, data = header["type"], header["data"]
-        if kind == "synthesize":
-            data["text"] = normalize(data["text"])
-        elif kind == "synthesize-start":
-            pending = ""
-        elif kind == "synthesize-chunk":
+        if kind == "synthesize-start":
+            sent, pending = "", ""
+        elif kind == "synthesize-chunk" and sent is not None:
             # A language model sends its answer in pieces, so wait for whole sentences
             pending += data["text"]
-            ends = [m.end() for m in SENTENCE_END.finditer(pending)]
-            if not ends:
-                continue
-            data["text"], pending = normalize(pending[: ends[-1]]), pending[ends[-1] :]
-        elif kind == "synthesize-stop" and pending:
-            chunk = {"type": "synthesize-chunk", "data": {"text": normalize(pending)}}
-            write_event(writer, chunk)
-            pending = ""
+            if ends := [m.end() for m in SENTENCE_END.finditer(pending)]:
+                send_piece(pending[: ends[-1]])
+                pending = pending[ends[-1] :]
+                await writer.drain()
+            continue
+        elif kind in ("synthesize", "synthesize-stop") and sent is not None:
+            if pending:
+                send_piece(pending)
+                pending = ""
+            if kind == "synthesize-stop":
+                sent = None
+            else:
+                # Home Assistant repeats the whole text at the end of a stream.
+                # Supertonic refuses it unless it equals the pieces
+                data["text"] = sent or normalize(data["text"])
+        elif kind == "synthesize":
+            data["text"] = normalize(data["text"])
         write_event(writer, header, payload)
         await writer.drain()
 
