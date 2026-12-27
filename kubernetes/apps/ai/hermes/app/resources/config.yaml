@@ -4,8 +4,9 @@
 # in the profiles (docs: platforms/kubernetes/ai.md#hermes); declaring them here
 # makes every save in the web app strip them from the profile
 
-# Every tool that changes the cluster, the network or Home Assistant waits for
-# the owner's approval; reading stays free. Set here so that no profile can
+# Every tool that changes the cluster, the network or Home Assistant's setup
+# waits for the owner's approval; reading and everyday device control (lights,
+# heating, media, scenes) stay free. Set here so that no profile can
 # loosen it. The strictest matching rule wins, so an `allow` can't make an
 # exception. New write tools on these MCP servers need a rule
 approvals:
@@ -13,6 +14,9 @@ approvals:
   cron_mode: deny
   # Seconds; the default 300 is short for answering from a phone
   timeout: 1800
+  # ha_call_service runs freely except for the domains below, which cover
+  # security, the system and raw device commands; a new risky domain needs a
+  # rule. ha_config_set_scene may activate a scene, but not change one.
   # ha_delete_*, ha_dev_* and ha_write_* are beta and developer tools that are
   # off in ha-mcp; their rules are there in case they get turned on.
   # unifi_load_tools would add UniFi's write tools under their own names, past
@@ -25,10 +29,36 @@ approvals:
     mcp__litellm__flux_reconcile_*: ask
     mcp__litellm__flux_resume_*: ask
     mcp__litellm__flux_suspend_*: ask
-    mcp__litellm__home_assistant_ha_call_*: ask
+    mcp__litellm__home_assistant_ha_call_assist: ask
+    mcp__litellm__home_assistant_ha_call_event: ask
+    mcp__litellm__home_assistant_ha_call_service(domain=alarm_control_panel): ask
+    mcp__litellm__home_assistant_ha_call_service(domain=automation): ask
+    mcp__litellm__home_assistant_ha_call_service(domain=backup): ask
+    mcp__litellm__home_assistant_ha_call_service(domain=camera): ask
+    mcp__litellm__home_assistant_ha_call_service(domain=cloud): ask
+    mcp__litellm__home_assistant_ha_call_service(domain=file): ask
+    mcp__litellm__home_assistant_ha_call_service(domain=hassio): ask
+    mcp__litellm__home_assistant_ha_call_service(domain=homeassistant): ask
+    mcp__litellm__home_assistant_ha_call_service(domain=lock): ask
+    mcp__litellm__home_assistant_ha_call_service(domain=mqtt): ask
+    mcp__litellm__home_assistant_ha_call_service(domain=recorder): ask
+    mcp__litellm__home_assistant_ha_call_service(domain=shell_command): ask
+    mcp__litellm__home_assistant_ha_call_service(domain=siren): ask
+    mcp__litellm__home_assistant_ha_call_service(domain=unifi*): ask
+    mcp__litellm__home_assistant_ha_call_service(domain=update): ask
+    mcp__litellm__home_assistant_ha_call_service(domain=valve): ask
+    mcp__litellm__home_assistant_ha_call_service(domain=zha): ask
+    mcp__litellm__home_assistant_ha_call_service(domain=zwave_js): ask
+    mcp__litellm__home_assistant_ha_call_service(service=*.*): ask
+    mcp__litellm__home_assistant_ha_call_service(ws_command=?*): ask
     mcp__litellm__home_assistant_ha_config_delete_*: ask
     mcp__litellm__home_assistant_ha_config_remove_*: ask
-    mcp__litellm__home_assistant_ha_config_set_*: ask
+    mcp__litellm__home_assistant_ha_config_set_[!s]*: ask
+    mcp__litellm__home_assistant_ha_config_set_s[!c]*: ask
+    mcp__litellm__home_assistant_ha_config_set_scene(category=?*): ask
+    mcp__litellm__home_assistant_ha_config_set_scene(config=?*): ask
+    mcp__litellm__home_assistant_ha_config_set_scene(python_transform=?*): ask
+    mcp__litellm__home_assistant_ha_config_set_script: ask
     mcp__litellm__home_assistant_ha_delete_*: ask
     mcp__litellm__home_assistant_ha_dev_*: ask
     mcp__litellm__home_assistant_ha_manage_*: ask
