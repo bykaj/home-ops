@@ -64,11 +64,13 @@ spec:
         - ports:
             - port: "443"
               protocol: TCP
-    # Plugin catalog: current versions and the list of withdrawn plugins; the
-    # copy in the image is as old as the release. The first host redirects to
-    # the second (GitHub Pages), and Hermes refuses any other redirect
+    # Plugin catalog, skills index and the lists of withdrawn plugins and
+    # revoked skills; the copies in the image are as old as the release.
+    # hermes-assets is tried first (since v1.1), then hermes-agent, which
+    # redirects to nousresearch.github.io (GitHub Pages)
     - toFQDNs:
         - matchName: hermes-agent.nousresearch.com
+        - matchName: hermes-assets.nousresearch.com
         - matchName: nousresearch.github.io
       toPorts:
         - ports:
