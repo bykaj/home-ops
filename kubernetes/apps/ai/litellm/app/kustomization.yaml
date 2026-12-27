@@ -7,4 +7,5 @@ resources:
   - ./litellmproxy.yaml
   - ./networkpolicy.yaml
   - ./servicemonitor.yaml
+  - ./keys/
   - ./models/
