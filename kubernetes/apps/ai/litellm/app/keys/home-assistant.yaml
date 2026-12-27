@@ -15,9 +15,7 @@ spec:
     # Voice commands and device names: only models of a provider that keeps no
     # prompts
     - scaleway/gemma-4-26b-a4b-it
-    - scaleway/mistral-medium-3.5-128b
     - scaleway/qwen3.6-35b-a3b
-    - scaleway/qwen3.8-27b
   proxyRef: litellm
   secretKey: api-key
   secretName: home-assistant-litellm
