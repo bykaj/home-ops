@@ -202,8 +202,9 @@ How Hermes is wired to LiteLLM and how its profiles are set up is on the
   to 3 digits. Updates wait 3 days, like LiteLLM's.
 - `hermes-egress` allows only DNS, LiteLLM, Pocket ID, `models.dev`
   (model metadata, which Hermes fetches at start and in the background with no
-  off switch), the plugin catalog (`hermes-agent.nousresearch.com`, which
-  redirects to `nousresearch.github.io`) and GitHub (`github.com`, `api.github.com`,
+  off switch), the plugin catalog, skills index and revoked-skills list
+  (`hermes-assets.nousresearch.com`, with `hermes-agent.nousresearch.com` as
+  fallback, which redirects to `nousresearch.github.io`) and GitHub (`github.com`, `api.github.com`,
   `*.githubusercontent.com`) plus `mise-versions.jdx.dev` and
   `tuf-repo-cdn.sigstore.dev` for mise tool installs. mise verifies GitHub
   artifact attestations against Sigstore's trust root and hangs when it can't
