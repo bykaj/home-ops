@@ -13,6 +13,10 @@ approvals:
   cron_mode: deny
   # Seconds; the default 300 is short for answering from a phone
   timeout: 1800
+  # ha_delete_*, ha_dev_* and ha_write_* are beta and developer tools that are
+  # off in ha-mcp; their rules are there in case they get turned on.
+  # unifi_load_tools would add UniFi's write tools under their own names, past
+  # these rules; unifi_read, unifi_change and unifi_disrupt already run them all
   tools:
     mcp__litellm__flux_apply_*: ask
     mcp__litellm__flux_delete_*: ask
@@ -25,13 +29,17 @@ approvals:
     mcp__litellm__home_assistant_ha_config_delete_*: ask
     mcp__litellm__home_assistant_ha_config_remove_*: ask
     mcp__litellm__home_assistant_ha_config_set_*: ask
+    mcp__litellm__home_assistant_ha_delete_*: ask
+    mcp__litellm__home_assistant_ha_dev_*: ask
     mcp__litellm__home_assistant_ha_manage_*: ask
     mcp__litellm__home_assistant_ha_reload_*: ask
     mcp__litellm__home_assistant_ha_remove_*: ask
     mcp__litellm__home_assistant_ha_restart*: ask
     mcp__litellm__home_assistant_ha_set_*: ask
+    mcp__litellm__home_assistant_ha_write_*: ask
     mcp__litellm__unifi_network_unifi_change: ask
     mcp__litellm__unifi_network_unifi_disrupt: ask
+    mcp__litellm__unifi_network_unifi_load_tools: deny
 
 # Sign-in for the web app; Hermes keeps it under `dashboard`, although the
 # dashboard itself is off
