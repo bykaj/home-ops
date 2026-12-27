@@ -330,7 +330,7 @@ Reloader restarts Hermes when the `hermes-signal` Secret changes, and the
 
 ### Wyoming
 
-Local Dutch voice for Home Assistant, over the
+Dutch voice for Home Assistant, over the
 [Wyoming protocol](https://github.com/OHF-Voice/wyoming), at `speech.bykaj.io`.
 Speech recognition answers on port 10300 and the voice on port 10200. In Home
 Assistant each port is a Wyoming Protocol integration, picked in the assistant's
@@ -363,7 +363,21 @@ settings.
   `resources/dutch_text.py`, which writes out times, temperatures and amounts
   ("21,5 °C" becomes "een en twintig en een halve graad", "2,5 uur" becomes
   "tweeënhalf uur"), because Supertonic misreads them.
-- Another voice server: point `TTS_BACKEND` at it. The address in Home
+- Home Assistant offers two voices: F2 (local) and Ruth, spoken by ElevenLabs
+  (model Eleven v4). `dutch-text` calls ElevenLabs itself and has F2 speak the
+  answer when that fails: no credits, no internet, or no sound within
+  `ELEVENLABS_TIMEOUT`. The log then shows the reason.
+- For a natural melody, Ruth gets a short answer in one request. A longer answer
+  that is still being written goes in groups of sentences, each continuing the
+  tone of the one before.
+- With Ruth, the text of every answer goes to ElevenLabs. Voice commands and
+  recordings don't.
+- The key is `ELEVENLABS_API_KEY` in the `wyoming` 1Password item. Without it only
+  F2 is offered.
+- Home Assistant keeps spoken answers in its cache, so a repeated answer costs no
+  credits. An answer that F2 took over stays in that cache too; the action
+  `tts.clear_cache` empties it.
+- Another local voice server: point `TTS_BACKEND` at it. The address in Home
   Assistant and the Dutch rules stay the same; pick the new voice in the
   assistant's settings.
 - Test the rules after a change, from `app/resources`:

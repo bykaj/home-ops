@@ -7,7 +7,7 @@ metadata:
 spec:
   # Wyoming has no authentication or encryption, and it hears every voice command
   # and sees every answer, so only Home Assistant may call it and it may reach
-  # Hugging Face and nothing else
+  # Hugging Face and ElevenLabs and nothing else
   egress:
     - toEndpoints:
         - matchLabels:
@@ -26,6 +26,13 @@ spec:
         - matchName: huggingface.co
         - matchPattern: "**.hf.co"
         - matchPattern: "**.huggingface.co"
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+    # The voice Ruth: gets the text of the answers, never the voice commands
+    - toFQDNs:
+        - matchName: api.elevenlabs.io
       toPorts:
         - ports:
             - port: "443"

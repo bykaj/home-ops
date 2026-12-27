@@ -148,7 +148,8 @@ Each policy file explains its own rules:
   ingress to each Dragonfly cache.
 - [`wyoming`](https://github.com/bykaj/home-ops/blob/main/kubernetes/apps/ai/wyoming/app/networkpolicy.yaml)
   admits only the HA Yellow (`10.73.0.120`) to the unauthenticated voice server
-  and lets it reach only Hugging Face, for its models (see
+  and lets it reach only Hugging Face, for its models, and ElevenLabs, for the
+  voice Ruth (see
   [Wyoming](../../platforms/kubernetes/app-notes.md#wyoming)).
 
 Any blocked egress packet raises the
