@@ -369,9 +369,12 @@ settings.
 - Test the rules after a change, from `app/resources`:
   `python3 -m unittest test_dutch_text.py`. `test_voice_gate.py` works the same
   way and needs the `wyoming` and `numpy` packages.
-- The `cache` PVC holds downloaded models, so it has no backup. The voiceprints are
-  biometric data and are left out of the backups on purpose: if they are lost,
-  add everyone again.
+- Kopiur backs up the `wyoming` PVC with the voiceprints. They are biometric
+  data: after `remove <name>`, older backups still hold that voiceprint for up
+  to about a month. The `wyoming-cache` PVC only holds downloaded models, so it
+  has no backup.
+- The weekly backup check fails on an empty volume, so approve a voice soon
+  after the first deploy.
 
 ## `default`
 

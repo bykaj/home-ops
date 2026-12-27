@@ -248,14 +248,9 @@ spec:
             whisper:
               - path: /tmp
                 subPath: whisper
-      # Voiceprints are biometric data, so there is no backup on purpose: if they
-      # are lost nobody is approved, and everyone is added again
+      # The voiceprints of approved voices
       voices:
-        type: persistentVolumeClaim
-        accessMode: ReadWriteOnce
-        size: 1Gi
-        storageClass: ceph-block
-        suffix: voices
+        existingClaim: wyoming
         advancedMounts:
           wyoming:
             voice-gate:
