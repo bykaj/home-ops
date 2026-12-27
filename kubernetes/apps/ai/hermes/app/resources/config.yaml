@@ -2,7 +2,10 @@
 # Machine-level overlay at /etc/hermes/config.yaml: it wins over every
 # profile's own config.yaml on the PVC. Providers, MCP servers and skills stay
 # in the profiles (docs: platforms/kubernetes/ai.md#hermes); declaring them here
-# makes every dashboard save strip them from the profile
+# makes every save in the web app strip them from the profile
+#
+# Sign-in for the web app; Hermes keeps it under `dashboard`, although the
+# dashboard itself is off
 dashboard:
   oauth:
     provider: self-hosted
@@ -10,7 +13,6 @@ dashboard:
     self_hosted:
       issuer: https://cyrannus.id
       scopes: openid profile email
-  public_url: https://hermes.bykaj.app
 
 gateway:
   multiplex_profiles: true
@@ -40,4 +42,4 @@ webapp:
   enabled: true
   host: 0.0.0.0
   port: 9120
-  public_url: https://chat.bykaj.app
+  public_url: https://hermes.bykaj.app
