@@ -181,9 +181,8 @@ How Hermes is wired to LiteLLM and how its profiles are set up is on the
   `HERMES_DASHBOARD_OIDC_CLIENT_SECRET`, which win over the managed config.
   Hermes' docs only describe public clients; if sign-in fails with
   `invalid_client`, the image ignores the secret, and turning the client into
-  a public one in Pocket ID is the fallback. Callback URLs:
-  `https://hermes.bykaj.app/auth/callback` and
-  `https://hermes.bykaj.app/api/auth/oidc/callback`. Restrict the client to the
+  a public one in Pocket ID is the fallback. Callback URL:
+  `https://hermes.bykaj.app/auth/callback`. Restrict the client to the
   admin group: everyone it admits has full agent access, shell included.
 - The image's boot hook runs the config migration through `s6-setuidgid`,
   which fails as non-root, so the `setup` init container runs it first, before
