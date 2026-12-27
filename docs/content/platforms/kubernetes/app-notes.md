@@ -225,6 +225,16 @@ How Hermes is wired to LiteLLM and how its profiles are set up is on the
   [Fixing the cluster through an agent](ai.md#fixing-the-cluster-through-an-agent)).
   Preview a rule in the pod with
   `hermes approvals test --tool mcp__litellm__flux_reconcile_flux_resource`.
+- **GitHub.** Hermes proposes fixes as draft PRs through the GitHub App
+  ByKaj Operator (`github-operator` item in 1Password). External Secrets keeps
+  the app's key and gives the pod only an access token
+  (`/mnt/secrets/github/token`), valid for an hour and renewed every half hour;
+  `/etc/gitconfig` makes `git` use it. For `gh`, set `GH_TOKEN` from that file.
+  Every push to `main` deploys, so a branch ruleset on GitHub lets only the
+  owner and ByKaj Assistant write to branches outside `operator/*`. The app also
+  has no `workflows` permission, and the Image Pull workflow skips `operator/*`
+  branches, because it would run their mise config on a runner in the cluster.
+  The repository is public: nothing private belongs in a PR.
 - **Hermes Mobile.** The app connects to `https://hermes.bykaj.app`, so away
   from home it needs One-Click VPN; notifications arrive without it.
   Push pairing is per profile, and each profile needs the

@@ -164,8 +164,19 @@ spec:
             app:
               - path: /etc/hermes
                 readOnly: true
-      # The mise binary from its image, for installing CLI tools on the PVC;
-      # downloads are limited to GitHub by hermes-egress
+              - path: /etc/gitconfig
+                readOnly: true
+                subPath: gitconfig
+      # Short-lived token of the GitHub App ByKaj Operator (git and gh)
+      github-token:
+        type: secret
+        name: hermes-github
+        advancedMounts:
+          hermes:
+            app:
+              - path: /mnt/secrets/github
+                readOnly: true
+      # The mise binary from its image, for installing CLI tools on the PVC
       mise:
         type: image
         image:
