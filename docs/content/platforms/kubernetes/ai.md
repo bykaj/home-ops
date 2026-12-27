@@ -296,8 +296,21 @@ keeps the rest of the file and its comments), before the gateway starts:
 | Setting | When |
 | --- | --- |
 | `providers.litellm` (the proxy's `/v1`, `key_env: LITELLM_API_KEY`, model discovery) and `mcp_servers.litellm` (`/mcp/`, `x-litellm-api-key` header, `connect_timeout: 120`, since a cold tool list through LiteLLM can pass the default 30 s) | Every start: Git wins over changes in the web app |
+| `providers.litellm.session_affinity_header: x-litellm-session-id` | Every start |
 | `secrets.command` (named profiles only): `echo LITELLM_API_KEY=$(cat /mnt/secrets/litellm/api-key)` | Every start |
+| `fallback_providers` (named profiles only): `minimax/MiniMax-M3.1-Flash` | Every start |
 | `model.provider: custom:litellm`, `model.default: chatgpt/gpt-6.2-sol`, `model.base_url`, `model.context_length: 272000` | Only while the profile doesn't use LiteLLM yet, so a model picked in the web app survives restarts. Exception: `chatgpt/gpt-6.1-sol`, which LiteLLM no longer has, becomes `chatgpt/gpt-6.2-sol` |
+
+The session header gives every chat its own fixed ID, which LiteLLM passes to
+ChatGPT. Without it LiteLLM makes up a new ID for each request, so ChatGPT rarely
+reuses its prompt cache (13% of the input on 2026-12-27, against 96% at MiniMax)
+and the subscription's limit is reached much sooner.
+
+The fallback is paid per token. Hermes switches to it when the main model is
+out of credits, overloaded or unreachable, and MiniMax then receives what the
+agent reads. Without a fallback, chats and scheduled checks fail until the
+subscription's limit resets. Check it with
+`hermes -p <profile> fallback check --live`.
 
 `model.context_length` is the LiteLLM model's `maxInputTokens`: Hermes can't
 read a context length from LiteLLM and would assume 256K. To start the model

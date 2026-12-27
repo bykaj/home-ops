@@ -71,6 +71,10 @@ for profile in default $HERMES_PROFILES; do
   set_key providers.litellm.api http://litellm.ai.svc.cluster.local:4000/v1
   set_key providers.litellm.key_env LITELLM_API_KEY
   set_key providers.litellm.discover_models true
+  # One session ID per chat. Without it LiteLLM gives ChatGPT a new one on every
+  # request, so its prompt cache is rarely used and the subscription runs out
+  # much sooner
+  set_key providers.litellm.session_affinity_header x-litellm-session-id
   set_key mcp_servers.litellm.url http://litellm.ai.svc.cluster.local:4000/mcp/
   # LiteLLM lists the tools of every MCP server behind it; a cold list (after
   # a restart, with the hosted servers slow to answer) took 31 s, and at
@@ -82,6 +86,8 @@ for profile in default $HERMES_PROFILES; do
     set_key secrets.command.enabled true
     # shellcheck disable=SC2016 # literal on purpose, the helper runs it
     set_key secrets.command.command 'echo LITELLM_API_KEY=$(cat /mnt/secrets/litellm/api-key)'
+    # Paid per token; only used when the main model is out of credits or down
+    set_key fallback_providers '[{"provider": "custom:litellm", "model": "minimax/MiniMax-M3.1-Flash"}]'
   fi
   if [ "$(get_key model.provider)" != "custom:litellm" ]; then
     set_key model.provider custom:litellm
