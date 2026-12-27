@@ -63,7 +63,7 @@ ChatGPT models sign in with a login instead (see below).
 | Provider | Models | Notes |
 | --- | --- | --- |
 | ChatGPT | `gpt-6-luna`, `gpt-6.1-terra`, `gpt-6.2-sol`, `gpt-6.3-astra` | The OpenAI row's GPT-6 models, billed to the ChatGPT Plus subscription instead of `OPENAI_API_KEY`; see [ChatGPT subscription](#chatgpt-subscription) |
-| MiniMax | `MiniMax-M3`, `MiniMax-M3.1-Flash` | Each twice: plain names use MiniMax's OpenAI-compatible API (`/v1`, with `reasoning_split`), `-anthropic` names its Anthropic-compatible API (`/anthropic`) |
+| MiniMax | `MiniMax-M3.1-Flash` | Twice: the plain name uses MiniMax's OpenAI-compatible API (`/v1`, with `reasoning_split`), the `-anthropic` name its Anthropic-compatible API (`/anthropic`) |
 | OpenAI | GPT-6 Luna, GPT-6.1 Terra, GPT-6.2 Sol, GPT-6.3 Astra, `gpt-4.1-mini`, `gpt-4o-mini`, `text-embedding-3-small` | GPT-6 models use the Responses API and drop `temperature` |
 | Scaleway | `gemma-4-26b-a4b-it`, `qwen3-embedding-8b`, `qwen3.6-35b-a3b` | For apps with personal or cluster data; see [Personal data](#personal-data) |
 
@@ -72,12 +72,10 @@ and the last message; OpenAI caches prompts automatically.
 
 Spend in the Admin UI comes from LiteLLM's bundled cost map (offline mode,
 see [App Notes](app-notes.md#litellm)), which has no prices for the `anthropic/`
-routes, `MiniMax-M3.1-Flash` or M3's price tier above 512K input tokens. The
-MiniMax models therefore set MiniMax's official prices themselves
-(`input_cost_per_token`, `output_cost_per_token`,
-`cache_read_input_token_cost` and the `_above_512k_tokens` variants in
-`params.additional`); update them when MiniMax changes its pricing. The
-Scaleway models and `openai/gpt-6.3-astra` (missing from the cost map of LiteLLM
+routes or `MiniMax-M3.1-Flash`. The MiniMax models therefore set MiniMax's
+official prices themselves (`input_cost_per_token`, `output_cost_per_token` and
+`cache_read_input_token_cost` in `params.additional`); update them when MiniMax
+changes its pricing. The Scaleway models and `openai/gpt-6.3-astra` (missing from the cost map of LiteLLM
 1.114) set their prices the same way. The `chatgpt/` models log $0,
 because the subscription isn't billed per token. Instead, the Plus fee ($20 a month from the 20th) is a subscription account
 on the ChatGPT account, counted once per billing period. It's set in the Admin
@@ -164,7 +162,7 @@ may call.
 | Key | Lives in | Models | MCP |
 | --- | --- | --- | --- |
 | `claude-code` | `ai` (team `claude-code`) | none | all servers except `flux`, `kagi`, `kubectl` and `unifi_network_ro` |
-| `hermes` | `ai/hermes` (team `hermes`) | `chatgpt/gpt-6-luna`, `chatgpt/gpt-6.2-sol`, `minimax/MiniMax-M3`, `minimax/MiniMax-M3.1-Flash` | all servers except `pocket_id`; UniFi read-only (`unifi_network_ro`) |
+| `hermes` | `ai/hermes` (team `hermes`) | `chatgpt/gpt-6-luna`, `chatgpt/gpt-6.2-sol`, `minimax/MiniMax-M3.1-Flash` | all servers except `pocket_id`; UniFi read-only (`unifi_network_ro`) |
 | `home-assistant` | `ai` | `scaleway/gemma-4-26b-a4b-it`, `scaleway/qwen3.6-35b-a3b` | — |
 | `karakeep` | `default/karakeep` | `scaleway/gemma-4-26b-a4b-it`, `scaleway/qwen3-embedding-8b` | — |
 | `kguardian` | `observability/kguardian` | `scaleway/gemma-4-26b-a4b-it` | — |
