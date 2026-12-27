@@ -165,6 +165,7 @@ may call.
 | --- | --- | --- | --- |
 | `claude-code` | `ai` (team `claude-code`) | none | all servers except `flux`, `kagi`, `kubectl` and `unifi_network_ro` |
 | `hermes` | `ai/hermes` (team `hermes`) | `chatgpt/gpt-6-luna`, `chatgpt/gpt-6.2-sol`, `minimax/MiniMax-M3`, `minimax/MiniMax-M3.1-Flash` | all servers except `pocket_id`; UniFi read-only (`unifi_network_ro`) |
+| `home-assistant` | `ai` | `scaleway/gemma-4-26b-a4b-it`, `scaleway/qwen3.6-35b-a3b` | — |
 | `karakeep` | `default/karakeep` | `scaleway/gemma-4-26b-a4b-it`, `scaleway/qwen3-embedding-8b` | — |
 | `kguardian` | `observability/kguardian` | `scaleway/gemma-4-26b-a4b-it` | — |
 | `paperless` | `default/paperless` | `scaleway/qwen3-embedding-8b`, `scaleway/qwen3.6-35b-a3b` | — |
@@ -174,6 +175,11 @@ may call.
 - **Consumer keys** are declared in the consuming app's own `app/` folder, with
   `proxyNamespace: ai`. The app reads the Secret by `secretKeyRef`, except
   Windshift, where the key is pasted into its AI Connection settings.
+- **Keys for clients outside the cluster** are declared in
+  `litellm/app/keys/`, and the key is copied from its Secret by hand. The only
+  one is `home-assistant`, for Assist on the Home Assistant Yellow. It has a
+  budget of $10 per 30 days (`maxBudget`, `budgetDuration`), which limits the
+  damage of a loop or a leaked key.
 - **Consumer apps** depend on `litellm-operator`, not `litellm`, on purpose:
   they only need the CRD, and depending on the proxy would hold back every
   reconcile of the app while LiteLLM, its Postgres or Dragonfly is unhealthy.
