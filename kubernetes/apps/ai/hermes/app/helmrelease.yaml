@@ -206,7 +206,7 @@ spec:
     route:
       webapp:
         hostnames:
-          - chat.bykaj.app
+          - hermes.bykaj.app
         parentRefs:
           - name: envoy-internal
             namespace: network

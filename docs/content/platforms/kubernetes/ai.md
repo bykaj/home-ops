@@ -16,7 +16,7 @@ Per-server details and gotchas are in [App Notes](app-notes.md#litellm).
 graph LR
     cc(Claude Code / Desktop<br/>on a Mac) -->|litellm.bykaj.app/mcp/| int[envoy-internal]
     int --> proxy[LiteLLM proxy]
-    phone(Browser / Hermes app) -->|chat.bykaj.app| int2[envoy-internal]
+    phone(Browser / Hermes app) -->|hermes.bykaj.app| int2[envoy-internal]
     int2 --> hermes[Hermes]
     hermes -->|litellm.ai.svc:4000<br/>/v1 and /mcp/| proxy
     apps(Karakeep, Paperless, Windshift,<br/>Seafile, kguardian) -->|litellm.ai.svc:4000/v1| proxy
@@ -255,7 +255,7 @@ kubectl -n default patch deployment paperless --as=$SA --dry-run=server --type j
 that runs all the time, in
 [`kubernetes/apps/ai/hermes`](https://github.com/bykaj/home-ops/tree/main/kubernetes/apps/ai/hermes):
 chat from a browser or an app, scheduled jobs, memory, skills and a local
-shell in its own pod. The web app, `https://chat.bykaj.app`, is on
+shell in its own pod. The web app, `https://hermes.bykaj.app`, is on
 `envoy-internal` only, so away from home it needs One-Click VPN (UniFi
 Endpoint app). It signs in through Pocket ID (see
 [App Notes](app-notes.md#hermes)).
