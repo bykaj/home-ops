@@ -7,8 +7,10 @@ metadata:
 spec:
   alias: hermes
   # Hermes is the ops agent for the cluster, the network and Home Assistant, so
-  # it gets every server, flux's write access included (kubectl only reads).
-  # kagi is its web search (paid per search); its pod can't reach the web
+  # it gets nearly every server, flux's write access included (kubectl only
+  # reads). UniFi is read-only: nothing behind it limits a write, and Hermes can
+  # reach the internet, so a web page could try to steer it. kagi is a better
+  # web search than its own (paid per search)
   mcpServers:
     - context7
     - flux
@@ -17,7 +19,7 @@ spec:
     - kguardian
     - kubectl
     - kubesearch
-    - unifi_network
+    - unifi_network_ro
   # Subscription models first, MiniMax as the pay-per-token fallback
   models:
     - chatgpt/gpt-6-luna

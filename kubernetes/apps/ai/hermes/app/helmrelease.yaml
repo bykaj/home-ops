@@ -72,7 +72,7 @@ spec:
               # boto3 (model listing) probes the EC2 metadata address
               # 169.254.169.254, which hermes-egress blocks
               AWS_EC2_METADATA_DISABLED: "true"
-              # Tools come with the image; installing more needs the internet
+              # Tools come with the image; Hermes doesn't install more by itself
               HERMES_DISABLE_LAZY_INSTALLS: "true"
               HERMES_HOME: /opt/data
               HERMES_WRITE_SAFE_ROOT: /opt/data
@@ -90,9 +90,8 @@ spec:
               MISE_CACHE_DIR: /opt/data/.cache/mise
               MISE_CONFIG_DIR: /opt/data/.config/mise
               MISE_DATA_DIR: /opt/data/.local/share/mise
-              # Skips mise's self-update check (mise.jdx.dev, blocked by
-              # hermes-egress), which stalled `mise --version` for 90 s; the
-              # binary comes from the image, which Renovate updates
+              # Skips mise's self-update check: the binary comes from the image,
+              # which Renovate updates
               MISE_DISABLE_UPDATE_WARNING: "1"
               MISE_STATE_DIR: /opt/data/.local/state/mise
               # The image's PATH with mise's shims and binary after Hermes' own

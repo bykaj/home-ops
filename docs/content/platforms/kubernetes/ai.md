@@ -180,8 +180,11 @@ may call.
   On a fresh install the key waits for the proxy and Flux retries. kguardian
   is the exception: it depends on `litellm`, which is accepted as is.
 - **MCP access** is granted per team: a key gets no MCP servers unless its team
-  lists them, and the operator has no per-tool allowlist. The `claude-code`
-  team lists every server except `flux`, `kagi` and `kubectl`, and the model
+  lists them. The operator has no per-tool allowlist per team, but a server can
+  be registered twice, the second time with `params.allowed_tools`
+  (`unifi_network_ro`); LiteLLM refuses calls to any other tool. The `claude-code`
+  team lists every server except `flux`, `kagi`, `kubectl` and
+  `unifi_network_ro`, and the model
   `no-default-models`, which matches nothing, so its key can't spend money.
   `kagi` is paid per search and Claude Code has its own web search, so only
   the `hermes` team gets it.
@@ -206,6 +209,7 @@ one key for all of them. Tools appear as `<server>-<tool>`.
 | `kubesearch` | Operator-run pod | kubesearch.dev and GitHub clones (reference repos always cloned) |
 | `pocket_id` | Pocket ID's built-in server | `security/pocket-id:1411`, read-only API key from the `litellm` item as `X-API-Key` |
 | `unifi_network` | Operator-run pod | The UniFi gateway, as a dedicated local account |
+| `unifi_network_ro` | The same pod, limited to its read tools | As `unifi_network`; only the `hermes` team has it |
 
 Operator-run servers are `LiteLLMMCPServer` resources with a `workload` and
 listen on port 3000; each has a network policy that admits only the proxy.
@@ -268,11 +272,12 @@ of their own.
 
 It calls models and MCP servers only through LiteLLM's Service, with the
 `hermes` key from the pod's environment (`LITELLM_API_KEY`): its models and
-every MCP server, `flux` included. Hermes is the agent for ops work on the
-cluster, the network and Home Assistant, and the Home Assistant and UniFi
-servers can already change things, so a second, read-only key would protect
-nothing. What it can do to the cluster is limited in the cluster itself (see
+nearly every MCP server, `flux` included. Hermes is the agent for ops work on
+the cluster, the network and Home Assistant. What it can do to the cluster is
+limited in the cluster itself (see
 [Fixing the cluster through an agent](#fixing-the-cluster-through-an-agent)).
+UniFi is read-only, because nothing behind that server limits a write and
+Hermes can reach the internet (see [App Notes](app-notes.md#hermes)).
 
 `/etc/hermes/config.yaml` (from `app/resources/config.yaml`) is a read-only
 overlay for sign-in, ports and security settings. Everything else lives on
@@ -322,17 +327,15 @@ hand with `hermes profile delete <name>`.
 The `homelab-operator` agent also talks Signal, through the
 [signal-cli](app-notes.md#signal-cli) daemon in the same namespace: only the
 owner may message it (allowed by number and by Signal UUID), and
-`--deliver signal` sends a cron report to the owner. Hermes keeps no internet
-access for this; only signal-cli reaches Signal's servers.
+`--deliver signal` sends a cron report to the owner. Only signal-cli reaches
+Signal's servers.
 
 The terminal has [mise](https://mise.jdx.dev) for installing CLI tools: its
 binary comes from the `docker.io/jdxcode/mise` image, mounted as an image volume at
 `/opt/mise`, and tools, shims and the global config
 (`/opt/data/.config/mise/config.toml`) live on the PVC. The `MISE_*`
 directories are fixed in the pod's environment because the terminal's `HOME`
-moves into each profile, so every profile shares one install. Downloads may
-only come from GitHub (see [App Notes](app-notes.md#hermes)), so tools that GitHub
-releases or the aqua registry serve install, and tools from other hosts don't.
+moves into each profile, so every profile shares one install.
 mise calls GitHub's API without a token, which allows 60 requests an hour.
 
 ## Network
