@@ -242,7 +242,7 @@ How Hermes is wired to LiteLLM and how its profiles are set up is on the
   doesn't undo that; restore the Kopiur snapshot of the `hermes` PVC instead.
   Before merging a Hermes update, take a fresh snapshot with
   `just k8s pvc-backup ai hermes`, so the restore point isn't up to an hour old.
-- Signal belongs to the `ops` profile (`HERMES_SIGNAL_PROFILE`): one number
+- Signal belongs to the `homelab-operator` agent (`HERMES_SIGNAL_PROFILE`): one number
   can only be held by one profile, and a cron job delivers to the home channel
   of its own profile. `setup.sh` writes `SIGNAL_HTTP_URL`, `SIGNAL_ACCOUNT`,
   `SIGNAL_ALLOWED_USERS` and `SIGNAL_HOME_CHANNEL` into that profile's `.env`
@@ -305,7 +305,7 @@ rpc '{"jsonrpc":"2.0","id":4,"method":"setPin","params":{"account":"+31…","pin
 Then add `SIGNAL_ACCOUNT_NUMBER`, `SIGNAL_OWNER_UUID` and `SIGNAL_OWNER_NUMBER`
 to the `hermes` 1Password item.
 Reloader restarts Hermes when the `hermes-signal` Secret changes, and the
-`setup` init container switches Signal on for the `ops` profile.
+`setup` init container switches Signal on for the `homelab-operator` agent.
 
 ## `default`
 

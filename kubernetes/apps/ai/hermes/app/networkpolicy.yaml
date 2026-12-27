@@ -35,7 +35,7 @@ spec:
         - ports:
             - port: "4000"
               protocol: TCP
-    # Signal messages for the ops profile, through the signal-cli daemon
+    # Signal messages for the homelab-operator agent, through the signal-cli daemon
     # (JSON-RPC and the SSE event stream)
     - toEndpoints:
         - matchLabels:

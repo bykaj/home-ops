@@ -32,6 +32,22 @@ if [ -f /opt/data/config.yaml ]; then
   /opt/hermes/.venv/bin/python /opt/hermes/scripts/docker_config_migrate.py
 fi
 
+# One-time rename of the `ops` agent, here because the gateway is down; remove
+# once it has run. The cron prompt and the memory name the agent and its path;
+# left as they are, the cluster check would write to a new, empty `ops` folder
+if [ -d /opt/data/profiles/ops ] && [ ! -d /opt/data/profiles/homelab-operator ]; then
+  for file in cron/jobs.json memories/MEMORY.md; do
+    if [ -f "/opt/data/profiles/ops/$file" ]; then
+      sed -i -e 's#/profiles/ops/#/profiles/homelab-operator/#g' \
+        -e 's#\bops profile#homelab-operator agent#g' "/opt/data/profiles/ops/$file"
+    fi
+  done
+  hermes profile rename ops homelab-operator || {
+    echo "failed to rename profile ops"
+    exit 1
+  }
+fi
+
 for profile in $HERMES_PROFILES; do
   if [ ! -d "/opt/data/profiles/$profile" ]; then
     hermes profile create "$profile" --no-alias >/dev/null 2>&1 || {
