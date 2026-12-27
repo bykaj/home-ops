@@ -367,6 +367,9 @@ settings.
   (model Eleven v4). `dutch-text` calls ElevenLabs itself and has F2 speak the
   answer when that fails: no credits, no internet, or no sound within
   `ELEVENLABS_TIMEOUT`. The log then shows the reason.
+- For a natural melody, Ruth gets a short answer in one request. A longer answer
+  that is still being written goes in groups of sentences, each continuing the
+  tone of the one before.
 - With Ruth, the text of every answer goes to ElevenLabs. Voice commands and
   recordings don't.
 - The key is `ELEVENLABS_API_KEY` in the `wyoming` 1Password item. Without it only

@@ -11,6 +11,7 @@ import unittest
 from functools import partial
 from unittest import mock
 
+import dutch_text
 from dutch_text import (
     ElevenLabs, client_to_backend, cloud_text, handle, normalize, ordinal, read_event, words, write_event,
 )
@@ -200,7 +201,7 @@ class ElevenLabsVoice(unittest.TestCase):
             writer.write(b"HTTP/1.1 402 Payment Required\r\nContent-Length: %d\r\n\r\n" % len(error) + error)
         else:
             sound = array.array("h", [self.RUTH] * 3000).tobytes()
-            writer.write(b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n")
+            writer.write(b"HTTP/1.1 200 OK\r\nrequest-id: r%d\r\nTransfer-Encoding: chunked\r\n\r\n" % len(self.cloud_requests))
             # An odd number of bytes, so a sample is split over two chunks
             for block in (sound[:2001], sound[2001:]):
                 writer.write(b"%x\r\n" % len(block) + block + b"\r\n")
@@ -222,6 +223,7 @@ class ElevenLabsVoice(unittest.TestCase):
                 write_event(writer, {"type": "audio-chunk", "data": form}, sound)
                 write_event(writer, {"type": "audio-stop"})
             await writer.drain()
+        writer.close()
 
     def run_proxy(self, *requests, answers=(), key=True):
         self.answers, self.cloud_requests, self.spare_requests = list(answers), [], []
@@ -239,7 +241,10 @@ class ElevenLabsVoice(unittest.TestCase):
                 for events, last in requests:
                     reader, writer = await asyncio.open_connection("127.0.0.1", port(proxy))
                     for kind, data in events:
-                        write_event(writer, {"type": kind, "data": data})
+                        if kind == "wait":
+                            await asyncio.sleep(data)
+                        else:
+                            write_event(writer, {"type": kind, "data": data})
                     received = []
                     while event := await asyncio.wait_for(read_event(reader), 5):
                         received.append(event)
@@ -289,6 +294,40 @@ class ElevenLabsVoice(unittest.TestCase):
     def test_whole_text_only(self):
         [events] = self.run_proxy(([("synthesize", {"text": "Hallo.", "voice": {"name": "Ruth"}})], "audio-stop"))
         self.assertEqual(sum(len(payload) for _, payload in events), 6000)
+
+    def stream(self, *steps):
+        """Pieces of text, with numbers for the seconds between them."""
+        voice = {"voice": {"name": "Ruth"}}
+        return ([
+            ("synthesize-start", voice),
+            *(("synthesize-chunk", {"text": step}) if isinstance(step, str) else ("wait", step) for step in steps),
+            ("synthesize-stop", {}),
+        ], "synthesize-stopped")
+
+    def spoken(self):
+        return [body["text"] for _, body in self.cloud_requests]
+
+    def test_short_answer_is_one_request(self):
+        self.run_proxy(self.stream("Eén. ", 0.1, "Twee. ", 0.1, "Drie."))
+        self.assertEqual(self.spoken(), ["Eén. Twee. Drie."])
+
+    def test_slow_answer_continues_the_tone(self):
+        # A piece of sound takes 0.125 s
+        with mock.patch.multiple(dutch_text, GATHER_SECONDS=0.1, SOUND_LEFT_SECONDS=0):
+            [events] = self.run_proxy(self.stream(
+                "Eén. ", 0.4, "Twee. ", "Drie. ", 0.4, "Vier. ", 0.4, "Vijf. ", 0.4, "Zes."
+            ))
+        self.assertEqual(self.spoken(), ["Eén. ", "Twee. Drie. ", "Vier. ", "Vijf. ", "Zes."])
+        self.assertEqual(
+            [body.get("previous_request_ids") for _, body in self.cloud_requests],
+            [None, ["r1"], ["r1", "r2"], ["r1", "r2", "r3"], ["r2", "r3", "r4"]],
+        )
+        self.assertEqual(len(self.sound(events)), 5 * 3000)
+
+    def test_gathers_while_sound_plays(self):
+        with mock.patch.multiple(dutch_text, GATHER_SECONDS=0.01, SOUND_LEFT_SECONDS=-0.6):
+            self.run_proxy(self.stream("Eén. ", 0.1, "Twee. ", 0.1, "Drie. ", 0.1, "Vier."))
+        self.assertEqual(self.spoken(), ["Eén. ", "Twee. Drie. Vier."])
 
     def test_no_credits(self):
         [events] = self.run_proxy(self.answer("Het is 21 graden."), answers=["no credits"])

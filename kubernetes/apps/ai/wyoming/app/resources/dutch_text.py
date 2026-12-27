@@ -420,6 +420,12 @@ RATE = 24000
 CHUNK = 4096
 # After a failed connection the next answers don't wait for ElevenLabs again
 RETRY_SECONDS = 60
+# The more text in one request, the better the melody. So text is gathered for a
+# moment before the first request, and later on while enough sound is still playing
+GATHER_SECONDS = 0.7
+SOUND_LEFT_SECONDS = 2.5
+# ElevenLabs continues the tone of at most this many earlier requests
+MAX_PREVIOUS = 3
 JOINED_TENS = re.compile(
     r"\b(een|twee|drie|vier|vijf|zes|zeven|acht|negen) en "
     r"(?=(?:twintig|dertig|veertig|vijftig|zestig|zeventig|tachtig|negentig)(?:ste)?\b)"
@@ -453,13 +459,18 @@ class ElevenLabs:
     def connect(self) -> http.client.HTTPConnection:
         return http.client.HTTPSConnection("api.elevenlabs.io", timeout=self.timeout)
 
-    def request(self, text: str) -> tuple[http.client.HTTPConnection, http.client.HTTPResponse, bytes]:
+    def request(
+        self, text: str, previous: list[str]
+    ) -> tuple[http.client.HTTPConnection, http.client.HTTPResponse, bytes]:
+        body = {"text": text, "model_id": self.model, "language_code": "nl"}
+        if previous:
+            body["previous_request_ids"] = previous[-MAX_PREVIOUS:]
         connection = self.connect()
         try:
             connection.request(
                 "POST",
                 f"/v1/text-to-speech/{self.voice}/stream?output_format=pcm_{RATE}",
-                json.dumps({"text": text, "model_id": self.model, "language_code": "nl"}).encode(),
+                json.dumps(body).encode(),
                 {"xi-api-key": self.key, "Content-Type": "application/json"},
             )
             response = connection.getresponse()
@@ -478,8 +489,12 @@ class ElevenLabs:
             connection.close()
             raise
 
-    async def speak(self, text: str):
-        """Yields the sound in pieces of whole samples."""
+    async def speak(self, text: str, previous: list[str]):
+        """Yields the sound in pieces of whole samples.
+
+        previous has the ids of the earlier requests for this answer; this one is
+        added at the end.
+        """
         if not self.offered:
             raise CloudError("not set up")
         if time.monotonic() < self.retry_at:
@@ -487,7 +502,7 @@ class ElevenLabs:
         try:
             # The connection has its own timeout, but not for looking up the name
             async with asyncio.timeout(self.timeout):
-                connection, response, block = await asyncio.to_thread(self.request, text)
+                connection, response, block = await asyncio.to_thread(self.request, text, previous)
             try:
                 rest = b""
                 while block:
@@ -497,6 +512,8 @@ class ElevenLabs:
                     if block:
                         yield block
                     block = await asyncio.to_thread(response.read1, CHUNK)
+                if request_id := response.getheader("request-id"):
+                    previous.append(request_id)
             finally:
                 connection.close()
         except (OSError, http.client.HTTPException) as error:
@@ -552,14 +569,15 @@ async def backend_speak(text: str):
 async def cloud_answer(
     cloud: ElevenLabs, reader: asyncio.StreamReader, writer: asyncio.StreamWriter, event: tuple[dict, bytes]
 ) -> None:
-    """Speaks one answer sentence by sentence, while the rest still comes in."""
+    """Speaks one answer in as few requests as possible, without waiting for a slow end."""
     streaming = event[0]["type"] == "synthesize-start"
     texts: asyncio.Queue[str | None] = asyncio.Queue()
 
     async def collect() -> None:
-        if not streaming:
-            texts.put_nowait(event[0]["data"]["text"])
-        else:
+        try:
+            if not streaming:
+                texts.put_nowait(event[0]["data"]["text"])
+                return
             pending, chunks, whole = "", False, ""
             while part := await read_event(reader):
                 kind, data = part[0]["type"], part[0]["data"]
@@ -575,14 +593,35 @@ async def cloud_answer(
                 elif kind == "synthesize-stop":
                     break
             texts.put_nowait(pending if chunks else whole)
-        texts.put_nowait(None)
+        finally:
+            texts.put_nowait(None)
+
+    async def gather() -> tuple[str, bool]:
+        """The next text to speak, and whether it is the last."""
+        parts = [await texts.get()]
+        until = sound_ends - SOUND_LEFT_SECONDS if sound_ends else time.monotonic() + GATHER_SECONDS
+        while parts[-1] is not None:
+            try:
+                parts.append(texts.get_nowait())
+            except asyncio.QueueEmpty:
+                # The spare voice is slower, so it gets the text at once
+                left = 0 if spare else until - time.monotonic()
+                if left <= 0:
+                    break
+                try:
+                    parts.append(await asyncio.wait_for(texts.get(), left))
+                except TimeoutError:
+                    break
+        return "".join(part for part in parts if part), parts[-1] is None
 
     def send(kind: str, payload: bytes = b"") -> None:
         data = {"rate": RATE, "width": 2, "channels": 1} if kind != "audio-stop" else {}
         write_event(writer, {"type": kind, "data": data}, payload)
 
     async def play(sound) -> None:
+        nonlocal sound_ends
         async for block in sound:
+            sound_ends = max(sound_ends, time.monotonic()) + len(block) / 2 / RATE
             send("audio-chunk", block)
             await writer.drain()
 
@@ -590,19 +629,16 @@ async def cloud_answer(
     send("audio-start")
     # One voice for the rest of the answer once ElevenLabs has failed
     spare = done = False
+    sound_ends = 0.0
+    previous: list[str] = []
     try:
         while not done:
-            parts = [await texts.get()]
-            while not texts.empty():
-                parts.append(texts.get_nowait())
-            if done := parts[-1] is None:
-                parts.pop()
-            text = "".join(parts)
+            text, done = await gather()
             if not re.search(r"\w", normalize(text)):
                 continue
             if not spare:
                 try:
-                    await play(cloud.speak(cloud_text(text)))
+                    await play(cloud.speak(cloud_text(text), previous))
                     continue
                 except CloudError as error:
                     log.warning("ElevenLabs: %s; using the spare voice", error)
