@@ -9,10 +9,10 @@ spec:
   # the cluster, the network and Home Assistant, and every chat and memory, so
   # a prompt injection must have nowhere to send them. It may reach LiteLLM
   # (models and MCP servers, Kagi for web search), Pocket ID, the models.dev
-  # registry, the plugin catalog, the Hermes Mobile push relay, GitHub (for mise
-  # and plugins) and the signal-cli daemon and nothing else: no direct web access, skill hub installs
-  # or pip, and telemetry stays blocked. Signal itself is reached only by
-  # signal-cli
+  # registry, the plugin catalog, the Hermes Mobile push relay, the Nous Portal,
+  # GitHub (for mise and plugins) and the signal-cli daemon and nothing else: no
+  # direct web access, skill hub installs or pip. Signal itself is reached only
+  # by signal-cli
   egress:
     - toEndpoints:
         - matchLabels:
@@ -80,6 +80,15 @@ spec:
     # through Nous' push relay; the previews are end-to-end encrypted
     - toFQDNs:
         - matchName: mobile-push-relay.nousresearch.com
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+    # Nous Portal: account status and recommended models, which Hermes fetches
+    # now and then with no off switch found. `hermes debug share` asks it for an
+    # upload link too, but the upload itself goes to S3, which stays blocked
+    - toFQDNs:
+        - matchName: portal.nousresearch.com
       toPorts:
         - ports:
             - port: "443"

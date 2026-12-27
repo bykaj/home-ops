@@ -204,8 +204,11 @@ How Hermes is wired to LiteLLM and how its profiles are set up is on the
   off switch), the plugin catalog, skills index and revoked-skills list
   (`hermes-assets.nousresearch.com`, with `hermes-agent.nousresearch.com` as
   fallback, which redirects to `nousresearch.github.io`), the push relay of the
-  Hermes Mobile app (`mobile-push-relay.nousresearch.com`) and GitHub (`github.com`, `api.github.com`,
-  `*.githubusercontent.com`) plus `mise-versions.jdx.dev` and
+  Hermes Mobile app (`mobile-push-relay.nousresearch.com`), the Nous Portal
+  (`portal.nousresearch.com`: account status and recommended models, fetched
+  now and then with no off switch found; `hermes debug share` gets its upload
+  link there too, but the upload goes to S3, which stays blocked) and GitHub
+  (`github.com`, `api.github.com`, `*.githubusercontent.com`) plus `mise-versions.jdx.dev` and
   `tuf-repo-cdn.sigstore.dev` for mise tool installs. mise verifies GitHub
   artifact attestations against Sigstore's trust root and hangs when it can't
   fetch it; its self-update check (`mise.jdx.dev`) stays blocked and is off
