@@ -3,7 +3,7 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  - ./m3-anthropic.yaml
   - ./m3.1-flash-anthropic.yaml
   - ./m3.1-flash.yaml
-  - ./m3.yaml
+  - ./m4-anthropic.yaml
+  - ./m4.yaml

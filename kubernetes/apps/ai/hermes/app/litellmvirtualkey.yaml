@@ -10,8 +10,8 @@ spec:
   models:
     - chatgpt/gpt-6-luna
     - chatgpt/gpt-6.2-sol
-    - minimax/MiniMax-M3
     - minimax/MiniMax-M3.1-Flash
+    - minimax/MiniMax-M4
   proxyRef: litellm
   secretKey: api-key
   secretName: hermes-litellm

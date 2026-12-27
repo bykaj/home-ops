@@ -3,7 +3,7 @@
 apiVersion: litellm.home-operations.com/v1alpha1
 kind: LiteLLMModel
 metadata:
-  name: minimax-m3
+  name: minimax-m4
 spec:
   info:
     extra:
@@ -14,7 +14,7 @@ spec:
     supportsFunctionCalling: true
     supportsPromptCaching: true
     supportsVision: true
-  modelName: minimax/MiniMax-M3
+  modelName: minimax/MiniMax-M4
   params:
     additional:
       cache_control_injection_points:
@@ -22,19 +22,16 @@ spec:
           role: system
         - index: -1
           location: message
-      # Official per-token prices (platform.minimax.io/docs/guides/pricing, standard
-      # tier); set here because LiteLLM's bundled cost map has no >512K tier. No
+      # Official per-token prices (platform.minimax.io/docs/guides/pricing); set
+      # here because LiteLLM's bundled cost map has no entry for this model. No
       # cache write price is listed, so writes count as free
-      cache_read_input_token_cost: 0.00000006 # $0.06/M
-      cache_read_input_token_cost_above_512k_tokens: 0.00000012 # $0.12/M
+      cache_read_input_token_cost: 0.00000005 # $0.05/M
       extra_body:
         reasoning_split: true
-      input_cost_per_token: 0.0000003 # $0.30/M
-      input_cost_per_token_above_512k_tokens: 0.0000006 # $0.60/M
-      output_cost_per_token: 0.0000012 # $1.20/M
-      output_cost_per_token_above_512k_tokens: 0.0000024 # $2.40/M
+      input_cost_per_token: 0.0000008 # $0.80/M
+      output_cost_per_token: 0.0000031 # $3.10/M
     apiBase: https://api.minimax.io/v1
     apiKeyRef:
       key: MINIMAX_API_KEY
       name: litellm-secret
-    model: minimax/MiniMax-M3
+    model: minimax/MiniMax-M4
