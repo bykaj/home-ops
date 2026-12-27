@@ -36,13 +36,6 @@ spec:
               - python3
               - /app/dutch_text.py
             env:
-              ELEVENLABS_API_KEY:
-                valueFrom:
-                  secretKeyRef:
-                    name: wyoming-secret
-                    key: ELEVENLABS_API_KEY
-                    # Without the key only F2 is offered; commands keep working
-                    optional: true
               ELEVENLABS_MODEL: eleven_v4
               # Seconds without sound before F2 takes over
               ELEVENLABS_TIMEOUT: "5"
@@ -53,6 +46,12 @@ spec:
               PYTHONDONTWRITEBYTECODE: "1"
               PYTHONUNBUFFERED: "1"
               TTS_BACKEND: 127.0.0.1:10210
+            # ELEVENLABS_API_KEY; optional, because without it only F2 is offered
+            # and voice commands keep working
+            envFrom:
+              - secretRef:
+                  name: wyoming-secret
+                  optional: true
             probes:
               liveness: &ttsProbes
                 enabled: true
