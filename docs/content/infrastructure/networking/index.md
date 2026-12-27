@@ -72,8 +72,8 @@ Each policy file explains its own rules:
 - [`hermes-egress`](https://github.com/bykaj/home-ops/blob/main/kubernetes/apps/ai/hermes/app/networkpolicy.yaml)
   limits Hermes, an agent with a shell and a LiteLLM key that can change the
   cluster, the network and Home Assistant, to LiteLLM, Pocket ID, the
-  `models.dev` model registry, GitHub (for mise tool installs) and the
-  signal-cli daemon: it has no other internet egress, and searches the web
+  `models.dev` model registry, the Hermes plugin catalog, GitHub (for mise
+  tool and plugin installs) and the signal-cli daemon: it has no other internet egress, and searches the web
   through the Kagi MCP server (see
   [Hermes](../../platforms/kubernetes/app-notes.md#hermes)).
 - `immich-egress`, `immich-microservices-egress` and

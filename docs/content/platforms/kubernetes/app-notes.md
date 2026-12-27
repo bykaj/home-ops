@@ -202,7 +202,8 @@ How Hermes is wired to LiteLLM and how its profiles are set up is on the
   to 3 digits. Updates wait 3 days, like LiteLLM's.
 - `hermes-egress` allows only DNS, LiteLLM, Pocket ID, `models.dev`
   (model metadata, which Hermes fetches at start and in the background with no
-  off switch) and GitHub (`github.com`, `api.github.com`,
+  off switch), the plugin catalog (`hermes-agent.nousresearch.com`, which
+  redirects to `nousresearch.github.io`) and GitHub (`github.com`, `api.github.com`,
   `*.githubusercontent.com`) plus `mise-versions.jdx.dev` and
   `tuf-repo-cdn.sigstore.dev` for mise tool installs. mise verifies GitHub
   artifact attestations against Sigstore's trust root and hangs when it can't
@@ -215,13 +216,18 @@ How Hermes is wired to LiteLLM and how its profiles are set up is on the
   to; that was accepted for mise.
   `HERMES_DISABLE_LAZY_INSTALLS` stops Hermes from installing tool
   dependencies on first use.
-- Fetches Hermes makes on its own fire `CiliumEgressPolicyDenied`, so they are
-  off: the model catalog (`model_catalog.enabled: false`; it polled
-  `hermes-agent.nousresearch.com` and `raw.githubusercontent.com` every 20
-  minutes), the update check (`updates.check: false`) and boto3's EC2
-  metadata probe of `169.254.169.254` (`AWS_EC2_METADATA_DISABLED`). Opening
-  the plugin catalog in the dashboard and skill hub searches still try the
-  internet; a drop from those is expected.
+- The live plugin catalog has the current plugin versions and the list of
+  withdrawn plugins; without it Hermes falls back to the copy in its image,
+  which is as old as the release. Plugins are downloaded from GitHub; the few
+  on GitLab, and those that need extra Python packages, can't be installed.
+  A plugin runs with everything Hermes can reach, so prefer the `official` and
+  `verified` tiers over `community`.
+- Fetches Hermes makes on its own but doesn't need are off: the model catalog
+  (`model_catalog.enabled: false`; polled every 20 minutes), the update check
+  (`updates.check: false`) and boto3's EC2 metadata probe of
+  `169.254.169.254` (`AWS_EC2_METADATA_DISABLED`), which fires
+  `CiliumEgressPolicyDenied`. Skill hub searches still try the internet; a
+  drop from those is expected.
 - The LiteLLM key is a pod environment variable. The terminal tool only gets
   the variables in `terminal.env_passthrough` (none), so the agent's shell
   can't read it from there, but the named profiles need it as a file

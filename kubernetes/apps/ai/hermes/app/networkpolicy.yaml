@@ -9,9 +9,10 @@ spec:
   # the cluster, the network and Home Assistant, and every chat and memory, so
   # a prompt injection must have nowhere to send them. It may reach LiteLLM
   # (models and MCP servers, Kagi for web search), Pocket ID, the models.dev
-  # registry, GitHub (for mise) and the signal-cli daemon and nothing else: no
-  # direct web access, skill hub installs or pip, and update checks and
-  # telemetry stay blocked. Signal itself is reached only by signal-cli
+  # registry, the plugin catalog, GitHub (for mise and plugins) and the
+  # signal-cli daemon and nothing else: no direct web access, skill hub installs
+  # or pip, and telemetry stays blocked. Signal itself is reached only by
+  # signal-cli
   egress:
     - toEndpoints:
         - matchLabels:
@@ -59,6 +60,16 @@ spec:
     # and refreshed in the background; it has no off switch
     - toFQDNs:
         - matchName: models.dev
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+    # Plugin catalog: current versions and the list of withdrawn plugins; the
+    # copy in the image is as old as the release. The first host redirects to
+    # the second (GitHub Pages), and Hermes refuses any other redirect
+    - toFQDNs:
+        - matchName: hermes-agent.nousresearch.com
+        - matchName: nousresearch.github.io
       toPorts:
         - ports:
             - port: "443"
