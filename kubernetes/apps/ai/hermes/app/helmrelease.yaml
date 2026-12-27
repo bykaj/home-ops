@@ -31,7 +31,7 @@ spec:
           setup:
             image: &image
               repository: docker.io/nousresearch/hermes-agent
-              tag: v0.23.6@sha256:0baca7f8fc79c3cac0b06d3537e8d2e98b5ee1283f2d7d73a763d42cabfa579b
+              tag: v1.1.0@sha256:33935c28e77a282086c6e976adb9887221b846fa7f8ef775a93b8b5d47f0c84e
             command:
               - /bin/sh
               - /scripts/setup.sh
