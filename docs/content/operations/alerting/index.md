@@ -108,6 +108,7 @@ so they live in Git like everything else:
 | `ceph-node-local-diskspace-warning` | `CephNodeDiskspaceWarning` for `/dev/nvme*` devices |
 | `ceph-node-nfsmount-diskspace-warning` | `CephNodeDiskspaceWarning` for the `/etc/nfsmount.conf` mount |
 | `cpu-throttling` | `CPUThrottlingHigh` (small CPUs throttle, mostly during bootstrap) |
+| `hermes-nous-portal-egress` | `CiliumEgressPolicyDenied` for Hermes to `portal.nousresearch.com` (stays blocked; no Nous account is used) |
 | `hpa-maxed-out` | `KubeHpaMaxedOut` |
 | `nas-memory-high-utilization` | `NodeMemoryHighUtilization` on the NAS (`nas.internal:9100`) |
 

@@ -6,5 +6,6 @@ resources:
   - ./ceph-node-local-diskspace-warning.yaml
   - ./ceph-node-nfsmount-diskspace-warning.yaml
   - ./cpu-throttling.yaml
+  - ./hermes-nous-portal-egress.yaml
   - ./hpa-maxed-out.yaml
   - ./nas-memory-high-utilization.yaml

@@ -1,0 +1,18 @@
+---
+# yaml-language-server: $schema=https://schemas.bykaj.io/observability.giantswarm.io/silence_v1alpha2.json
+apiVersion: observability.giantswarm.io/v1alpha2
+kind: Silence
+metadata:
+  name: hermes-nous-portal-egress
+spec:
+  matchers:
+    # Hermes looks up Nous' account and model service now and then, without an
+    # off switch. No Nous account is used, so hermes-egress keeps it blocked
+    - name: alertname
+      value: CiliumEgressPolicyDenied
+    - name: source_namespace
+      value: ai
+    - name: source_workload
+      value: hermes
+    - name: destination
+      value: portal.nousresearch.com
