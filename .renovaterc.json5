@@ -74,11 +74,11 @@
     },
     {
       // The image also carries older date tags (v2026.9.24), which sort above
-      // the current v0.x releases
-      description: "Keep Hermes on v0.x releases",
+      // the version releases; a major of up to 3 digits leaves them out
+      description: "Keep Hermes off its date tags",
       matchDatasources: ["docker"],
       matchPackageNames: ["docker.io/nousresearch/hermes-agent"],
-      allowedVersions: "/^v0\\.\\d+\\.\\d+$/",
+      allowedVersions: "/^v\\d{1,3}\\.\\d+\\.\\d+$/",
     },
     //
     // Release age rules
