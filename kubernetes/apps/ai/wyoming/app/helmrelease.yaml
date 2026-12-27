@@ -3,15 +3,15 @@
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
-  name: wyoming-whisper
+  name: wyoming
 spec:
   chartRef:
     kind: OCIRepository
-    name: wyoming-whisper
+    name: wyoming
   interval: 1h
   values:
     controllers:
-      wyoming-whisper:
+      wyoming:
         annotations:
           reloader.stakater.com/auto: "true"
         pod:
@@ -21,12 +21,92 @@ spec:
             runAsGroup: 4000
             runAsNonRoot: true
             runAsUser: 4000
-        # The model cache is a ReadWriteOnce volume
+        # The volumes are ReadWriteOnce
         strategy: Recreate
         containers:
-          # Home Assistant talks to this container. It only passes on the
-          # commands of approved voices to the speech recognition below
-          app:
+          # Answers: writes out Dutch times, temperatures and amounts, then passes
+          # the text to the voice in supertonic. Another voice server only needs a
+          # different TTS_BACKEND
+          dutch-text:
+            image:
+              repository: docker.io/library/python
+              tag: 3.14-alpine3.24@sha256:648478d95d4e8bc6962522ad90027fbef3ffce2cfe17f964138dfab8f2c5b6c7
+            command:
+              - python3
+              - /app/dutch_text.py
+            env:
+              LISTEN_PORT: &ttsPort 10200
+              PYTHONDONTWRITEBYTECODE: "1"
+              PYTHONUNBUFFERED: "1"
+              TTS_BACKEND: 127.0.0.1:10210
+            probes:
+              liveness: &ttsProbes
+                enabled: true
+                custom: true
+                spec:
+                  failureThreshold: 3
+                  periodSeconds: 30
+                  tcpSocket:
+                    port: *ttsPort
+              readiness: *ttsProbes
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 128Mi
+            securityContext: &securityContext
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+          supertonic:
+            image:
+              repository: ghcr.io/marco-taylor/supertonic3-tts-german-wyoming
+              tag: latest@sha256:0a9f19202ad26e14d7a49bef9dc6113376e4e7ee2efac4e22ea2309d65caf409
+            env:
+              HTTP_PORT: &httpPort 8881
+              # The rules in dutch-text are Dutch
+              TTS_GERMAN_NORMALIZATION: "false"
+              TTS_LANGUAGE: nl
+              TTS_SPEED: "1.2"
+              TTS_STEPS: "8"
+              TTS_THREADS: "4"
+              TTS_VOICE: F2
+              WYOMING_PORT: "10210"
+            probes:
+              liveness: &httpProbes
+                enabled: true
+                custom: true
+                spec:
+                  failureThreshold: 3
+                  httpGet:
+                    path: /health
+                    port: *httpPort
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+              readiness: *httpProbes
+              # The first start downloads about 380 MB
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  failureThreshold: 90
+                  httpGet:
+                    path: /health
+                    port: *httpPort
+                  periodSeconds: 10
+            resources:
+              requests:
+                cpu: 100m
+                memory: 512Mi
+              limits:
+                memory: 2Gi
+            securityContext: *securityContext
+          # Commands: only passes on approved voices to the speech recognition in
+          # whisper
+          voice-gate:
             image: &image
               repository: docker.io/rhasspy/wyoming-whisper
               tag: 3.13.0@sha256:7f7a34703ccf5ba6bb9343be6c9194caa9422ef2be0cdadb2ea577f092b3dfdd
@@ -46,15 +126,15 @@ spec:
               VOICE_THRESHOLD: "0.55"
               VOICES_DIR: /voices
             probes:
-              liveness: &probes
+              liveness: &gateProbes
                 enabled: true
                 custom: true
                 spec:
                   failureThreshold: 3
                   periodSeconds: 30
                   tcpSocket:
-                    port: &port 10300
-              readiness: *probes
+                    port: &sttPort 10300
+              readiness: *gateProbes
               startup:
                 enabled: true
                 custom: true
@@ -62,19 +142,14 @@ spec:
                   failureThreshold: 30
                   periodSeconds: 10
                   tcpSocket:
-                    port: *port
+                    port: *sttPort
             resources:
               requests:
                 cpu: 10m
                 memory: 256Mi
               limits:
                 memory: 1Gi
-            securityContext: &securityContext
-              allowPrivilegeEscalation: false
-              readOnlyRootFilesystem: true
-              capabilities:
-                drop:
-                  - ALL
+            securityContext: *securityContext
           whisper:
             image: *image
             env:
@@ -126,24 +201,51 @@ spec:
       cache:
         type: persistentVolumeClaim
         accessMode: ReadWriteOnce
-        size: 5Gi
+        size: 8Gi
         storageClass: ceph-block
         suffix: cache
-        globalMounts:
-          - path: /data
+        advancedMounts:
+          wyoming:
+            supertonic:
+              - path: /app/models
+                subPath: supertonic/models
+              - path: /app/voices
+                subPath: supertonic/voices
+            voice-gate:
+              - path: /data
+                subPath: voice-gate
+            whisper:
+              - path: /data
+                subPath: whisper
       config:
         type: configMap
-        name: wyoming-whisper-configmap
+        name: wyoming-configmap
         advancedMounts:
-          wyoming-whisper:
-            app:
+          wyoming:
+            dutch-text:
+              - path: /app/dutch_text.py
+                readOnly: true
+                subPath: dutch_text.py
+            voice-gate:
               - path: /app/voice_gate.py
                 readOnly: true
                 subPath: voice_gate.py
       tmpfs:
         type: emptyDir
-        globalMounts:
-          - path: /tmp
+        advancedMounts:
+          wyoming:
+            dutch-text:
+              - path: /tmp
+                subPath: dutch-text
+            supertonic:
+              - path: /tmp
+                subPath: supertonic
+            voice-gate:
+              - path: /tmp
+                subPath: voice-gate
+            whisper:
+              - path: /tmp
+                subPath: whisper
       # Voiceprints are biometric data, so there is no backup on purpose: if they
       # are lost nobody is approved, and everyone is added again
       voices:
@@ -153,16 +255,20 @@ spec:
         storageClass: ceph-block
         suffix: voices
         advancedMounts:
-          wyoming-whisper:
-            app:
+          wyoming:
+            voice-gate:
               - path: /voices
     service:
       app:
         type: LoadBalancer
         annotations:
+          external-dns.kubernetes.io/hostname: speech.bykaj.io
           lbipam.cilium.io/ips: 10.73.20.204
         # Keeps the client IP so the network policy can match Home Assistant
         externalTrafficPolicy: Local
         ports:
-          wyoming:
-            port: *port
+          stt:
+            primary: true
+            port: *sttPort
+          tts:
+            port: *ttsPort

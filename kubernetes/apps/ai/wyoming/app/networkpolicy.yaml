@@ -3,11 +3,11 @@
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: wyoming-supertonic
+  name: wyoming
 spec:
-  # Wyoming has no authentication or encryption, and it sees every spoken answer,
-  # so only Home Assistant may call it and it may reach Hugging Face and
-  # nothing else
+  # Wyoming has no authentication or encryption, and it hears every voice command
+  # and sees every answer, so only Home Assistant may call it and it may reach
+  # Hugging Face and nothing else
   egress:
     - toEndpoints:
         - matchLabels:
@@ -32,8 +32,8 @@ spec:
               protocol: TCP
   endpointSelector:
     matchLabels:
-      app.kubernetes.io/controller: wyoming-supertonic
-      app.kubernetes.io/instance: wyoming-supertonic
+      app.kubernetes.io/controller: wyoming
+      app.kubernetes.io/instance: wyoming
   ingress:
     # Probes
     - fromEntities:
@@ -44,4 +44,6 @@ spec:
       toPorts:
         - ports:
             - port: "10200"
+              protocol: TCP
+            - port: "10300"
               protocol: TCP

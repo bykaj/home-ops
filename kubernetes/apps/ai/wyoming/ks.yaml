@@ -3,13 +3,13 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: wyoming-supertonic
+  name: wyoming
 spec:
   dependsOn:
     - name: rook-ceph-cluster
       namespace: rook-ceph
   interval: 1h
-  path: ./kubernetes/apps/ai/wyoming-supertonic/app
+  path: ./kubernetes/apps/ai/wyoming/app
   prune: true
   sourceRef:
     kind: GitRepository

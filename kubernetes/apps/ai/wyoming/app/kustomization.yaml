@@ -7,9 +7,10 @@ resources:
   - ./ocirepository.yaml
   - ./helmrelease.yaml
 configMapGenerator:
-  - name: wyoming-supertonic-configmap
+  - name: wyoming-configmap
     files:
       - dutch_text.py=./resources/dutch_text.py
+      - voice_gate.py=./resources/voice_gate.py
 generatorOptions:
   disableNameSuffixHash: true
   annotations:

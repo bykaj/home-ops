@@ -11,5 +11,4 @@ resources:
   - ./litellm/ks.yaml
   - ./litellm-operator/ks.yaml
   - ./signal-cli/ks.yaml
-  - ./wyoming-supertonic/ks.yaml
-  - ./wyoming-whisper/ks.yaml
+  - ./wyoming/ks.yaml
