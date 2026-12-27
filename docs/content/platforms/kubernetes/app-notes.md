@@ -198,8 +198,8 @@ How Hermes is wired to LiteLLM and how its profiles are set up is on the
 - The probes check the gateway's cron heartbeat
   (`/opt/data/cron/ticker_heartbeat`, written every 60 s), not a port.
 - The image also has older date tags (`v2026.9.24`) that sort above the
-  current `v0.x` releases, so Renovate is kept on `v0.x`. Updates wait 3 days,
-  like LiteLLM's.
+  version releases, so Renovate only accepts `vX.Y.Z` tags with a major of up
+  to 3 digits. Updates wait 3 days, like LiteLLM's.
 - `hermes-egress` allows only DNS, LiteLLM, Pocket ID, `models.dev`
   (model metadata, which Hermes fetches at start and in the background with no
   off switch) and GitHub (`github.com`, `api.github.com`,
