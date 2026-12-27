@@ -255,9 +255,9 @@ kubectl -n default patch deployment paperless --as=$SA --dry-run=server --type j
 that runs all the time, in
 [`kubernetes/apps/ai/hermes`](https://github.com/bykaj/home-ops/tree/main/kubernetes/apps/ai/hermes):
 chat from a browser or an app, scheduled jobs, memory, skills and a local
-shell in its own pod. The web app is `https://chat.bykaj.app`, the admin
-dashboard `https://hermes.bykaj.app`, both on `envoy-internal` only, so away
-from home they need One-Click VPN (UniFi Endpoint app). Both sign in through Pocket ID (see
+shell in its own pod. The web app, `https://chat.bykaj.app`, is on
+`envoy-internal` only, so away from home it needs One-Click VPN (UniFi
+Endpoint app). It signs in through Pocket ID (see
 [App Notes](app-notes.md#hermes)).
 
 The apps connect to the web app's address: Hermes Desktop on the Macs, and
@@ -279,7 +279,7 @@ overlay for sign-in, ports and security settings. Everything else lives on
 the `hermes` PVC (backed up by Kopiur). Hermes seeds a new default profile
 (`/opt/data/config.yaml`) with `anthropic/claude-opus-4.6` through OpenRouter,
 and providers and MCP servers have to live in the profile itself: put in the
-overlay, every dashboard save strips them from the profile. So the `setup`
+overlay, every save in the web app strips them from the profile. So the `setup`
 init container
 ([`app/resources/setup.sh`](https://github.com/bykaj/home-ops/blob/main/kubernetes/apps/ai/hermes/app/resources/setup.sh)),
 after running the image's config migration, creates the
@@ -290,9 +290,9 @@ keeps the rest of the file and its comments), before the gateway starts:
 
 | Setting | When |
 | --- | --- |
-| `providers.litellm` (the proxy's `/v1`, `key_env: LITELLM_API_KEY`, model discovery) and `mcp_servers.litellm` (`/mcp/`, `x-litellm-api-key` header, `connect_timeout: 120`, since a cold tool list through LiteLLM can pass the default 30 s) | Every start: Git wins over changes in the dashboard |
+| `providers.litellm` (the proxy's `/v1`, `key_env: LITELLM_API_KEY`, model discovery) and `mcp_servers.litellm` (`/mcp/`, `x-litellm-api-key` header, `connect_timeout: 120`, since a cold tool list through LiteLLM can pass the default 30 s) | Every start: Git wins over changes in the web app |
 | `secrets.command` (named profiles only): `echo LITELLM_API_KEY=$(cat /mnt/secrets/litellm/api-key)` | Every start |
-| `model.provider: custom:litellm`, `model.default: chatgpt/gpt-6.2-sol`, `model.base_url`, `model.context_length: 272000` | Only while the profile doesn't use LiteLLM yet, so a model picked in the dashboard survives restarts. Exception: `chatgpt/gpt-6.1-sol`, which LiteLLM no longer has, becomes `chatgpt/gpt-6.2-sol` |
+| `model.provider: custom:litellm`, `model.default: chatgpt/gpt-6.2-sol`, `model.base_url`, `model.context_length: 272000` | Only while the profile doesn't use LiteLLM yet, so a model picked in the web app survives restarts. Exception: `chatgpt/gpt-6.1-sol`, which LiteLLM no longer has, becomes `chatgpt/gpt-6.2-sol` |
 
 `model.context_length` is the LiteLLM model's `maxInputTokens`: Hermes can't
 read a context length from LiteLLM and would assume 256K. To start the model

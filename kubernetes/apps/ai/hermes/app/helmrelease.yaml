@@ -64,8 +64,7 @@ spec:
         containers:
           app:
             image: *image
-            # The gateway serves the web app; HERMES_DASHBOARD adds the
-            # dashboard as a second s6 service
+            # The gateway serves the web app
             args:
               - gateway
               - run
@@ -73,9 +72,6 @@ spec:
               # boto3 (model listing) probes the EC2 metadata address
               # 169.254.169.254, which hermes-egress blocks
               AWS_EC2_METADATA_DISABLED: "true"
-              HERMES_DASHBOARD: "true"
-              HERMES_DASHBOARD_HOST: 0.0.0.0
-              HERMES_DASHBOARD_PORT: "9119"
               # Tools come with the image; installing more needs the internet
               HERMES_DISABLE_LAZY_INSTALLS: "true"
               HERMES_HOME: /opt/data
@@ -208,16 +204,6 @@ spec:
         globalMounts:
           - path: /tmp
     route:
-      dashboard:
-        hostnames:
-          - hermes.bykaj.app
-        parentRefs:
-          - name: envoy-internal
-            namespace: network
-        rules:
-          - backendRefs:
-              - identifier: app
-                port: 9119
       webapp:
         hostnames:
           - chat.bykaj.app
@@ -234,9 +220,6 @@ spec:
     service:
       app:
         ports:
-          dashboard:
-            appProtocol: kubernetes.io/wss
-            port: 9119
           webapp:
             appProtocol: kubernetes.io/wss
             port: 9120

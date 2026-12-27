@@ -10,7 +10,7 @@
 #    to live in the profile itself, not in the managed overlay. The provider
 #    and the MCP server are set on every start (Git wins); the model only
 #    while the profile doesn't use LiteLLM yet, so a model picked in the
-#    dashboard survives restarts. The exception is a model that LiteLLM no
+#    web app survives restarts. The exception is a model that LiteLLM no
 #    longer has: that one is replaced by its successor.
 # 3. Named profiles never read credentials from the pod's environment
 #    (multiplexing keeps profiles apart), so they get the key from the
