@@ -63,8 +63,10 @@ spec:
                   - ALL
           supertonic:
             image:
+              # German by default, but the model speaks Dutch too. There are no
+              # version tags, so the tag is the commit it was built from
               repository: ghcr.io/marco-taylor/supertonic3-tts-german-wyoming
-              tag: latest@sha256:0a9f19202ad26e14d7a49bef9dc6113376e4e7ee2efac4e22ea2309d65caf409
+              tag: sha-cf814b7@sha256:0a9f19202ad26e14d7a49bef9dc6113376e4e7ee2efac4e22ea2309d65caf409
             env:
               HTTP_PORT: &httpPort 8881
               # The rules in dutch-text are Dutch
