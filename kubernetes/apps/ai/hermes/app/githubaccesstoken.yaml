@@ -1,0 +1,30 @@
+---
+# yaml-language-server: $schema=https://schemas.bykaj.io/generators.external-secrets.io/githubaccesstoken_v1alpha1.json
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: GithubAccessToken
+metadata:
+  name: hermes-github
+spec:
+  # GitHub App ByKaj Operator. Hermes only gets the token (valid for an hour),
+  # never the app's key. A branch ruleset on GitHub limits the app to operator/*
+  # branches, so it can't push or merge to main, which would deploy
+  appIDRef:
+    name: hermes-github-app
+    key: app-id
+  auth:
+    privateKey:
+      secretRef:
+        name: hermes-github-app
+        key: private-key
+  installIDRef:
+    name: hermes-github-app
+    key: installation-id
+  permissions:
+    actions: read
+    checks: read
+    contents: write
+    issues: read
+    metadata: read
+    pull_requests: write
+  repositories:
+    - home-ops

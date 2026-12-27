@@ -1,0 +1,7 @@
+# Mounted as /etc/gitconfig: commits and pushes as the GitHub App ByKaj Operator,
+# with the short-lived token External Secrets keeps in the mounted file
+[user]
+	name = bykaj-operator[bot]
+	email = 374302845+bykaj-operator[bot]@users.noreply.github.com
+[credential "https://github.com"]
+	helper = "!f() { test \"$1\" = get || exit 0; echo username=x-access-token; echo \"password=$(cat /mnt/secrets/github/token)\"; }; f"

@@ -28,11 +28,14 @@ jobs:
         with:
           patterns: kubernetes/**/*
 
+  # Not for operator/* branches (ByKaj Operator, an AI agent): these jobs run the
+  # branch's mise config on a runner inside the cluster
   extract:
     if: >-
       ${{
         needs.filter.outputs.changed-files != '[]' &&
-        github.event.pull_request.head.repo.full_name == github.repository
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        !startsWith(github.head_ref, 'operator/')
       }}
     needs: filter
     name: Image Pull - Extract Images
@@ -64,7 +67,8 @@ jobs:
     if: >-
       ${{
         needs.extract.outputs.images != '[]' &&
-        github.event.pull_request.head.repo.full_name == github.repository
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        !startsWith(github.head_ref, 'operator/')
       }}
     needs: extract
     name: Image Pull - Pull Images
