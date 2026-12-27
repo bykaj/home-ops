@@ -5,8 +5,17 @@ import unittest
 from dutch_text import normalize, ordinal, words
 
 CASES = {
-    "Het is 21,5 °C in de woonkamer.": "Het is een en twintig komma vijf graden in de woonkamer.",
-    "Het is 21.5°C.": "Het is een en twintig komma vijf graden.",
+    "Het is 21,2 °C in de woonkamer.": "Het is een en twintig komma twee graden in de woonkamer.",
+    "Het is 21.6 graden.": "Het is een en twintig komma zes graden.",
+    "Het is 21,5 °C in de woonkamer.": "Het is een en twintig en een halve graad in de woonkamer.",
+    "Het is 21.5°C.": "Het is een en twintig en een halve graad.",
+    "Het is 19,50 graden.": "Het is negentien en een halve graad.",
+    "Het is 21,55 °C.": "Het is een en twintig komma vijf en vijftig graden.",
+    "Buiten is het -2,5 °C.": "Buiten is het min twee en een halve graad.",
+    "Hij is 1,5 °C gestegen en 0,5 graden gedaald.": "Hij is anderhalve graad gestegen en een halve graad gedaald.",
+    "Tussen 19,5-21,5 °C.": "Tussen negentien en een half tot een en twintig en een halve graad.",
+    "Het is 70,5 °F.": "Het is zeventig en een halve graad Fahrenheit.",
+    "Dat duurt 2,5 uur.": "Dat duurt twee komma vijf uur.",
     "Buiten is het -3 °C.": "Buiten is het min drie graden.",
     "Het is 1 °C.": "Het is één graad.",
     "Zet hem op 18-21 °C.": "Zet hem op achttien tot een en twintig graden.",

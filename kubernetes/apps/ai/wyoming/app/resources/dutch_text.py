@@ -157,6 +157,27 @@ def unit(written: str, amount: str) -> str:
 
 # --- Rules -------------------------------------------------------------------
 
+DEGREES = r"(?:°\s?[CF]?|º\s?C?|℃|graden\b|graad\b)(?!\w)"
+# 21,5 and 21.50
+HALF = rf"((?:{SIGN})?(?<![\w.,:/])\d{{1,3}})[.,]50?"
+
+
+def say_half(whole: str, half: str) -> str:
+    """21,5 graden is "een en twintig en een halve graad"."""
+    negative, whole, _ = parse(whole)
+    if int(whole) == 0:
+        spoken = f"een {half}"
+    elif int(whole) == 1:
+        spoken = f"ander{half}"
+    else:
+        spoken = f"{words(int(whole))} en een {half}"
+    return ("min " if negative else "") + spoken
+
+
+def say_half_degrees(m: re.Match) -> str:
+    return say_half(m[1], "halve") + (" graad Fahrenheit" if "F" in m[2] else " graad")
+
+
 
 def date(day: str, month: int, year: str | None) -> str:
     spoken = f"{words(int(day))} {MONTHS[month - 1]}"
@@ -226,6 +247,12 @@ RULES = [
     (re.compile(rf"({SIGNED})\s?(?:€|euro\b|EUR\b)"), lambda m: say_money(m[1])),
     # Ranges: 18-21 °C, 10 – 12
     (re.compile(rf"(?<![\w.,-])({NUM})\s?[-–]\s?(?={NUM}(?![\w-]|[.,]\d))"), r"\1 tot "),
+    # Half degrees: 21,5 °C, 20,5 tot 21,5 graden
+    (
+        re.compile(rf"{HALF}(?= tot {SIGNED}\s?{DEGREES})"),
+        lambda m: say_half(m[1], "half"),
+    ),
+    (re.compile(rf"{HALF}\s?({DEGREES})"), say_half_degrees),
     # Ordinals: 1e, 2de, 8ste
     (re.compile(r"\b(\d{1,6})(?:e|de|ste)\b"), lambda m: ordinal(int(m[1]))),
     # Number and unit: 21,5 °C, 80%, 1.250 W
