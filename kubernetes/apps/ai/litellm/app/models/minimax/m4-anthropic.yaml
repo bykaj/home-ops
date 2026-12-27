@@ -1,0 +1,35 @@
+---
+# yaml-language-server: $schema=https://schemas.bykaj.io/litellm.home-operations.com/litellmmodel_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: minimax-m4-anthropic
+spec:
+  info:
+    extra:
+      supports_reasoning: true
+    maxInputTokens: 1000000
+    maxOutputTokens: 131072
+    supportsFunctionCalling: true
+    supportsPromptCaching: true
+    supportsVision: true
+  modelName: minimax/MiniMax-M4-anthropic
+  params:
+    additional:
+      cache_control_injection_points:
+        - location: message
+          role: system
+        - index: -1
+          location: message
+      # Official per-token prices (platform.minimax.io/docs/guides/pricing); set
+      # here because LiteLLM's bundled cost map has no entry for this model. No
+      # cache write price is listed, so writes count as free
+      cache_read_input_token_cost: 0.00000005 # $0.05/M
+      input_cost_per_token: 0.0000008 # $0.80/M
+      output_cost_per_token: 0.0000031 # $3.10/M
+    apiBase: https://api.minimax.io/anthropic
+    apiKeyRef:
+      key: MINIMAX_API_KEY
+      name: litellm-secret
+    dropParams: true
+    model: anthropic/MiniMax-M4

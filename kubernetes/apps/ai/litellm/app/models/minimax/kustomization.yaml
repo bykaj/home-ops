@@ -5,3 +5,5 @@ kind: Kustomization
 resources:
   - ./m3.1-flash-anthropic.yaml
   - ./m3.1-flash.yaml
+  - ./m4-anthropic.yaml
+  - ./m4.yaml
