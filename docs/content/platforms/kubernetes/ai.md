@@ -283,7 +283,7 @@ overlay, every save in the web app strips them from the profile. So the `setup`
 init container
 ([`app/resources/setup.sh`](https://github.com/bykaj/home-ops/blob/main/kubernetes/apps/ai/hermes/app/resources/setup.sh)),
 after running the image's config migration, creates the
-named profiles listed in `HERMES_PROFILES` (now `ops`, under
+named profiles listed in `HERMES_PROFILES` (now `homelab-operator`, under
 `/opt/data/profiles/`) if they don't exist yet, and points the default
 profile and those at LiteLLM with Hermes' own CLI (`hermes config set`, which
 keeps the rest of the file and its comments), before the gateway starts:
@@ -310,7 +310,8 @@ the same `hermes` key from the `hermes-litellm` Secret, mounted at
 rotation by the operator reaches them on the next start. All profiles share
 the key and so the same models and MCP servers.
 
-To add a profile, add its name to `HERMES_PROFILES` in the HelmRelease. Its
+The web app calls profiles **agents**; the CLI, the settings and the paths still
+say `profile`. To add one, add its name to `HERMES_PROFILES` in the HelmRelease. Its
 persona goes in `/opt/data/profiles/<name>/SOUL.md` (optional, read with
 every message; without one Hermes uses its default), and scheduled jobs
 belong to a profile: `hermes -p <name> cron create ...` with
@@ -318,7 +319,7 @@ belong to a profile: `hermes -p <name> cron create ...` with
 app. Removing a name from the list leaves the profile in place; delete it by
 hand with `hermes profile delete <name>`.
 
-The `ops` profile also talks Signal, through the
+The `homelab-operator` agent also talks Signal, through the
 [signal-cli](app-notes.md#signal-cli) daemon in the same namespace: only the
 owner may message it (allowed by number and by Signal UUID), and
 `--deliver signal` sends a cron report to the owner. Hermes keeps no internet
