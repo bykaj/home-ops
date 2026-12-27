@@ -203,8 +203,12 @@ How Hermes is wired to LiteLLM and how its profiles are set up is on the
   (model metadata, which Hermes fetches at start and in the background with no
   off switch), the plugin catalog, skills index and revoked-skills list
   (`hermes-assets.nousresearch.com`, with `hermes-agent.nousresearch.com` as
-  fallback, which redirects to `nousresearch.github.io`) and GitHub (`github.com`, `api.github.com`,
-  `*.githubusercontent.com`) plus `mise-versions.jdx.dev` and
+  fallback, which redirects to `nousresearch.github.io`), the push relay of the
+  Hermes Mobile app (`mobile-push-relay.nousresearch.com`), the Nous Portal
+  (`portal.nousresearch.com`: account status and recommended models, fetched
+  now and then with no off switch found; `hermes debug share` gets its upload
+  link there too, but the upload goes to S3, which stays blocked) and GitHub
+  (`github.com`, `api.github.com`, `*.githubusercontent.com`) plus `mise-versions.jdx.dev` and
   `tuf-repo-cdn.sigstore.dev` for mise tool installs. mise verifies GitHub
   artifact attestations against Sigstore's trust root and hangs when it can't
   fetch it; its self-update check (`mise.jdx.dev`) stays blocked and is off
@@ -216,6 +220,22 @@ How Hermes is wired to LiteLLM and how its profiles are set up is on the
   to; that was accepted for mise.
   `HERMES_DISABLE_LAZY_INSTALLS` stops Hermes from installing tool
   dependencies on first use.
+- **Approvals.** The overlay (`approvals.tools`) makes every tool that changes
+  the cluster, UniFi or Home Assistant's setup wait for the owner, in every
+  profile. Read tools and everyday device control (lights, switches, heating,
+  media, activating a scene) run freely; `ha_call_service` asks only for the
+  listed domains, such as `lock`, `alarm_control_panel`, `automation`,
+  `script`, `homeassistant` and `hassio`. Scheduled runs can't use a tool that asks.
+  A request expires after 30 minutes. It is a guard against mistakes, not a
+  boundary: the shell can read the LiteLLM key and so could call the MCP
+  servers directly. The hard limits are in the cluster (see
+  [Fixing the cluster through an agent](ai.md#fixing-the-cluster-through-an-agent)).
+  Preview a rule in the pod with
+  `hermes approvals test --tool mcp__litellm__flux_reconcile_flux_resource`.
+- **Hermes Mobile.** The app connects to `https://hermes.bykaj.app`, so away
+  from home it needs One-Click VPN; notifications arrive without it.
+  Push pairing is per profile, and each profile needs the
+  `hermes-mobile-app-connector` plugin.
 - The live plugin catalog has the current plugin versions and the list of
   withdrawn plugins; without it Hermes falls back to the copy in its image,
   which is as old as the release. Plugins are downloaded from GitHub; the few

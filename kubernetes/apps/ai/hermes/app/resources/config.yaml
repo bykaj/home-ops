@@ -3,7 +3,80 @@
 # profile's own config.yaml on the PVC. Providers, MCP servers and skills stay
 # in the profiles (docs: platforms/kubernetes/ai.md#hermes); declaring them here
 # makes every save in the web app strip them from the profile
-#
+
+# Every tool that changes the cluster, the network or Home Assistant's setup
+# waits for the owner's approval; reading and everyday device control (lights,
+# heating, media, scenes) stay free. Set here so that no profile can
+# loosen it. The strictest matching rule wins, so an `allow` can't make an
+# exception. New write tools on these MCP servers need a rule
+approvals:
+  # Nobody answers a scheduled run: a tool that has to ask is refused
+  cron_mode: deny
+  # Seconds; the default 300 is short for answering from a phone
+  timeout: 1800
+  # ha_call_service runs freely except for the domains below, which cover
+  # security, the system, raw device commands and whatever can run any other
+  # action (automation, conversation, script); a new risky domain needs a rule.
+  # scene.apply and scene.create can set any device's state, a lock's too.
+  # ha_config_set_scene may activate a scene, but not change one.
+  # ha_delete_*, ha_dev_* and ha_write_* are beta and developer tools that are
+  # off in ha-mcp; their rules are there in case they get turned on.
+  # unifi_load_tools would add UniFi's write tools under their own names, past
+  # these rules; unifi_read, unifi_change and unifi_disrupt already run them all
+  tools:
+    mcp__litellm__flux_apply_*: ask
+    mcp__litellm__flux_delete_*: ask
+    mcp__litellm__flux_install_*: ask
+    mcp__litellm__flux_patch_*: ask
+    mcp__litellm__flux_reconcile_*: ask
+    mcp__litellm__flux_resume_*: ask
+    mcp__litellm__flux_suspend_*: ask
+    mcp__litellm__home_assistant_ha_call_assist: ask
+    mcp__litellm__home_assistant_ha_call_event: ask
+    mcp__litellm__home_assistant_ha_call_service(domain=alarm_control_panel): ask
+    mcp__litellm__home_assistant_ha_call_service(domain=automation): ask
+    mcp__litellm__home_assistant_ha_call_service(domain=backup): ask
+    mcp__litellm__home_assistant_ha_call_service(domain=camera): ask
+    mcp__litellm__home_assistant_ha_call_service(domain=cloud): ask
+    mcp__litellm__home_assistant_ha_call_service(domain=conversation): ask
+    mcp__litellm__home_assistant_ha_call_service(domain=file): ask
+    mcp__litellm__home_assistant_ha_call_service(domain=hassio): ask
+    mcp__litellm__home_assistant_ha_call_service(domain=homeassistant): ask
+    mcp__litellm__home_assistant_ha_call_service(domain=lock): ask
+    mcp__litellm__home_assistant_ha_call_service(domain=mqtt): ask
+    mcp__litellm__home_assistant_ha_call_service(domain=recorder): ask
+    mcp__litellm__home_assistant_ha_call_service(domain=script): ask
+    mcp__litellm__home_assistant_ha_call_service(domain=shell_command): ask
+    mcp__litellm__home_assistant_ha_call_service(domain=siren): ask
+    mcp__litellm__home_assistant_ha_call_service(domain=unifi*): ask
+    mcp__litellm__home_assistant_ha_call_service(domain=update): ask
+    mcp__litellm__home_assistant_ha_call_service(domain=valve): ask
+    mcp__litellm__home_assistant_ha_call_service(domain=zha): ask
+    mcp__litellm__home_assistant_ha_call_service(domain=zwave_js): ask
+    mcp__litellm__home_assistant_ha_call_service(service=*.*): ask
+    mcp__litellm__home_assistant_ha_call_service(service=apply): ask
+    mcp__litellm__home_assistant_ha_call_service(service=create): ask
+    mcp__litellm__home_assistant_ha_call_service(ws_command=?*): ask
+    mcp__litellm__home_assistant_ha_config_delete_*: ask
+    mcp__litellm__home_assistant_ha_config_remove_*: ask
+    mcp__litellm__home_assistant_ha_config_set_[!s]*: ask
+    mcp__litellm__home_assistant_ha_config_set_s[!c]*: ask
+    mcp__litellm__home_assistant_ha_config_set_scene(category=?*): ask
+    mcp__litellm__home_assistant_ha_config_set_scene(config=?*): ask
+    mcp__litellm__home_assistant_ha_config_set_scene(python_transform=?*): ask
+    mcp__litellm__home_assistant_ha_config_set_script: ask
+    mcp__litellm__home_assistant_ha_delete_*: ask
+    mcp__litellm__home_assistant_ha_dev_*: ask
+    mcp__litellm__home_assistant_ha_manage_*: ask
+    mcp__litellm__home_assistant_ha_reload_*: ask
+    mcp__litellm__home_assistant_ha_remove_*: ask
+    mcp__litellm__home_assistant_ha_restart*: ask
+    mcp__litellm__home_assistant_ha_set_*: ask
+    mcp__litellm__home_assistant_ha_write_*: ask
+    mcp__litellm__unifi_network_unifi_change: ask
+    mcp__litellm__unifi_network_unifi_disrupt: ask
+    mcp__litellm__unifi_network_unifi_load_tools: deny
+
 # Sign-in for the web app; Hermes keeps it under `dashboard`, although the
 # dashboard itself is off
 dashboard:
