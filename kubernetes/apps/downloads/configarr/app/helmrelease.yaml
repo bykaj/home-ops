@@ -25,7 +25,7 @@ spec:
           app:
             image:
               repository: ghcr.io/raydak-labs/configarr
-              tag: 1.44.3@sha256:81d7604f0114a662ab9a5184b76812d22ce421c537abb47b3966f9c2a0f0b96f
+              tag: 1.45.0@sha256:6df9b909f174c0ecfa0670b42372332db9c06115c457343c67398826aaa32180
             env:
               TZ: "Europe/Amsterdam"
             envFrom:
