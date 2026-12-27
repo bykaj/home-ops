@@ -15,10 +15,9 @@ dashboard:
 gateway:
   multiplex_profiles: true
 
-# hermes-egress blocks the internet, so these fetches only fired
-# CiliumEgressPolicyDenied: the model catalog (hermes-agent.nousresearch.com,
-# raw.githubusercontent.com as fallback, every 20 minutes) and the update
-# check. The in-image catalog snapshot is used instead; LiteLLM lists the models
+# Fetches Hermes doesn't need: the model catalog (polled every 20 minutes; the
+# in-image snapshot is used instead, and LiteLLM lists the models) and the
+# update check (Renovate updates the image)
 model_catalog:
   enabled: false
 
