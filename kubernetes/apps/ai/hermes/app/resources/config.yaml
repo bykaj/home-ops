@@ -12,14 +12,31 @@ dashboard:
       scopes: openid profile email
   public_url: https://hermes.bykaj.app
 
+# The limit from before v1.0, which removed it
+delegation:
+  max_iterations: 250
+
+# On by default since v1.1; costs an extra model request per suggestion
+display:
+  prompt_suggestions: false
+
 gateway:
   multiplex_profiles: true
+
+# The limit from before v1.1, which raised it to 250
+goals:
+  max_turns: 20
 
 # Fetches Hermes doesn't need: the model catalog (polled every 20 minutes; the
 # in-image snapshot is used instead, and LiteLLM lists the models) and the
 # update check (Renovate updates the image)
 model_catalog:
   enabled: false
+
+# On by default since v1.1: plugin code runs with everything Hermes can
+# reach, so an update is applied by hand (hermes plugins update)
+plugins:
+  auto_apply: false
 
 security:
   redact_secrets: true

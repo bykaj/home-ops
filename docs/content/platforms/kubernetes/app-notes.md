@@ -221,7 +221,12 @@ How Hermes is wired to LiteLLM and how its profiles are set up is on the
   which is as old as the release. Plugins are downloaded from GitHub; the few
   on GitLab, and those that need extra Python packages, can't be installed.
   A plugin runs with everything Hermes can reach, so prefer the `official` and
-  `verified` tiers over `community`.
+  `verified` tiers over `community`. Plugins don't update themselves
+  (`plugins.auto_apply: false`); run `hermes plugins update` instead.
+- The overlay also keeps model usage in check, because v1.0 and v1.1 raised
+  the defaults: 20 turns per goal (`goals.max_turns`), 250 steps per subagent
+  (`delegation.max_iterations`) and no suggested prompts
+  (`display.prompt_suggestions`).
 - Fetches Hermes makes on its own but doesn't need are off: the model catalog
   (`model_catalog.enabled: false`; polled every 20 minutes), the update check
   (`updates.check: false`) and boto3's EC2 metadata probe of
