@@ -14,10 +14,7 @@ spec:
   models:
     # Voice commands and device names: only models of a provider that keeps no
     # prompts
-    - scaleway/deepseek-v4.1-flash-1214
     - scaleway/gemma-4-26b-a4b-it
-    - scaleway/gemma-4-26b-a4b-it-thinking
-    - scaleway/glm-5.3
     - scaleway/qwen3.5-397b-a17b
   proxyRef: litellm
   secretKey: api-key

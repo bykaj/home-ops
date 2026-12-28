@@ -24,8 +24,8 @@ graph TD
     whisper -->|text| known{Home Assistant:<br/>known sentence?}
     known -->|yes| act[Home Assistant acts<br/>and writes the answer]
     known -->|no| litellm[LiteLLM]
-    litellm --> gemma[(Gemma 4 26B<br/>at Scaleway)]
-    gemma -->|actions and answer| act
+    litellm --> qwen[(Qwen3.5 397B<br/>at Scaleway)]
+    qwen -->|actions and answer| act
     refused -->|speech.bykaj.io:10200| dutch
     act -->|speech.bykaj.io:10200| dutch[dutch-text:<br/>writes out numbers]
     dutch --> ruth[(Ruth<br/>at ElevenLabs)]
@@ -44,8 +44,11 @@ and everything else runs at home.
    command, and the device says that it doesn't know the voice.
 3. **Speech to text**: `whisper` writes out the command.
 4. **Understanding**: Home Assistant first tries its own sentences. Only a
-   sentence that it doesn't recognize goes to Gemma, which can control the
-   devices that are exposed to voice control and answers in Dutch.
+   sentence that it doesn't recognize goes to Qwen, which can control the
+   devices that are exposed to voice control and answers in Dutch. Its
+   instructions describe the house: they are a template that Home Assistant
+   fills in for every question with the floors, the rooms and their current
+   state, so Qwen can compare rooms and floors.
 5. **Text to speech**: `dutch-text` writes out times, temperatures and amounts
    the way people say them, and has ElevenLabs speak the answer with the voice
    Ruth. When that fails, the local voice F2 takes over.
@@ -58,7 +61,7 @@ of the `wyoming` pod.
 | Goes to | What | When |
 | --- | --- | --- |
 | Nobody | Recordings and voiceprints | They stay in Home Assistant and the cluster. Voiceprints are in the [backups](../../infrastructure/storage/backups.md), so also in the encrypted off-site copy |
-| Scaleway | The text of the command, earlier sentences of the same conversation, and the names and states of exposed devices | Only for sentences that Home Assistant doesn't recognize; see [Personal data](ai.md#personal-data) |
+| Scaleway | The text of the command, earlier sentences of the same conversation, the names and states of exposed devices, and the overview of the house: rooms, temperatures, heating, lights and windows | Only for sentences that Home Assistant doesn't recognize; see [Personal data](ai.md#personal-data) |
 | ElevenLabs | The text of the answer | Every answer spoken by Ruth, except a repeated one that Home Assistant still has in its cache |
 
 This applies to the assistant **Local Voice**, which the voice device uses. The
@@ -80,12 +83,12 @@ to text. Recordings then go to the cloud, and the voice check is skipped.
 | --- | --- |
 | Models, voices, strictness of the voice check, network access | [`kubernetes/apps/ai/wyoming`](https://github.com/bykaj/home-ops/tree/main/kubernetes/apps/ai/wyoming) |
 | Rules for speaking Dutch numbers, times and units | [`dutch_text.py`](https://github.com/bykaj/home-ops/blob/main/kubernetes/apps/ai/wyoming/app/resources/dutch_text.py) |
-| Home Assistant's LiteLLM key: allowed model and monthly budget | [`keys/home-assistant.yaml`](https://github.com/bykaj/home-ops/blob/main/kubernetes/apps/ai/litellm/app/keys/home-assistant.yaml), see [Keys and teams](ai.md#keys-and-teams) |
+| Home Assistant's LiteLLM key: allowed models and monthly budget | [`keys/home-assistant.yaml`](https://github.com/bykaj/home-ops/blob/main/kubernetes/apps/ai/litellm/app/keys/home-assistant.yaml), see [Keys and teams](ai.md#keys-and-teams) |
 | ElevenLabs key | 1Password item `wyoming`, field `ELEVENLABS_API_KEY` |
 | Own sentences and the scripts behind them | `packages/` in the private Home Assistant config repository |
 | Which speech to text, language model and voice an assistant uses | Home Assistant: **Settings > Voice assistants** |
 | Which devices voice control may use | Home Assistant: **Settings > Voice assistants > Expose** |
-| Gemma's instructions | Home Assistant: **Settings > Devices & services > LiteLLM** |
+| Qwen's instructions, with the description of the house | Home Assistant: **Settings > Devices & services > LiteLLM** |
 | Other names for floors and rooms | Home Assistant: **Settings > Areas, labels & zones** |
 
 The settings made in Home Assistant itself aren't in Git, only in Home
@@ -107,10 +110,11 @@ and anything else that can do harm hidden, because the voice check is
     just k8s view-secret ai home-assistant-litellm
     ```
 
-    Add a conversation agent with `scaleway/gemma-4-26b-a4b-it`, write its
-    instructions in Dutch and let it control Home Assistant.
+    Add a conversation agent with `scaleway/qwen3.5-397b-a17b`, write its
+    instructions in Dutch, with the description of the house, and let it control
+    Home Assistant.
 
-4. Create the assistant in **Settings > Voice assistants**: Dutch, the Gemma
+4. Create the assistant in **Settings > Voice assistants**: Dutch, the Qwen
    agent, **Prefer handling commands locally** on, and the two Wyoming services
    for speech to text and text to speech, with the voice Ruth.
 5. Expose the devices that voice control may use.
@@ -126,8 +130,8 @@ and duration.
 | Symptom | Where to look |
 | --- | --- |
 | The device says it doesn't know the voice, or stays silent | The voice check: `kubectl -n ai logs deploy/wyoming -c voice-gate` shows when a voice was refused and how close it was |
-| A refused voice gets an odd answer from Gemma | Home Assistant's own sentence for `REFUSED_TEXT` is missing or has another text |
+| A refused voice gets an odd answer from Qwen | Home Assistant's own sentence for `REFUSED_TEXT` is missing or has another text |
 | F2 answers instead of Ruth | `kubectl -n ai logs deploy/wyoming -c dutch-text` gives the reason. Afterwards run the action `tts.clear_cache`, or repeated answers stay F2 |
-| Gemma says it can't do something that it can | It repeats an earlier refusal from the same conversation. Wait about ten minutes, or reload the voice device's ESPHome integration |
-| Gemma can't find a device | The device isn't exposed to voice control, or the room or floor has another name |
-| A command keeps going wrong with Gemma | Give Home Assistant its own sentence for it in `packages/`, so Gemma isn't involved |
+| Qwen says it can't do something that it can | It repeats an earlier refusal from the same conversation. Wait about ten minutes, or reload the voice device's ESPHome integration |
+| Qwen can't find a device | The device isn't exposed to voice control, or the room or floor has another name |
+| Qwen mixes up rooms or floors | Correct the description of the house in its instructions |
