@@ -30,6 +30,7 @@ def voice(level: float, seconds: float = 2) -> bytes:
 
 
 OWNER, STRANGER = 0.9, 0.2
+REFUSED = "onbekende stem"
 
 
 class Recognition(AsyncEventHandler):
@@ -54,7 +55,7 @@ class GateTest(unittest.IsolatedAsyncioTestCase):
         await self.stt.start(Recognition)
         self.server = AsyncServer.from_uri(self.uri)
         await self.server.start(
-            partial(gate.Gate, model, self.voices, backend, 0.5, asyncio.Lock())
+            partial(gate.Gate, model, self.voices, backend, 0.5, REFUSED, asyncio.Lock())
         )
 
     async def asyncTearDown(self) -> None:
@@ -73,8 +74,8 @@ class GateTest(unittest.IsolatedAsyncioTestCase):
     def approve(self) -> None:
         self.voices.write(self.voices.folder / "alex.json", {"voiceprint": [1.0, 0.1]})
 
-    async def refused(self, *args) -> None:
-        self.assertEqual(await self.say(*args), "")
+    async def refused(self, *args, text: str = "") -> None:
+        self.assertEqual(await self.say(*args), text)
         self.assertEqual(Recognition.calls, 0)
 
     async def test_approved_voice_gets_through(self) -> None:
@@ -83,7 +84,7 @@ class GateTest(unittest.IsolatedAsyncioTestCase):
 
     async def test_other_voice_is_refused(self) -> None:
         self.approve()
-        await self.refused(voice(STRANGER))
+        await self.refused(voice(STRANGER), text=REFUSED)
 
     async def test_nobody_approved(self) -> None:
         await self.refused(voice(OWNER))
@@ -116,7 +117,7 @@ class GateTest(unittest.IsolatedAsyncioTestCase):
             await self.refused(voice(OWNER))
         self.assertFalse(self.voices.enrolling.exists())
         self.assertEqual(await self.say(voice(OWNER)), "doe de lamp aan")
-        self.assertEqual(await self.say(voice(STRANGER)), "")
+        self.assertEqual(await self.say(voice(STRANGER)), REFUSED)
         self.assertEqual(
             list(json.loads((self.voices.folder / "alex.json").read_text())), ["voiceprint"]
         )

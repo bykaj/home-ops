@@ -19,13 +19,14 @@ graph TD
     start(Say Okay Nabu<br/>and a command) --> pe[Voice device]
     pe -->|recording| ha1[Home Assistant]
     ha1 -->|speech.bykaj.io:10300| gate{voice-gate:<br/>approved voice?}
-    gate -->|no| silent(Nothing happens)
+    gate -->|no| refused[Home Assistant writes<br/>a refusal]
     gate -->|yes| whisper[whisper:<br/>speech to text]
     whisper -->|text| known{Home Assistant:<br/>known sentence?}
     known -->|yes| act[Home Assistant acts<br/>and writes the answer]
     known -->|no| litellm[LiteLLM]
     litellm --> gemma[(Gemma 4 26B<br/>at Scaleway)]
     gemma -->|actions and answer| act
+    refused -->|speech.bykaj.io:10200| dutch
     act -->|speech.bykaj.io:10200| dutch[dutch-text:<br/>writes out numbers]
     dutch --> ruth[(Ruth<br/>at ElevenLabs)]
     dutch -.->|if ElevenLabs fails| f2[supertonic:<br/>voice F2]
@@ -39,7 +40,8 @@ and everything else runs at home.
 1. **Wake word**: the voice device, a Home Assistant Voice Preview Edition,
    listens for "Okay Nabu" and then sends the recording to Home Assistant.
 2. **Voice check**: `voice-gate` compares the recording with the voiceprints of
-   approved people. Any other voice gets an empty text back, so nothing happens.
+   approved people. For any other voice it passes on a fixed text instead of the
+   command, and the device says that it doesn't know the voice.
 3. **Speech to text**: `whisper` writes out the command.
 4. **Understanding**: Home Assistant first tries its own sentences. Only a
    sentence that it doesn't recognize goes to Gemma, which can control the
@@ -123,7 +125,8 @@ and duration.
 
 | Symptom | Where to look |
 | --- | --- |
-| The device hears the command, but nothing happens | The voice check: `kubectl -n ai logs deploy/wyoming -c voice-gate` shows whether the voice was refused and how close it was |
+| The device says it doesn't know the voice, or stays silent | The voice check: `kubectl -n ai logs deploy/wyoming -c voice-gate` shows when a voice was refused and how close it was |
+| A refused voice gets an odd answer from Gemma | Home Assistant's own sentence for `REFUSED_TEXT` is missing or has another text |
 | F2 answers instead of Ruth | `kubectl -n ai logs deploy/wyoming -c dutch-text` gives the reason. Afterwards run the action `tts.clear_cache`, or repeated answers stay F2 |
 | Gemma says it can't do something that it can | It repeats an earlier refusal from the same conversation. Wait about ten minutes, or reload the voice device's ESPHome integration |
 | Gemma can't find a device | The device isn't exposed to voice control, or the room or floor has another name |

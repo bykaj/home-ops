@@ -348,14 +348,17 @@ the [Voice](voice.md) page.
   moment when looking for a fault.
 - Only approved voices may give commands. `voice-gate` runs
   `resources/voice_gate.py`, which compares every recording with the approved
-  voiceprints before passing it on to the speech recognition in `whisper`. Other
-  voices get an empty text back. With no approved voices, or when something
-  fails, nobody gets through.
+  voiceprints before passing it on to the speech recognition in `whisper`. For
+  any other voice, Home Assistant gets the fixed text in `REFUSED_TEXT` instead of
+  the command, and its own sentence for that text speaks the refusal. Noise that
+  is too short gets an empty text, so the device stays silent. With no approved
+  voices, or when something fails, nobody gets through.
 - Approve a voice, after which only that person talks to Home Assistant until
   it is done (20 full sentences):
   `kubectl -n ai exec -it deploy/wyoming -c voice-gate -- /usr/src/.venv/bin/python3 /app/voice_gate.py add <name>`.
   `list` and `remove <name>` work the same way.
-- The log shows the scores of allowed and refused commands, never the text.
+- The log shows the time and score of allowed and refused commands, never the
+  text.
   Raise `VOICE_THRESHOLD` if strangers get through, lower it if approved people
   are refused too often.
 - The check is no lock: a recording or an imitation of an approved voice can get

@@ -2,9 +2,9 @@
 
 Home Assistant talks to this server instead of to the speech recognition. It
 compares each recording with the stored voiceprints. An approved voice is passed
-on to the speech recognition; any other voice gets an empty text back, so Home
-Assistant does nothing. Whenever something is missing or fails, nobody gets
-through.
+on to the speech recognition. Any other voice gets REFUSED_TEXT back, a fixed
+sentence that Home Assistant answers with a spoken refusal, or an empty text if
+that isn't set. Whenever something is missing or fails, nobody gets through.
 
 Recordings are never stored and spoken text is never logged. A voiceprint is a
 row of numbers that describes a voice.
@@ -141,12 +141,15 @@ class Model:
 
 
 class Gate(AsyncEventHandler):
-    def __init__(self, model, voices, backend, threshold, lock, *args, **kwargs) -> None:
+    def __init__(
+        self, model, voices, backend, threshold, refused_text, lock, *args, **kwargs
+    ) -> None:
         super().__init__(*args, **kwargs)
         self.model = model
         self.voices = voices
         self.backend = backend
         self.threshold = threshold
+        self.refused_text = refused_text
         self.lock = lock
         self.request = Transcribe()
         self.reset()
@@ -177,14 +180,21 @@ class Gate(AsyncEventHandler):
             try:
                 if not supported:
                     log.error("Refused: not 16 kHz, 16 bit, mono audio")
-                elif await self.allowed(audio):
+                elif (refusal := await self.refusal(audio)) is None:
                     text = await self.transcribe(audio)
+                else:
+                    text = refusal
             except Exception:
                 log.exception("Refused: something went wrong")
             await self.write_event(Transcript(text=text).event())
         return True
 
-    async def allowed(self, audio: bytes) -> bool:
+    async def refusal(self, audio: bytes) -> str | None:
+        """The text for a refused recording, or None if the voice is approved.
+
+        Only an unknown voice gets a spoken refusal. Noise and samples of a voice
+        that is being added stay silent.
+        """
         samples = np.frombuffer(audio[: len(audio) // 2 * 2], dtype=np.int16)
         samples = speech_only(samples.astype(np.float32) / 32768)
         seconds = len(samples) / RATE
@@ -193,16 +203,16 @@ class Gate(AsyncEventHandler):
             enrolment = self.voices.current_enrolment()
             if seconds < (MIN_ENROL_SECONDS if enrolment else MIN_SPEECH_SECONDS):
                 log.info("Refused: %.1f s of speech is too short", seconds)
-                return False
+                return ""
             voiceprint = await asyncio.to_thread(self.model, samples)
             if enrolment:
                 # Nothing is carried out while a voice is being added
                 self.voices.add_sample(enrolment, voiceprint)
-                return False
+                return ""
             approved = self.voices.approved()
         if not approved:
             log.warning("Refused: no voice has been approved yet")
-            return False
+            return ""
         scores = {name: float(voiceprint @ known) for name, known in approved.items()}
         name = max(scores, key=scores.get)
         match = scores[name] >= self.threshold
@@ -214,7 +224,7 @@ class Gate(AsyncEventHandler):
             self.threshold,
             seconds,
         )
-        return match
+        return None if match else self.refused_text
 
     async def describe(self) -> None:
         async with AsyncClient.from_uri(self.backend) as client:
@@ -270,7 +280,15 @@ async def serve(voices: Voices) -> None:
     server = AsyncServer.from_uri(os.environ["LISTEN_URI"])
     log.info("Ready, approved voices: %s", ", ".join(voices.approved()) or "none")
     await server.run(
-        partial(Gate, model, voices, os.environ["STT_URI"], threshold, asyncio.Lock())
+        partial(
+            Gate,
+            model,
+            voices,
+            os.environ["STT_URI"],
+            threshold,
+            os.environ.get("REFUSED_TEXT", ""),
+            asyncio.Lock(),
+        )
     )
 
 
@@ -302,7 +320,11 @@ def add(voices: Voices, name: str) -> None:
 
 
 def main() -> None:
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(message)s",
+        datefmt="%Y-%m-%d %H:%M:%S %z",
+    )
     parser = argparse.ArgumentParser(description="Only approved voices may give commands")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("serve")
