@@ -1,0 +1,29 @@
+---
+# yaml-language-server: $schema=https://schemas.bykaj.io/litellm.home-operations.com/litellmmodel_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: scaleway-qwen3.5-397b-a17b
+spec:
+  info:
+    maxInputTokens: 256000
+    maxOutputTokens: 16384
+    mode: chat
+    supportsFunctionCalling: true
+    supportsVision: true
+  modelName: scaleway/qwen3.5-397b-a17b
+  params:
+    additional:
+      # Reasoning is on by default and makes voice answers slow
+      extra_body:
+        reasoning_effort: none
+      # Scaleway's prices in euros, as listed by models.dev
+      input_cost_per_token: 0.0000006 # 0.60/M
+      output_cost_per_token: 0.0000036 # 3.60/M
+    apiBase: https://api.scaleway.ai/v1
+    apiKeyRef:
+      key: SCW_SECRET_KEY
+      name: litellm-secret
+    # Not LiteLLM's scaleway/ provider: that silently drops tools and
+    # tool_choice
+    model: hosted_vllm/qwen3.5-397b-a17b
