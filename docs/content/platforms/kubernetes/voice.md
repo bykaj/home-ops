@@ -4,13 +4,28 @@ description: How a spoken command travels from the voice device through Home Ass
 
 # Voice
 
-Home Assistant is controlled by voice, in Dutch. Home Assistant itself runs
-outside the cluster, on a Home Assistant Yellow. The cluster turns speech into
-text and text into speech with the
+Home Assistant is controlled by voice, in Dutch. The voice assistant is called
+**Athena**. Home Assistant itself runs outside the cluster, on a Home Assistant
+Yellow. The cluster turns speech into text and text into speech with the
 [`wyoming`](https://github.com/bykaj/home-ops/tree/main/kubernetes/apps/ai/wyoming)
 app, and [LiteLLM](ai.md) passes on the sentences that Home Assistant doesn't
 understand by itself. This page describes the whole chain. Settings and gotchas
 of the `wyoming` app are in [App Notes](app-notes.md#wyoming).
+
+Athena is the name of the assistant as a whole, not of one of its parts:
+
+| Part | Name |
+| --- | --- |
+| Assistant | Athena |
+| Wake word that starts it | Okay Nabu |
+| Language model that understands and answers | Qwen3.5 397B |
+| Voice that it speaks with | Ruth, or F2 as a fallback |
+
+!!! note "Athena is not the wake word yet"
+
+    The voice device doesn't respond to "Athena". For now, every command starts
+    with "Okay Nabu". New hardware will make it possible to use "Athena" as the
+    wake word in the future.
 
 ## From command to answer
 
@@ -46,9 +61,9 @@ and everything else runs at home.
 4. **Understanding**: Home Assistant first tries its own sentences. Only a
    sentence that it doesn't recognize goes to Qwen, which can control the
    devices that are exposed to voice control and answers in Dutch. Its
-   instructions describe the house: they are a template that Home Assistant
-   fills in for every question with the floors, the rooms and their current
-   state, so Qwen can compare rooms and floors.
+   instructions give it the name Athena and describe the house: they are a
+   template that Home Assistant fills in for every question with the floors, the
+   rooms and their current state, so it can compare rooms and floors.
 5. **Text to speech**: `dutch-text` writes out times, temperatures and amounts
    the way people say them, and has ElevenLabs speak the answer with the voice
    Ruth. When that fails, the local voice F2 takes over.
@@ -64,9 +79,10 @@ of the `wyoming` pod.
 | Scaleway | The text of the command, earlier sentences of the same conversation, the names and states of exposed devices, and the overview of the house: rooms, temperatures, heating, lights and windows | Only for sentences that Home Assistant doesn't recognize; see [Personal data](ai.md#personal-data) |
 | ElevenLabs | The text of the answer | Every answer spoken by Ruth, except a repeated one that Home Assistant still has in its cache |
 
-This applies to the assistant **Local Voice**, which the voice device uses. The
-second assistant, **Home Assistant Link**, uses Home Assistant Cloud for speech
-to text. Recordings then go to the cloud, and the voice check is skipped.
+This applies to **Athena**, the assistant that the voice device uses. The second
+assistant, **Home Assistant Link**, uses Home Assistant Cloud for speech to text.
+Recordings then go to the cloud, and the voice check is skipped. It shares
+Athena's model and instructions, so it also says that it is called Athena.
 
 ## When something is down
 
@@ -88,7 +104,7 @@ to text. Recordings then go to the cloud, and the voice check is skipped.
 | Own sentences and the scripts behind them | `packages/` in the private Home Assistant config repository |
 | Which speech to text, language model and voice an assistant uses | Home Assistant: **Settings > Voice assistants** |
 | Which devices voice control may use | Home Assistant: **Settings > Voice assistants > Expose** |
-| Qwen's instructions, with the description of the house | Home Assistant: **Settings > Devices & services > LiteLLM** |
+| Athena's instructions, with its name and the description of the house | Home Assistant: **Settings > Devices & services > LiteLLM** |
 | Other names for floors and rooms | Home Assistant: **Settings > Areas, labels & zones** |
 
 The settings made in Home Assistant itself aren't in Git, only in Home
@@ -111,27 +127,27 @@ and anything else that can do harm hidden, because the voice check is
     ```
 
     Add a conversation agent with `scaleway/qwen3.5-397b-a17b`, write its
-    instructions in Dutch, with the description of the house, and let it control
-    Home Assistant.
+    instructions in Dutch, with the name Athena and the description of the house,
+    and let it control Home Assistant.
 
-4. Create the assistant in **Settings > Voice assistants**: Dutch, the Qwen
-   agent, **Prefer handling commands locally** on, and the two Wyoming services
-   for speech to text and text to speech, with the voice Ruth.
+4. Create the assistant in **Settings > Voice assistants**: name Athena, Dutch,
+   the Qwen agent, **Prefer handling commands locally** on, and the two Wyoming
+   services for speech to text and text to speech, with the voice Ruth.
 5. Expose the devices that voice control may use.
-6. Select the assistant on the voice device, then
+6. Select Athena on the voice device, then
    [approve a voice](app-notes.md#wyoming). Until then, nobody gets through.
 
 ## Finding a fault
 
 Start with what Home Assistant heard and did: **Settings > Voice assistants**,
-then **Debug** in the menu of the assistant. It shows every step with its text
-and duration.
+then **Debug** in the menu of Athena. It shows every step with its text and
+duration.
 
 | Symptom | Where to look |
 | --- | --- |
 | The device says it doesn't know the voice, or stays silent | The voice check: `kubectl -n ai logs deploy/wyoming -c voice-gate` shows when a voice was refused and how close it was |
-| A refused voice gets an odd answer from Qwen | Home Assistant's own sentence for `REFUSED_TEXT` is missing or has another text |
+| A refused voice gets an odd answer from Athena | Home Assistant's own sentence for `REFUSED_TEXT` is missing or has another text |
 | F2 answers instead of Ruth | `kubectl -n ai logs deploy/wyoming -c dutch-text` gives the reason. Afterwards run the action `tts.clear_cache`, or repeated answers stay F2 |
-| Qwen says it can't do something that it can | It repeats an earlier refusal from the same conversation. Wait about ten minutes, or reload the voice device's ESPHome integration |
-| Qwen can't find a device | The device isn't exposed to voice control, or the room or floor has another name |
-| Qwen mixes up rooms or floors | Correct the description of the house in its instructions |
+| Athena says it can't do something that it can | It repeats an earlier refusal from the same conversation. Wait about ten minutes, or reload the voice device's ESPHome integration |
+| Athena can't find a device | The device isn't exposed to voice control, or the room or floor has another name |
+| Athena mixes up rooms or floors | Correct the description of the house in its instructions |
