@@ -181,7 +181,7 @@ spec:
         type: image
         image:
           repository: docker.io/jdxcode/mise
-          tag: 2026.12.13@sha256:6682e90f8cd46ac9f00398e130996b2bb9dfe371227c9d9d1d85ed4c2a2e94ae
+          tag: 2026.12.17@sha256:67dbf366674a60a3a900688b805de204aff41f6ed6ef87420889092b4e6a7a91
         advancedMounts:
           hermes:
             app:
