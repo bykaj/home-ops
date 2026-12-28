@@ -232,7 +232,7 @@ spec:
           app:
             image:
               repository: docker.io/seafileltd/sdoc-server
-              tag: 3.0.11@sha256:5c2a62b0c483d0fef7cd79f7e797f019580978521fefb4988eca521f9083bc84
+              tag: 3.0.12@sha256:b93354745e5cb77c92d43835617d64ed00bc8d60e90793bcee530271428bf145
             env:
               DB_HOST: "${APP}-mariadb"
               DB_NAME: "seahub_db"
