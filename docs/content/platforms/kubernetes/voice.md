@@ -21,7 +21,11 @@ Athena is the name of the assistant as a whole, not of one of its parts:
 | Language model that understands and answers | Qwen3.5 397B |
 | Voice that it speaks with | Ruth, or F2 as a fallback |
 
-Saying "Athena" doesn't wake the device.
+!!! note "Athena is not the wake word yet"
+
+    The voice device doesn't respond to "Athena". For now, every command starts
+    with "Okay Nabu". New hardware will make it possible to use "Athena" as the
+    wake word in the future.
 
 ## From command to answer
 
