@@ -163,7 +163,7 @@ to date and every app has a purpose.
 | [litellm](https://github.com/bykaj/home-ops/tree/main/kubernetes/apps/ai/litellm) | LLM and MCP gateway for hosted models and the Context7, Flux, Home Assistant, Kagi, kguardian, kubesearch, Pocket ID and UniFi MCP servers; see [AI](ai.md) | internal | [backup](components.md#kopiur), [dragonfly](components.md#databasedragonfly), [postgres](components.md#databasepostgres) | [BerriAI/litellm](https://github.com/BerriAI/litellm) |
 | [litellm-operator](https://github.com/bykaj/home-ops/tree/main/kubernetes/apps/ai/litellm-operator) | LiteLLM proxies, models, MCP servers, teams and keys as CRDs | — | — | [home-operations/litellm-operator](https://github.com/home-operations/litellm-operator) |
 | [signal-cli](https://github.com/bykaj/home-ops/tree/main/kubernetes/apps/ai/signal-cli) | Signal daemon for Hermes' homelab-operator agent: messages and cron reports to the owner; see [App Notes](app-notes.md#signal-cli) | — | [backup](components.md#kopiur) | [AsamK/signal-cli](https://github.com/AsamK/signal-cli) |
-| [wyoming](https://github.com/bykaj/home-ops/tree/main/kubernetes/apps/ai/wyoming) | Dutch speech recognition and voice for Home Assistant, for approved voices only; see [App Notes](app-notes.md#wyoming) | — | [backup](components.md#kopiur) | [OHF-Voice/wyoming](https://github.com/OHF-Voice/wyoming) |
+| [wyoming](https://github.com/bykaj/home-ops/tree/main/kubernetes/apps/ai/wyoming) | Dutch speech recognition and voice for Home Assistant, for approved voices only; see [Voice](voice.md) | — | [backup](components.md#kopiur) | [OHF-Voice/wyoming](https://github.com/OHF-Voice/wyoming) |
 
 ### `default`
 
