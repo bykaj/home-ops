@@ -33,7 +33,7 @@ spec:
           shared-permissions:
             image: &image
               repository: docker.io/seafileltd/seafile-pro-mc
-              tag: 14.0.12@sha256:36d290a633426d74c20b1d97275ea37bf06508f4c1695c6601c78981bd1c49bd
+              tag: 14.0.13@sha256:a268387dc0f59be21762b54636e960426ca6b19e071ee2d8afb4588e69845f6a
             command:
               - /bin/sh
               - -c
@@ -204,7 +204,7 @@ spec:
           app:
             image:
               repository: docker.io/seafileltd/notification-server
-              tag: 14.0.12@sha256:1ee24c9b76d97a4a2d766676add22699377f63cddb1a3f0a532ec13b1699a265
+              tag: 14.0.13@sha256:cbfa9247f32c31bc0cd97a86b1a9704849ed0cc9791a6d245e2865a0427f3c2d
             env:
               NOTIFICATION_SERVER_LOG_LEVEL: "info"
               SEAFILE_MYSQL_DB_PASSWORD: *dbPassword
