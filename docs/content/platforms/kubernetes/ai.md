@@ -65,7 +65,7 @@ ChatGPT models sign in with a login instead (see below).
 | ChatGPT | `gpt-6-luna`, `gpt-6.1-terra`, `gpt-6.2-sol`, `gpt-6.3-astra` | The OpenAI row's GPT-6 models, billed to the ChatGPT Plus subscription instead of `OPENAI_API_KEY`; see [ChatGPT subscription](#chatgpt-subscription) |
 | MiniMax | `MiniMax-M3.1-Flash`, `MiniMax-M4` | Each twice: plain names use MiniMax's OpenAI-compatible API (`/v1`, with `reasoning_split`), `-anthropic` names its Anthropic-compatible API (`/anthropic`) |
 | OpenAI | GPT-6 Luna, GPT-6.1 Terra, GPT-6.2 Sol, GPT-6.3 Astra, `gpt-4.1-mini`, `gpt-4o-mini`, `text-embedding-3-small` | GPT-6 models use the Responses API and drop `temperature` |
-| Scaleway | `deepseek-v4.1-flash-1214`, `gemma-4-26b-a4b-it`, `gemma-4-26b-a4b-it-thinking`, `glm-5.3`, `qwen3-embedding-8b`, `qwen3.5-397b-a17b`, `qwen3.6-35b-a3b` | For apps with personal or cluster data; see [Personal data](#personal-data) |
+| Scaleway | `gemma-4-26b-a4b-it`, `qwen3-embedding-8b`, `qwen3.5-397b-a17b`, `qwen3.6-35b-a3b` | For apps with personal or cluster data; see [Personal data](#personal-data) |
 
 The MiniMax models have prompt-cache injection points for the system prompt
 and the last message; OpenAI caches prompts automatically.
@@ -97,10 +97,8 @@ apps is down too. Give a new app with personal data the same models.
   LiteLLM 1.114 its own `scaleway/` provider silently drops `tools` and
   `tool_choice` and has no embeddings, and `openai/` drops the `dimensions` of
   an embedding request.
-- Reasoning is switched off (`reasoning_effort: none` in `extra_body`),
-  because the proxy would otherwise put it in the answer. Only
-  `gemma-4-26b-a4b-it-thinking` and `glm-5.3` reason, at the lowest effort, and keep it
-  out of the answer with `merge_reasoning_content_in_choices: false`. A
+- Reasoning is switched off in the chat models (`reasoning_effort: none` in
+  `extra_body`), because the proxy would otherwise put it in the answer. A
   `reasoning_effort` in a client's chat request still overrides this, so don't
   set one in the apps.
 - After changing an embedding model, the apps' vector indexes must be rebuilt;
@@ -165,7 +163,7 @@ may call.
 | --- | --- | --- | --- |
 | `claude-code` | `ai` (team `claude-code`) | none | all servers except `flux`, `kagi`, `kubectl` and `unifi_network_ro` |
 | `hermes` | `ai/hermes` (team `hermes`) | `chatgpt/gpt-6-luna`, `chatgpt/gpt-6.2-sol`, `minimax/MiniMax-M3.1-Flash`, `minimax/MiniMax-M4` | all servers except `pocket_id`; UniFi read-only (`unifi_network_ro`) |
-| `home-assistant` | `ai` | `scaleway/deepseek-v4.1-flash-1214`, `scaleway/gemma-4-26b-a4b-it`, `scaleway/gemma-4-26b-a4b-it-thinking`, `scaleway/glm-5.3`, `scaleway/qwen3.5-397b-a17b` | — |
+| `home-assistant` | `ai` | `scaleway/gemma-4-26b-a4b-it` (spare), `scaleway/qwen3.5-397b-a17b` | — |
 | `karakeep` | `default/karakeep` | `scaleway/gemma-4-26b-a4b-it`, `scaleway/qwen3-embedding-8b` | — |
 | `kguardian` | `observability/kguardian` | `scaleway/gemma-4-26b-a4b-it` | — |
 | `paperless` | `default/paperless` | `scaleway/qwen3-embedding-8b`, `scaleway/qwen3.6-35b-a3b` | — |
