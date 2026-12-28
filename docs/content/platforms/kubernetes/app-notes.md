@@ -334,7 +334,8 @@ Dutch voice for Home Assistant, over the
 [Wyoming protocol](https://github.com/OHF-Voice/wyoming), at `speech.bykaj.io`.
 Speech recognition answers on port 10300 and the voice on port 10200. In Home
 Assistant each port is a Wyoming Protocol integration, picked in the assistant's
-settings.
+settings. How it fits together with Home Assistant, LiteLLM and ElevenLabs is on
+the [Voice](voice.md) page.
 
 - One pod runs both, so they can share the IP. With
   `externalTrafficPolicy: Local`, BGP sends the traffic to nodes that run the

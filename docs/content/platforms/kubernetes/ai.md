@@ -175,9 +175,9 @@ may call.
   Windshift, where the key is pasted into its AI Connection settings.
 - **Keys for clients outside the cluster** are declared in
   `litellm/app/keys/`, and the key is copied from its Secret by hand. The only
-  one is `home-assistant`, for Assist on the Home Assistant Yellow. It has a
-  budget of $10 per 30 days (`maxBudget`, `budgetDuration`), which limits the
-  damage of a loop or a leaked key.
+  one is `home-assistant`, for Assist on the Home Assistant Yellow (see
+  [Voice](voice.md)). It has a budget of $10 per 30 days (`maxBudget`,
+  `budgetDuration`), which limits the damage of a loop or a leaked key.
 - **Consumer apps** depend on `litellm-operator`, not `litellm`, on purpose:
   they only need the CRD, and depending on the proxy would hold back every
   reconcile of the app while LiteLLM, its Postgres or Dragonfly is unhealthy.

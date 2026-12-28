@@ -163,3 +163,5 @@ diff as a PR comment and status check.
 - [Components](components.md): reusable kustomize components
 - [Applications](applications.md): every app running in the cluster
 - [App Notes](app-notes.md): per-app settings and gotchas the manifests don't show
+- [AI](ai.md): the LiteLLM gateway with its models, MCP servers and keys
+- [Voice](voice.md): voice control for Home Assistant, from command to answer
