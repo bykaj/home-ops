@@ -168,7 +168,8 @@ spec:
             keyGeneration: 2
             keyType: aes256k
       storage:
-        devicePathFilter: "^/dev/disk/by-id/nvme-(Micron_7300_)?MTFDHBA480TDF_.*" # model string differs per drive batch
+        # Exact OSD drive serials (k8s-01, k8s-02, k8s-03), so Rook never touches another drive of the same model
+        devicePathFilter: "^/dev/disk/by-id/nvme-.+_(2141320896D9|21413208FD7C|195128E2E940)$"
         useAllDevices: false
         useAllNodes: true
     monitoring:
