@@ -22,8 +22,19 @@ description: What's planned next for the platform, and what earlier plans became
 ### Q1 2027
 
 - [ ] **NAS rebuild**: move TrueNAS to proper server hardware with more
-      storage spread over multiple vdevs, an L2ARC cache device and a separate
-      fast pool.
+      storage spread over two vdevs and a separate fast pool.
+
+    - **Platform**: an ASRock Rack ROMED8-2T with an EPYC 7302P and 64 GB of
+      ECC RAM, in a 4U SilverStone RM45-360 with 13 hot-swap bays.
+    - **Bulk pool**: two 6-wide RAIDZ2 vdevs, one of 6 × 22 TB and one of
+      6 × 14 TB. The 14 TB disks come from the current NAS.
+    - **Fast pool**: 2 × 2 TB NVMe, mirrored, for apps and AI models.
+    - **No L2ARC**: an earlier version of this plan had one, but RAM already
+      serves about 96% of reads.
+    - **Migration**: build the new NAS next to the old one, copy the data to
+      the 22 TB vdev over 10GbE, then cut over. The old NAS stays untouched as
+      a fallback for 1-2 weeks before its 14 TB disks are wiped and added as
+      the second vdev.
 
 - [ ] **Second rack**: add a second rack with dedicated top-of-rack and
       management switches, and better power distribution through PDUs.
