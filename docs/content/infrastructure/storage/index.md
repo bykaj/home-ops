@@ -33,6 +33,11 @@ Notable settings: msgr2 is required on the wire, discard is enabled on the
 block devices, local disk-failure prediction is on, and all Ceph daemons
 tolerate tuppr's `outdated` taint so upgrades don't evict them prematurely.
 
+Rook only uses the drives whose serial numbers are listed in the
+`devicePathFilter` of the `rook-ceph-cluster` HelmRelease. Before replacing an
+OSD drive, swap the old serial for the new one there, or Rook won't create an
+OSD on the new drive. `talosctl -n <node> get disks` shows the serials.
+
 Day-2 access to the cluster is through the toolbox:
 
 ```sh
