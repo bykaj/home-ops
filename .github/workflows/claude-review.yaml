@@ -145,6 +145,10 @@ jobs:
 
             Then cover whichever of the two sections below apply to the diff.
 
+            A tool error is not a clean result: correct the arguments and
+            retry. If it still fails, report what you could not check as
+            unverified in the comment; never present it as checked.
+
             ## Dependency upgrades
 
             For every version bump in the diff (container image, chart, Talos,
@@ -167,6 +171,10 @@ jobs:
                uses. A breaking change in a feature that is not used here is
                not actionable; leave it out.
 
+            Digest-only bumps are the exception: when the repository and tag
+            are unchanged and only the `@sha256:` value differs, skip the
+            steps above and keep the report to the verdict and any caveats.
+
             ## Other changes
 
             For everything that is not a version bump, look for:
@@ -177,6 +185,9 @@ jobs:
               workload (renamed resources, immutable fields, removed PVCs,
               broken dependsOn or `${VAR}` substitution references, renamed
               or renumbered `docker/<host>/NN-<app>` directories)
+            - Unsupported Talos and Kubernetes version pairings, CRD or schema
+              incompatibilities, and unexpected `suspend` or `prune` changes
+              (check these for version bumps too)
             - Security problems (plaintext secrets, overly broad RBAC, new
               externally exposed routes, weakened securityContext)
             - Behaviour changes that `docs/` describes but the PR does not
@@ -202,6 +213,9 @@ jobs:
 
             **Problems**:
             - [problem]. Affects `path/to/file`. Fix: [brief description]
+
+            **Unverified**:
+            - [what could not be checked and why]
 
             **New features worth adopting**:
             - [feature]: [benefit]. Would change `path/to/file`.
