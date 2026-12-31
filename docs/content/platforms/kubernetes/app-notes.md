@@ -184,6 +184,10 @@ How Hermes is wired to LiteLLM and how its profiles are set up is on the
   a public one in Pocket ID is the fallback. Callback URL:
   `https://hermes.bykaj.app/auth/callback`. Restrict the client to the
   admin group: everyone it admits has full agent access, shell included.
+  The `offline_access` scope keeps the web app and Hermes Mobile signed in
+  after the Pocket ID session ends (60 minutes), until they go unused for 30
+  days. For a lost phone, use **Sign out everywhere** on the user's
+  **Devices** tab in Pocket ID; the last token still works for up to an hour.
 - The image's boot hook runs the config migration through `s6-setuidgid`,
   which fails as non-root, so the `setup` init container runs it first, before
   it seeds the profile with LiteLLM ([AI](ai.md#hermes)).

@@ -81,7 +81,9 @@ dashboard:
     # Client ID and secret come from hermes-secret (HERMES_DASHBOARD_OIDC_*)
     self_hosted:
       issuer: https://cyrannus.id
-      scopes: openid profile email
+      # offline_access: without it the sign-in ends with the Pocket ID session,
+      # after an hour
+      scopes: openid profile email offline_access
 
 gateway:
   multiplex_profiles: true
