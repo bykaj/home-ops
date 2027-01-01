@@ -37,12 +37,20 @@ Assigned addresses in the servers subnet:
 | `10.73.20.203` | `smtp-relay` LoadBalancer (`smtp.bykaj.io`) |
 | `10.73.20.204` | `wyoming` LoadBalancer (`speech.bykaj.io`): speech recognition on port 10300, voice on 10200 |
 
-Assigned to pods on the [Home LAN](#home-lan-for-pods) (`10.73.0.0/20`, where
-UniFi's DHCP range is `10.73.5.10`–`10.73.5.200`):
+The Home LAN (`10.73.0.0/20`) is one network, divided by convention:
+
+| Range | Use |
+| --- | --- |
+| `10.73.0.0/24` | Infrastructure devices |
+| `10.73.1.0/24` | Servers |
+| `10.73.2.0/24` | Applications, including [pods on the Home LAN](#home-lan-for-pods) |
+| `10.73.5.0/24` | DHCP clients |
+
+Assigned to pods on the Home LAN:
 
 | Address | What |
 | --- | --- |
-| `10.73.0.130` | Music Assistant |
+| `10.73.2.110` | Music Assistant |
 
 ## Cilium
 
@@ -204,17 +212,18 @@ interface on the Home LAN through
   `bond0.1`. It has no gateway, routes or DNS: only traffic to
   `10.73.0.0/20` uses it, and everything else, including DNS, stays on Cilium.
 
-A pod joins with an annotation. Pick a free address outside the DHCP range, pin
-a locally administered MAC address so UniFi keeps seeing the same client, and
-add the address to the table under [Addressing](#addressing):
+A pod joins with an annotation. Pick a free address in the applications range
+(`10.73.2.0/24`), pin a locally administered MAC address so UniFi keeps seeing
+the same client, and add the address to the list under
+[Addressing](#addressing):
 
 ```yaml
 k8s.v1.cni.cncf.io/networks: |-
   [{
     "name": "home",
     "namespace": "kube-system",
-    "ips": ["10.73.0.x/20"],
-    "mac": "02:00:0a:49:00:xx"
+    "ips": ["10.73.2.x/20"],
+    "mac": "02:00:0a:49:02:xx"
   }]
 ```
 
