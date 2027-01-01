@@ -10,6 +10,7 @@ resources:
   - ./audiobookshelf/ks.yaml
   - ./immich/ks.yaml
   - ./jellyfin/ks.yaml
+  - ./music-assistant/ks.yaml
   - ./plex/ks.yaml
   - ./stash/ks.yaml
   - ./tautulli/ks.yaml

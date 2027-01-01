@@ -46,7 +46,11 @@ The Home LAN (`10.73.0.0/20`) is one network, divided by convention:
 | `10.73.2.0/24` | Applications, including [pods on the Home LAN](#home-lan-for-pods) |
 | `10.73.5.0/24` | DHCP clients |
 
-Assigned to pods on the Home LAN: none yet.
+Assigned to pods on the Home LAN:
+
+| Address | What |
+| --- | --- |
+| `10.73.2.110` | Music Assistant |
 
 ## Cilium
 
@@ -114,6 +118,10 @@ Each policy file explains its own rules:
   a rule there. LiteLLM's own fetches (release check, cost map, blog posts)
   are off, so nothing else is allowed (see the
   [LiteLLM compromise](../../operations/history/2026-10-litellm-compromise.md#what-to-watch)).
+- [`music-assistant-egress`](https://github.com/bykaj/home-ops/blob/main/kubernetes/apps/media/music-assistant/app/networkpolicy.yaml)
+  allows Music Assistant the `internet` group on any port and nothing in the
+  cluster. Its [Home LAN](#home-lan-for-pods) interface isn't covered (see
+  [Music Assistant](../../platforms/kubernetes/app-notes.md#music-assistant)).
 - [`notification-controller-egress`](https://github.com/bykaj/home-ops/blob/main/kubernetes/apps/flux-system/flux-instance/app/networkpolicy.yaml)
   limits Flux's notification controller, which serves the public webhook
   receiver, to the Kubernetes API, Alertmanager and `api.github.com` (commit
@@ -173,7 +181,8 @@ one exception is an explicit `egressDeny`: Cilium reports those drops as
 them. Use it only for known, harmless traffic that is blocked anyway:
 `karakeep-chrome-egress` denies multicast (`224.0.0.0/4`) for Chrome's local
 discovery (see [Karakeep](../../platforms/kubernetes/app-notes.md#karakeep)),
-and `plex-egress` denies multicast and broadcast (`255.255.255.255`) for
+`music-assistant-egress` denies multicast and broadcast for the speaker
+discovery it also sends on its Cilium interface, and `plex-egress` denies multicast and broadcast (`255.255.255.255`) for
 Plex's SSDP and GDM discovery (see
 [Plex](../../platforms/kubernetes/app-notes.md#plex)). The
 alert uses Hubble's `hubble_drop_total` metric, which names the source workload

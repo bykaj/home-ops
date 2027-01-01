@@ -755,6 +755,7 @@ changing how Connect reads its credentials.
 | [Audiobookshelf](#audiobookshelf) | Native OIDC, configured in its own UI |
 | [Immich](#immich) | Native OIDC, set through environment variables |
 | [Jellyfin](#jellyfin) | Own login |
+| [Music Assistant](#music-assistant) | Own login |
 | [Plex](#plex) | Plex account; no login from the LAN and cluster networks |
 | [Stash](#stash) | gateway-oidc, with its API key injected |
 
@@ -821,6 +822,34 @@ changing how Connect reads its credentials.
 
 - Not on single sign-on: the SSO plugin is archived and only worked in the
   browser.
+
+### Music Assistant
+
+- It has a second interface on the
+  [Home LAN](../../infrastructure/networking/index.md#home-lan-for-pods)
+  (`HOME_LAN_IP` in `ks.yaml`), because it discovers speakers through mDNS and
+  SSDP. Speakers fetch their audio from that address, on port 8097.
+- The `configure` init container writes that address and the web address into
+  `/data/settings.json` on every start, so changes to those two in the web
+  interface don't last. Left on "auto", speakers would get the pod's Cilium
+  address and stay silent.
+- The setup page of a new installation stays open for 15 minutes and lets
+  anyone who can reach it create the admin account. After that, restart the pod
+  to open it again.
+- `music-assistant-egress` (`networkpolicy.yaml`) allows the internet and
+  nothing in the cluster, but doesn't apply to the Home LAN interface.
+- Music from the NAS is mounted read-only at `/media`. Unlike most apps with
+  an NFS mount, it doesn't scale to zero when the NAS is down: only the local
+  music is unavailable then, and reads of it hang until the NAS is back. A pod
+  that starts during an outage does wait for the NAS, because it can't mount
+  `/media`.
+- The memory limit is 6Gi for similar-sounding music and smart crossfades.
+  Music Assistant reads the limit, and the Smart Fades and Sonic Analysis
+  plugins refuse to load below 4 GB (6 GB recommended). Similar-sounding music
+  (Sonic Similarity) needs both. They download their models to `/data`, and
+  scan the local music at night.
+- Remote access is a built-in WebRTC feature, off until enabled, and not a
+  public route. It connects through Music Assistant's signaling server.
 
 ### Plex
 
