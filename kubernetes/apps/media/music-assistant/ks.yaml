@@ -21,7 +21,7 @@ spec:
       APP_NAME: Music Assistant
       APP_SUBDOMAIN: music
       # Static address on the Home LAN, which is also what speakers stream from
-      HOME_LAN_IP: 10.73.0.130
+      HOME_LAN_IP: 10.73.2.110
       KOPIUR_CAPACITY: 10Gi
   prune: true
   sourceRef:

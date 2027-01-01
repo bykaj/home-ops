@@ -21,7 +21,7 @@ spec:
                 "name": "home",
                 "namespace": "kube-system",
                 "ips": ["${HOME_LAN_IP}/20"],
-                "mac": "02:00:0a:49:00:82"
+                "mac": "02:00:0a:49:02:6e"
               }]
         # The volume is ReadWriteOnce and the Home LAN address is static
         strategy: Recreate
