@@ -77,7 +77,9 @@ spec:
                 cpu: 50m
                 memory: 512Mi
               limits:
-                memory: 2Gi
+                # Music Assistant reads this limit: Smart Fades and Sonic
+                # Analysis refuse to load below 4 GB and recommend 6
+                memory: 6Gi
             securityContext: *securityContext
     defaultPodOptions:
       automountServiceAccountToken: false

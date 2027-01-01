@@ -843,7 +843,11 @@ changing how Connect reads its credentials.
   music is unavailable then, and reads of it hang until the NAS is back. A pod
   that starts during an outage does wait for the NAS, because it can't mount
   `/media`.
-- Smart crossfades need at least 4 GB of memory; the limit is 2Gi.
+- The memory limit is 6Gi for similar-sounding music and smart crossfades.
+  Music Assistant reads the limit, and the Smart Fades and Sonic Analysis
+  plugins refuse to load below 4 GB (6 GB recommended). Similar-sounding music
+  (Sonic Similarity) needs both. They download their models to `/data`, and
+  scan the local music at night.
 - Remote access is a built-in WebRTC feature, off until enabled, and not a
   public route. It connects through Music Assistant's signaling server.
 
