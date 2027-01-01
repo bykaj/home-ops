@@ -8,8 +8,9 @@ spec:
   # Pasted into the OpenAI Compatible plugin in Music Assistant's UI
   keyAlias: music-assistant
   models:
-    # Listening habits: only models of a provider that keeps no prompts
-    - scaleway/gemma-4-26b-a4b-it
+    - chatgpt/gpt-6-luna
+    # Playlist covers
+    - chatgpt/gpt-image-2
   proxyNamespace: ai
   proxyRef: litellm
   secretKey: api-key
