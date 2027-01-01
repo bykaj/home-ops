@@ -230,7 +230,6 @@ apiVersion: v1alpha1
 kind: TimeSyncConfig
 ntp:
   servers:
-    - 0.nl.pool.ntp.org
-    - 1.nl.pool.ntp.org
-    - 2.nl.pool.ntp.org
-    - 3.nl.pool.ntp.org
+    # Not pool.ntp.org: Talos follows one server at a time, and the pool can hand
+    # out a slow one, which put a node over Ceph's 50 ms clock skew limit
+    - time.cloudflare.com

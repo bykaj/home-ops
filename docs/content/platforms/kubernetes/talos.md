@@ -33,6 +33,9 @@ Applied to every node from `cluster.yaml.j2`:
   `info` instead of the default `debug`, which logs every query
 - No search domain (`ResolverConfig`): with one, Alpine-based pods can't
   resolve DNS names
+- Time from `time.cloudflare.com`, not `pool.ntp.org`: Talos follows one server
+  at a time, and the pool can hand out a slow one. That put k8s-02 over Ceph's
+  50 ms limit (`MON_CLOCK_SKEW`)
 - `bond0.1`, a tagged interface on the Home LAN (VLAN 1) for
   [Multus pods](../../infrastructure/networking/index.md#home-lan-for-pods). It
   has no address, and must never get a `DHCPv4Config`, because the lease could
