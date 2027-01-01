@@ -21,6 +21,16 @@ kind: DHCPv4Config
 name: bond0
 clientIdentifier: mac
 ---
+# Home LAN (UniFi's default network, VLAN 1) for Multus pods. The node has no
+# address on it: never add a DHCPv4Config, the lease could bring in a search
+# domain, which breaks DNS in Alpine-based pods
+apiVersion: v1alpha1
+kind: VLANConfig
+name: bond0.1
+vlanID: 1
+parent: bond0
+mtu: 1500
+---
 apiVersion: v1alpha1
 kind: ResolverConfig
 hostDNS:

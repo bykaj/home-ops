@@ -31,6 +31,12 @@ Applied to every node from `cluster.yaml.j2`:
 
 - DHCP on `bond0`, with the UDM as resolver; the host DNS cache logs at
   `info` instead of the default `debug`, which logs every query
+- No search domain (`ResolverConfig`): with one, Alpine-based pods can't
+  resolve DNS names
+- `bond0.1`, a tagged interface on the Home LAN (VLAN 1) for
+  [Multus pods](../../infrastructure/networking/index.md#home-lan-for-pods). It
+  has no address, and must never get a `DHCPv4Config`, because the lease could
+  bring in a search domain
 - Weekly filesystem trim (in 1 GiB chunks with a 250 ms pause, so etcd on the
   same disk doesn't see latency spikes) and scrub schedules, and a hardware
   watchdog
