@@ -37,6 +37,17 @@ Assigned addresses in the servers subnet:
 | `10.73.20.203` | `smtp-relay` LoadBalancer (`smtp.bykaj.io`) |
 | `10.73.20.204` | `wyoming` LoadBalancer (`speech.bykaj.io`): speech recognition on port 10300, voice on 10200 |
 
+The Home LAN (`10.73.0.0/20`) is one network, divided by convention:
+
+| Range | Use |
+| --- | --- |
+| `10.73.0.0/24` | Infrastructure devices |
+| `10.73.1.0/24` | Servers |
+| `10.73.2.0/24` | Applications, including [pods on the Home LAN](#home-lan-for-pods) |
+| `10.73.5.0/24` | DHCP clients |
+
+Assigned to pods on the Home LAN: none yet.
+
 ## Cilium
 
 [Cilium](https://cilium.io) runs in native routing mode with full kube-proxy
@@ -175,6 +186,42 @@ ingress traffic as normal.
 
 CoreDNS runs without `autopath`, because it stops `toFQDNs` rules from
 matching; see [KB-006](../../operations/troubleshooting/kb/006-tofqdns-timeouts.md).
+
+## Home LAN for pods
+
+Most pods only have a Cilium interface, which doesn't receive multicast from
+the home network. An app that has to discover devices there gets a second
+interface on the Home LAN through
+[Multus](https://github.com/k8snetworkplumbingwg/multus-cni)
+([`kube-system/multus`](https://github.com/bykaj/home-ops/tree/main/kubernetes/apps/kube-system/multus)):
+
+- Talos adds the tagged interface `bond0.1` to every node for VLAN 1, UniFi's
+  default network (Home). The nodes themselves have no address on it and stay
+  on the servers subnet (VLAN 20), so no DHCP lease can bring in a search
+  domain (see [Talos](../../platforms/kubernetes/talos.md#whats-in-the-config)).
+- The `home` `NetworkAttachmentDefinition` puts a macvlan interface on
+  `bond0.1`. It has no gateway, routes or DNS: only traffic to
+  `10.73.0.0/20` uses it, and everything else, including DNS, stays on Cilium.
+
+A pod joins with an annotation. Pick a free address in the applications range
+(`10.73.2.0/24`), pin a locally administered MAC address so UniFi keeps seeing
+the same client, and add the address to the list under
+[Addressing](#addressing):
+
+```yaml
+k8s.v1.cni.cncf.io/networks: |-
+  [{
+    "name": "home",
+    "namespace": "kube-system",
+    "ips": ["10.73.2.x/20"],
+    "mac": "02:00:0a:49:02:xx"
+  }]
+```
+
+Cilium network policies don't apply to this interface: the pod can reach every
+device on the Home LAN, and those devices can reach every port the pod listens
+on. Only use it for apps that need it, and give their Flux Kustomization a
+`dependsOn` on `multus-networks` in `kube-system`.
 
 ## Gateways
 

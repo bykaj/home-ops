@@ -1,0 +1,28 @@
+---
+# yaml-language-server: $schema=https://schemas.bykaj.io/k8s.cni.cncf.io/networkattachmentdefinition_v1.json
+apiVersion: k8s.cni.cncf.io/v1
+kind: NetworkAttachmentDefinition
+metadata:
+  name: home
+spec:
+  # The Home LAN (10.73.0.0/20) on bond0.1, see kubernetes/talos/cluster.yaml.j2.
+  # Pods set their own static address. No gateway or DNS here on purpose: only
+  # traffic to the Home LAN itself uses this interface, the rest stays on Cilium.
+  # Without the capabilities, the "ips" and "mac" from a pod's annotation are
+  # silently dropped
+  config: |-
+    {
+      "cniVersion": "1.1.0",
+      "name": "home",
+      "plugins": [
+        {
+          "type": "macvlan",
+          "capabilities": { "ips": true, "mac": true },
+          "master": "bond0.1",
+          "mode": "bridge",
+          "ipam": {
+            "type": "static"
+          }
+        }
+      ]
+    }

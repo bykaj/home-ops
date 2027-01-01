@@ -11,3 +11,4 @@ resources:
   - ./coredns/ks.yaml
   - ./etcd-defrag/ks.yaml
   - ./metrics-server/ks.yaml
+  - ./multus/ks.yaml
