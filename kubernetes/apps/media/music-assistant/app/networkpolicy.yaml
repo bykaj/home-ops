@@ -44,6 +44,20 @@ spec:
     - toCIDR:
         - 224.0.0.0/4
         - 255.255.255.255/32
+    # Remote access is WebRTC: a phone sends all its own addresses, also the
+    # private ones of its mobile or Wi-Fi network, and Music Assistant tries each
+    # of them. Those can never work, the public one does. The pod, Service and
+    # home networks are left out, so attempts to reach those still alert
+    - toCIDRSet:
+        - cidr: 10.0.0.0/8
+          except:
+            - 10.42.0.0/16
+            - 10.43.0.0/16
+            - 10.73.0.0/16
+        - cidr: 100.64.0.0/10
+        - cidr: 172.16.0.0/12
+        - cidr: 192.0.0.0/24
+        - cidr: 192.168.0.0/16
   endpointSelector:
     matchLabels:
       app.kubernetes.io/controller: music-assistant

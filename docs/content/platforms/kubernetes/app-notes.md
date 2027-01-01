@@ -856,7 +856,12 @@ changing how Connect reads its credentials.
   (Sonic Similarity) needs both. They download their models to `/data`, and
   scan the local music at night.
 - Remote access is a built-in WebRTC feature, off until enabled, and not a
-  public route. It connects through Music Assistant's signaling server.
+  public route. It connects through Music Assistant's signaling server. The
+  phone also sends the private addresses of its mobile or Wi-Fi network (such
+  as `10.x` and `192.0.0.x`), and Music Assistant tries them all. The policy
+  denies those explicitly, so they don't set off `CiliumEgressPolicyDenied`.
+  The home, pod and Service networks are left out of that: attempts to reach
+  those are still blocked and still alert.
 
 ### Plex
 
