@@ -838,7 +838,11 @@ changing how Connect reads its credentials.
   to open it again.
 - `music-assistant-egress` (`networkpolicy.yaml`) allows the internet and
   nothing in the cluster, but doesn't apply to the Home LAN interface.
-- Music from the NAS is mounted read-only at `/media`.
+- Music from the NAS is mounted read-only at `/media`. Unlike most apps with
+  an NFS mount, it doesn't scale to zero when the NAS is down: only the local
+  music is unavailable then, and reads of it hang until the NAS is back. A pod
+  that starts during an outage does wait for the NAS, because it can't mount
+  `/media`.
 - Smart crossfades need at least 4 GB of memory; the limit is 2Gi.
 - Remote access is a built-in WebRTC feature, off until enabled, and not a
   public route. It connects through Music Assistant's signaling server.

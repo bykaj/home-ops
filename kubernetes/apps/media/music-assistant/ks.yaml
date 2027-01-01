@@ -5,8 +5,9 @@ kind: Kustomization
 metadata:
   name: &app music-assistant
 spec:
+  # No zeroscaler/nfs on purpose: only the local music needs the NAS, streaming
+  # services, radio and the speakers keep working without it
   components:
-    - ../../../../components/zeroscaler/nfs
     - ../../../../components/kopiur
   dependsOn:
     - name: multus-networks
