@@ -1,0 +1,39 @@
+---
+# yaml-language-server: $schema=https://schemas.bykaj.io/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: music-assistant-egress
+spec:
+  # Egress only: Music Assistant holds the logins of the music services, and it
+  # talks to many changing hosts (streaming, metadata, artwork, radio stations,
+  # WebRTC for remote access). So it may reach the internet (the `internet`
+  # group: public space only) on any port and nothing in the cluster. The music
+  # share is NFS, mounted by the kubelet, not the pod. This only covers the
+  # Cilium interface: traffic to the Home LAN (speakers, Home Assistant) leaves
+  # through the Multus interface, where Cilium policies don't apply
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s-app: kube-dns
+            k8s:io.kubernetes.pod.namespace: kube-system
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*"
+    - toCIDRSet:
+        - cidrGroupRef: internet
+  # Speaker discovery (mDNS, SSDP) goes out on every interface, but only works
+  # on the Home LAN one. Denying it here drops it as POLICY_DENY instead of
+  # POLICY_DENIED, which CiliumEgressPolicyDenied does not alert on
+  egressDeny:
+    - toCIDR:
+        - 224.0.0.0/4
+        - 255.255.255.255/32
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/controller: music-assistant
+      app.kubernetes.io/instance: music-assistant

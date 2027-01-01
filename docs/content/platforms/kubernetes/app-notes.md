@@ -755,6 +755,7 @@ changing how Connect reads its credentials.
 | [Audiobookshelf](#audiobookshelf) | Native OIDC, configured in its own UI |
 | [Immich](#immich) | Native OIDC, set through environment variables |
 | [Jellyfin](#jellyfin) | Own login |
+| [Music Assistant](#music-assistant) | Own login |
 | [Plex](#plex) | Plex account; no login from the LAN and cluster networks |
 | [Stash](#stash) | gateway-oidc, with its API key injected |
 
@@ -821,6 +822,26 @@ changing how Connect reads its credentials.
 
 - Not on single sign-on: the SSO plugin is archived and only worked in the
   browser.
+
+### Music Assistant
+
+- It has a second interface on the
+  [Home LAN](../../infrastructure/networking/index.md#home-lan-for-pods)
+  (`HOME_LAN_IP` in `ks.yaml`), because it discovers speakers through mDNS and
+  SSDP. Speakers fetch their audio from that address, on port 8097.
+- The `configure` init container writes that address and the web address into
+  `/data/settings.json` on every start, so changes to those two in the web
+  interface don't last. Left on "auto", speakers would get the pod's Cilium
+  address and stay silent.
+- The setup page of a new installation stays open for 15 minutes and lets
+  anyone who can reach it create the admin account. After that, restart the pod
+  to open it again.
+- `music-assistant-egress` (`networkpolicy.yaml`) allows the internet and
+  nothing in the cluster, but doesn't apply to the Home LAN interface.
+- Music from the NAS is mounted read-only at `/media`.
+- Smart crossfades need at least 4 GB of memory; the limit is 2Gi.
+- Remote access is a built-in WebRTC feature, off until enabled, and not a
+  public route. It connects through Music Assistant's signaling server.
 
 ### Plex
 
