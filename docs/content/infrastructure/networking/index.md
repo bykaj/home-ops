@@ -119,8 +119,8 @@ Each policy file explains its own rules:
   are off, so nothing else is allowed (see the
   [LiteLLM compromise](../../operations/history/2026-10-litellm-compromise.md#what-to-watch)).
 - [`music-assistant-egress`](https://github.com/bykaj/home-ops/blob/main/kubernetes/apps/media/music-assistant/app/networkpolicy.yaml)
-  allows Music Assistant the `internet` group on any port and nothing in the
-  cluster. Its [Home LAN](#home-lan-for-pods) interface isn't covered (see
+  allows Music Assistant the `internet` group on any port and, in the cluster,
+  only LiteLLM. Its [Home LAN](#home-lan-for-pods) interface isn't covered (see
   [Music Assistant](../../platforms/kubernetes/app-notes.md#music-assistant)).
 - [`notification-controller-egress`](https://github.com/bykaj/home-ops/blob/main/kubernetes/apps/flux-system/flux-instance/app/networkpolicy.yaml)
   limits Flux's notification controller, which serves the public webhook

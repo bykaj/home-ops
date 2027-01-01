@@ -62,7 +62,7 @@ ChatGPT models sign in with a login instead (see below).
 
 | Provider | Models | Notes |
 | --- | --- | --- |
-| ChatGPT | `gpt-6-luna`, `gpt-6.1-terra`, `gpt-6.2-sol`, `gpt-6.3-astra` | The OpenAI row's GPT-6 models, billed to the ChatGPT Plus subscription instead of `OPENAI_API_KEY`; see [ChatGPT subscription](#chatgpt-subscription) |
+| ChatGPT | `gpt-6-luna`, `gpt-6.1-terra`, `gpt-6.2-sol`, `gpt-6.3-astra`, `gpt-image-2` | The OpenAI row's GPT-6 models and an image model (`/v1/images/generations`), billed to the ChatGPT Plus subscription instead of `OPENAI_API_KEY`; see [ChatGPT subscription](#chatgpt-subscription) |
 | MiniMax | `MiniMax-M3.1-Flash`, `MiniMax-M4` | Each twice: plain names use MiniMax's OpenAI-compatible API (`/v1`, with `reasoning_split`), `-anthropic` names its Anthropic-compatible API (`/anthropic`) |
 | OpenAI | GPT-6 Luna, GPT-6.1 Terra, GPT-6.2 Sol, GPT-6.3 Astra, `gpt-4.1-mini`, `gpt-4o-mini`, `text-embedding-3-small` | GPT-6 models use the Responses API and drop `temperature` |
 | Scaleway | `gemma-4-26b-a4b-it`, `qwen3-embedding-8b`, `qwen3.5-397b-a17b`, `qwen3.6-35b-a3b` | For apps with personal or cluster data; see [Personal data](#personal-data) |
@@ -166,13 +166,15 @@ may call.
 | `home-assistant` | `ai` | `scaleway/gemma-4-26b-a4b-it` (spare), `scaleway/qwen3.5-397b-a17b` | — |
 | `karakeep` | `default/karakeep` | `scaleway/gemma-4-26b-a4b-it`, `scaleway/qwen3-embedding-8b` | — |
 | `kguardian` | `observability/kguardian` | `scaleway/gemma-4-26b-a4b-it` | — |
+| `music-assistant` | `media/music-assistant` | `chatgpt/gpt-6-luna`, `chatgpt/gpt-image-2` | — |
 | `paperless` | `default/paperless` | `scaleway/qwen3-embedding-8b`, `scaleway/qwen3.6-35b-a3b` | — |
 | `seafile` | `default/seafile` | `scaleway/gemma-4-26b-a4b-it`, `scaleway/qwen3-embedding-8b` | — |
 | `windshift` | `default/windshift` | `scaleway/gemma-4-26b-a4b-it` | — |
 
 - **Consumer keys** are declared in the consuming app's own `app/` folder, with
   `proxyNamespace: ai`. The app reads the Secret by `secretKeyRef`, except
-  Windshift, where the key is pasted into its AI Connection settings.
+  Windshift and Music Assistant, where the key is pasted into the web
+  interface.
 - **Keys for clients outside the cluster** are declared in
   `litellm/app/keys/`, and the key is copied from its Secret by hand. The only
   one is `home-assistant`, for Assist on the Home Assistant Yellow (see

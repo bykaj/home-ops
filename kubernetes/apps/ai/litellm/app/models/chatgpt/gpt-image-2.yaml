@@ -1,0 +1,16 @@
+---
+# yaml-language-server: $schema=https://schemas.bykaj.io/litellm.home-operations.com/litellmmodel_v1alpha1.json
+apiVersion: litellm.home-operations.com/v1alpha1
+kind: LiteLLMModel
+metadata:
+  name: chatgpt-gpt-image-2
+spec:
+  info:
+    mode: image_generation
+  modelName: chatgpt/gpt-image-2
+  params:
+    additional:
+      # Always returns the image inline; GPT image models refuse the parameter
+      additional_drop_params:
+        - response_format
+    model: chatgpt/gpt-image-2

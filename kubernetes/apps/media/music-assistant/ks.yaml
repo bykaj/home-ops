@@ -9,7 +9,10 @@ spec:
   # services, radio and the speakers keep working without it
   components:
     - ../../../../components/kopiur
+  # litellm-operator: LiteLLMVirtualKey CRD only; the key itself waits for the proxy
   dependsOn:
+    - name: litellm-operator
+      namespace: ai
     - name: multus-networks
       namespace: kube-system
     - name: rook-ceph-cluster
