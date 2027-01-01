@@ -182,7 +182,9 @@ them. Use it only for known, harmless traffic that is blocked anyway:
 `karakeep-chrome-egress` denies multicast (`224.0.0.0/4`) for Chrome's local
 discovery (see [Karakeep](../../platforms/kubernetes/app-notes.md#karakeep)),
 `music-assistant-egress` denies multicast and broadcast for the speaker
-discovery it also sends on its Cilium interface, and `plex-egress` denies multicast and broadcast (`255.255.255.255`) for
+discovery it also sends on its Cilium interface, and private addresses outside
+the home and cluster networks for its remote access (see
+[Music Assistant](../../platforms/kubernetes/app-notes.md#music-assistant)), and `plex-egress` denies multicast and broadcast (`255.255.255.255`) for
 Plex's SSDP and GDM discovery (see
 [Plex](../../platforms/kubernetes/app-notes.md#plex)). The
 alert uses Hubble's `hubble_drop_total` metric, which names the source workload
