@@ -836,8 +836,13 @@ changing how Connect reads its credentials.
 - The setup page of a new installation stays open for 15 minutes and lets
   anyone who can reach it create the admin account. After that, restart the pod
   to open it again.
-- `music-assistant-egress` (`networkpolicy.yaml`) allows the internet and
-  nothing in the cluster, but doesn't apply to the Home LAN interface.
+- `music-assistant-egress` (`networkpolicy.yaml`) allows the internet and, in
+  the cluster, only LiteLLM. It doesn't apply to the Home LAN interface.
+- AI features use the OpenAI Compatible plugin, set up in the web interface:
+  service "Custom", address `http://litellm.ai.svc.cluster.local:4000/v1` and the
+  key from the `music-assistant-litellm` Secret. The key is pasted in by hand, so
+  a new key needs a manual update there, and so does the model name when the
+  key's `models` change.
 - Music from the NAS is mounted read-only at `/media`. Unlike most apps with
   an NFS mount, it doesn't scale to zero when the NAS is down: only the local
   music is unavailable then, and reads of it hang until the NAS is back. A pod

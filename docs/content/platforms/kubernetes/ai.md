@@ -166,13 +166,15 @@ may call.
 | `home-assistant` | `ai` | `scaleway/gemma-4-26b-a4b-it` (spare), `scaleway/qwen3.5-397b-a17b` | — |
 | `karakeep` | `default/karakeep` | `scaleway/gemma-4-26b-a4b-it`, `scaleway/qwen3-embedding-8b` | — |
 | `kguardian` | `observability/kguardian` | `scaleway/gemma-4-26b-a4b-it` | — |
+| `music-assistant` | `media/music-assistant` | `scaleway/gemma-4-26b-a4b-it` | — |
 | `paperless` | `default/paperless` | `scaleway/qwen3-embedding-8b`, `scaleway/qwen3.6-35b-a3b` | — |
 | `seafile` | `default/seafile` | `scaleway/gemma-4-26b-a4b-it`, `scaleway/qwen3-embedding-8b` | — |
 | `windshift` | `default/windshift` | `scaleway/gemma-4-26b-a4b-it` | — |
 
 - **Consumer keys** are declared in the consuming app's own `app/` folder, with
   `proxyNamespace: ai`. The app reads the Secret by `secretKeyRef`, except
-  Windshift, where the key is pasted into its AI Connection settings.
+  Windshift and Music Assistant, where the key is pasted into the web
+  interface.
 - **Keys for clients outside the cluster** are declared in
   `litellm/app/keys/`, and the key is copied from its Secret by hand. The only
   one is `home-assistant`, for Assist on the Home Assistant Yellow (see

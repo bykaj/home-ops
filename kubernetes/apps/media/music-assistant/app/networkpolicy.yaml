@@ -8,10 +8,11 @@ spec:
   # Egress only: Music Assistant holds the logins of the music services, and it
   # talks to many changing hosts (streaming, metadata, artwork, radio stations,
   # WebRTC for remote access). So it may reach the internet (the `internet`
-  # group: public space only) on any port and nothing in the cluster. The music
-  # share is NFS, mounted by the kubelet, not the pod. This only covers the
-  # Cilium interface: traffic to the Home LAN (speakers, Home Assistant) leaves
-  # through the Multus interface, where Cilium policies don't apply
+  # group: public space only) on any port and nothing in the cluster but
+  # LiteLLM. The music share is NFS, mounted by the kubelet, not the pod. This
+  # only covers the Cilium interface: traffic to the Home LAN (speakers, Home
+  # Assistant) leaves through the Multus interface, where Cilium policies don't
+  # apply
   egress:
     - toEndpoints:
         - matchLabels:
@@ -24,6 +25,16 @@ spec:
           rules:
             dns:
               - matchPattern: "*"
+    # AI features (OpenAI Compatible plugin with the operator's virtual key)
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/instance: litellm
+            app.kubernetes.io/name: litellm
+            k8s:io.kubernetes.pod.namespace: ai
+      toPorts:
+        - ports:
+            - port: "4000"
+              protocol: TCP
     - toCIDRSet:
         - cidrGroupRef: internet
   # Speaker discovery (mDNS, SSDP) goes out on every interface, but only works
