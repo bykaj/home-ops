@@ -26,8 +26,6 @@ description: What's planned next for the platform, and what earlier plans became
 - [ ] **Second rack**: add a second rack with dedicated top-of-rack and
       management switches, and better power distribution through PDUs.
 
-### Postponed
-
 - [ ] **Network restructure**: rework the network's structure so it scales to
       multiple sites.
 
