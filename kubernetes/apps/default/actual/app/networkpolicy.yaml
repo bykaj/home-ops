@@ -1,0 +1,43 @@
+---
+# yaml-language-server: $schema=https://schemas.bykaj.io/cilium.io/ciliumnetworkpolicy_v2.json
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: actual-egress
+spec:
+  # Egress only: Actual holds the household's finances and its OIDC credentials,
+  # so it may reach Pocket ID and Enable Banking (bank sync) and nothing else.
+  # Another bank sync provider needs its own rule
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s-app: kube-dns
+            k8s:io.kubernetes.pod.namespace: kube-system
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*"
+    # Pocket ID discovery and token calls: cyrannus.id resolves to the
+    # envoy-external LoadBalancer IP, which Cilium translates to the envoy pods
+    - toEndpoints:
+        - matchLabels:
+            gateway.envoyproxy.io/owning-gateway-name: envoy-external
+            k8s:io.kubernetes.pod.namespace: network
+      toPorts:
+        - ports:
+            - port: "10443"
+              protocol: TCP
+    # Bank sync: the server calls Enable Banking's API, never the bank itself
+    - toFQDNs:
+        - matchName: api.enablebanking.com
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/controller: actual
+      app.kubernetes.io/instance: actual

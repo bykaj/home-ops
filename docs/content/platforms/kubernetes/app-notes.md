@@ -402,6 +402,7 @@ the [Voice](voice.md) page.
 
 | App | Sign-in |
 | --- | --- |
+| [Actual Budget](#actual-budget) | Native OIDC, no password login |
 | [Karakeep](#karakeep) | Native OIDC |
 | [Mail Archiver](#mail-archiver) | Native OIDC, no password login |
 | [Paperless](#paperless) | Native OIDC, no password login |
@@ -409,6 +410,30 @@ the [Voice](voice.md) page.
 | [Seafile](#seafile) | Native OIDC (OAuth), no password login |
 | Wallos | Native OIDC, configured in its own UI |
 | [Windshift](#windshift) | Native OIDC |
+
+### Actual Budget
+
+- Pocket ID is configured through `ACTUAL_OPENID_*`, with callback URL
+  `https://budget.bykaj.app/openid/callback`. The server saves these settings in
+  its database on every start.
+- The first person to sign in becomes the server owner, which the UI can't
+  change afterwards. Everyone else the Pocket ID client allows gets a basic
+  account on their first login (`ACTUAL_USER_CREATION_MODE: login`).
+- If Pocket ID is unreachable on the very first start, the server comes up
+  without OIDC and asks for a new server password instead. Don't set one:
+  restart the pod and check the log for `OpenID configured!`.
+- Accounts are matched on the Pocket ID username, so renaming a user there
+  creates a new, empty account.
+- Sessions don't expire (`ACTUAL_TOKEN_EXPIRATION` defaults to `never`), so
+  removing someone in Pocket ID doesn't sign them out. Disable the user in
+  Actual too.
+- Bank sync uses [Enable Banking](https://actualbudget.org/docs/advanced/bank-sync/enable-banking),
+  with redirect URL `https://budget.bykaj.app/enablebanking/auth_callback`. The
+  App ID and key are entered in Actual's UI, not in the repo. Access to a bank
+  lasts 90 days at most and then has to be reauthorized in Actual.
+- The server calls the sync provider's API and never the bank itself, so
+  `actual-egress` (`networkpolicy.yaml`) only allows Pocket ID and
+  `api.enablebanking.com`. Another provider needs its own rule.
 
 ### Karakeep
 

@@ -170,6 +170,7 @@ to date and every app has a purpose.
 
 | App | Purpose | Exposure | Uses | Upstream |
 | --- | --- | --- | --- | --- |
+| [actual](https://github.com/bykaj/home-ops/tree/main/kubernetes/apps/default/actual) | Budgeting | internal | [backup](components.md#kopiur) | [actualbudget/actual](https://github.com/actualbudget/actual) |
 | [atuin](https://github.com/bykaj/home-ops/tree/main/kubernetes/apps/default/atuin) | Shell history sync | internal | [backup](components.md#kopiur) | [atuinsh/atuin](https://github.com/atuinsh/atuin) |
 | [changedetection](https://github.com/bykaj/home-ops/tree/main/kubernetes/apps/default/changedetection) | Website change monitoring | internal | [backup](components.md#kopiur) | [dgtlmoon/changedetection.io](https://github.com/dgtlmoon/changedetection.io) |
 | [homepage](https://github.com/bykaj/home-ops/tree/main/kubernetes/apps/default/homepage) | Dashboard | internal | — | [gethomepage/homepage](https://github.com/gethomepage/homepage) |

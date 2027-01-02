@@ -81,6 +81,10 @@ secrets or data. A new public app needs one too. Two exceptions:
 
 Each policy file explains its own rules:
 
+- [`actual-egress`](https://github.com/bykaj/home-ops/blob/main/kubernetes/apps/default/actual/app/networkpolicy.yaml)
+  limits Actual Budget, which holds financial data, to Pocket ID and, for
+  bank sync, the FQDN `api.enablebanking.com` (see
+  [Actual Budget](../../platforms/kubernetes/app-notes.md#actual-budget)).
 - [`audiobookshelf-egress`](https://github.com/bykaj/home-ops/blob/main/kubernetes/apps/media/audiobookshelf/app/networkpolicy.yaml)
   limits Audiobookshelf to Pocket ID, the SMTP relay and its metadata and
   cover providers by FQDN (see
