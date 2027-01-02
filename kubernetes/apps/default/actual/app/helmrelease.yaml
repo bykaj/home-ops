@@ -1,0 +1,103 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: actual
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: actual
+  interval: 1h
+  values:
+    controllers:
+      actual:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        pod:
+          securityContext:
+            fsGroup: 4000
+            fsGroupChangePolicy: OnRootMismatch
+            runAsGroup: 4000
+            runAsNonRoot: true
+            runAsUser: 4000
+        containers:
+          app:
+            image:
+              repository: ghcr.io/actualbudget/actual
+              tag: 27.1.0@sha256:aba87f6e8ab3461654e1b634806fc46ff45358d39b27e00af8ba9a06c086ae89
+            env:
+              ACTUAL_DATA_DIR: &data /data
+              ACTUAL_OPENID_DISCOVERY_URL: "https://cyrannus.id/.well-known/openid-configuration"
+              # Refuse password logins; API scripts use an API key instead
+              ACTUAL_OPENID_ENFORCE: "true"
+              ACTUAL_OPENID_SERVER_HOSTNAME: "https://${APP_DOMAIN:=${APP_SUBDOMAIN:=${APP}}.bykaj.app}"
+              ACTUAL_PORT: &port 5006
+              # Create users on their first login; the Pocket ID client's allowed
+              # groups decide who can sign in
+              ACTUAL_USER_CREATION_MODE: login
+              TZ: Europe/Amsterdam
+            envFrom:
+              - secretRef:
+                  name: actual-secret
+            probes:
+              liveness: &probes
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: *port
+                  initialDelaySeconds: 5
+                  periodSeconds: 10
+                  timeoutSeconds: 1
+                  failureThreshold: 3
+              readiness: *probes
+              # Pocket ID discovery runs before the server listens
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: *port
+                  periodSeconds: 5
+                  failureThreshold: 30
+            resources:
+              requests:
+                cpu: 10m
+                memory: 128Mi
+              limits:
+                memory: 512Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+    persistence:
+      data:
+        existingClaim: "${KOPIUR_CLAIM:=${APP}}"
+        globalMounts:
+          - path: *data
+      tmpfs:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
+    route:
+      app:
+        annotations:
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/group: "Tools"
+          gethomepage.dev/name: "${APP_NAME}"
+          gethomepage.dev/icon: "sh-actual-budget.svg"
+        hostnames:
+          - "${APP_DOMAIN:=${APP_SUBDOMAIN:=${APP}}.bykaj.app}"
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+    service:
+      app:
+        ports:
+          http:
+            port: *port
