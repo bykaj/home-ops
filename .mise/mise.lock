@@ -693,9 +693,9 @@ backend = "pipx:yamllint"
 specifiers = ["1.38.0"]
 
 [[tools."pipx:zensical"]]
-version = "0.1.8"
+version = "0.1.9"
 backend = "pipx:zensical"
-specifiers = ["0.1.8"]
+specifiers = ["0.1.9"]
 
 [[tools.ripgrep]]
 version = "16.0.0"
